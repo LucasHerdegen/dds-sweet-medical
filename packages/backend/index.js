@@ -19,3 +19,11 @@ app.get("/hello", (req, res) => {
 app.listen(process.env.SERVER_PORT, () => {
   console.log(`Backend escuchando en puerto ${process.env.SERVER_PORT}`);
 });
+
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: 'UP',
+    timeStamp: new Date().toString(),
+    port: process.env.SERVER_PORT
+  });
+});
