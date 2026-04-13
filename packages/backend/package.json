@@ -3,8 +3,10 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
+    "dev": "node --watch index.js",
+    "build": "echo 'El backend es JS puro, no requiere build'",
     "start": "node index.js",
-    "dev": "node --watch index.js"
+    "test": "echo 'Tests del backend pendientes'"
   },
   "keywords": [],
   "author": "",
