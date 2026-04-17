@@ -18,7 +18,8 @@ export class Turno
 
     constructor({id, medico, paciente, fechaHora, sede, practica, estado, costo})
     {
-        if (!id || !medico || !paciente || !fechaHora || !sede || !practica || !estado || !costo) throw new Error("Parámetros faltantes a la hora de construir Turno");
+        if (!id || !medico || !paciente || !fechaHora || !sede || !practica || !estado || !costo)
+            throw new Error("Parámetros faltantes a la hora de construir Turno");
 
         this.#id = id;
         this.#medico = medico;
