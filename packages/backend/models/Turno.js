@@ -1,0 +1,49 @@
+import { EstadoTurno } from "./EstadoTurno.js";
+import { Medico } from "./Medico.js"
+import {Paciente} from "./Paciente.js";
+import { Practica } from "./Practica.js";
+import { CambioEstadoTurno } from "./CambioEstadoTurno.js"
+
+export class Turno
+{  
+    /** @type {string} */ #id;
+    /** @type {Medico} */ #medico;
+    /** @type {Paciente} */ #paciente;
+    /** @type {Date} */ #fechaHora;
+    /** @type {Sede} */ #sede;
+    /** @type {Practica} */ #practica;
+    /** @type {EstadoTurno} */ #estado;
+    /** @type {CambioEstadoTurno[]} */ #historialEstados;
+    /** @type {number} */ #costo;
+
+    constructor({id, medico, paciente, fechaHora, sede, practica, estado, costo})
+    {
+        if (!id || !medico || !paciente || !fechaHora || !sede || !practica || !estado || !costo) throw new Error("Parámetros faltantes a la hora de construir Turno");
+
+        this.#id = id;
+        this.#medico = medico;
+        this.#paciente = paciente;
+        this.#fechaHora = fechaHora;
+        this.#sede = sede;
+        this.#practica = practica;
+        this.#costo = costo;
+        this.#estado = estado;
+        this.#historialEstados = [];
+    }
+    
+    /**
+     * 
+     * @param {EstadoTurno} nuevoEstado 
+     * @param {Usuario} quien 
+     * @param {string} motivo
+     */
+    actualizarEstado (nuevoEstado, quien, motivo)
+    {
+        this.#estado = nuevoEstado;
+        
+        const cambioDeEstado = new CambioEstadoTurno(new Date(), nuevoEstado, this, quien, motivo);
+        
+        this.#historialEstados.push(cambioDeEstado);
+    }
+};
+
