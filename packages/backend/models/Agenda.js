@@ -44,4 +44,17 @@ export class Agenda
     {
           return [];
     }
+
+    /**
+     * @param {Medico} medico
+     * @returns {Turno[]}
+     */
+    refrescarTurnosSegunDisponibilidadDe(medico)
+    {
+      if(!(medico instanceof Medico)) throw new Error("El parametro 'medico' debe ser una instancia de 'Medico'");
+
+      // entrega 2
+
+      return [];
+    }
 };
