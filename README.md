@@ -88,5 +88,3 @@ Para iniciar el backend en modo `dev` y el frontend simultáneamente, usá:
 ```bash
 npm run start:dev
 ```
-
-Desicion de Github Flow: https://docs.google.com/document/d/1UN0Y3ptyM4pmR9g6QKLmciwKPfToMcoEzypr4ZaPFIg/edit?usp=sharing
