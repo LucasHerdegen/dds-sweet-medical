@@ -3,10 +3,6 @@ import { Especialidad } from "./Especialidad.js";
 import { Practica } from "./Practica.js";
 import { Sede } from "./Sede.js";
 
-function getKeyFromValue(object, value){
-    return object.keys().find(k => object[k] === value);
-}
-
 export class Medico {
     /** @type {string} */ id;
     /** @type {string} */ usuario;
