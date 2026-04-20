@@ -17,7 +17,7 @@ export class Agenda
             throw new Error("El parametro 'motivoTurno' debe ser una instancia de 'Especialidad' o de 'Practica'");
 
        if (!(medico instanceof Medico))
-            throw new Error("El parametro 'medico' es requerido")
+            throw new Error("El parametro 'medico' es requerido");
 
        return motivoTurno instanceof Especialidad ?
           this.generarTurnosParaEspecialidad(motivoTurno, medico) : this.generarTurnosParaPractica(motivoTurno, medico);

@@ -1,7 +1,9 @@
 
-export class ObraSocial{
+export class ObraSocial
+{
 
-    constructor({id , nombre , planes}){
+    constructor({id , nombre , planes})
+    {
 
         this.validar(id, nombre, planes)
 
@@ -10,9 +12,10 @@ export class ObraSocial{
         this.planes = []
     }
 
-    validar(id, nombre, planes){
-        if(typeof(id) != 'string', typeof(nombre) != 'string', typeof(planes) != 'object'){
-            throw new Error ("Parametros invalidos a la hora de construir una instacia de Obra Social")
-        }
+    validar(id, nombre, planes)
+    {
+        if(typeof(id) != 'string', typeof(nombre) != 'string', typeof(planes) != 'object')
+            throw new Error ("Parametros invalidos a la hora de construir una instacia de Obra Social");
+        
     }
 }

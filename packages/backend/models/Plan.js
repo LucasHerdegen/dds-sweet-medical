@@ -5,7 +5,8 @@ import {CoberturaPractica} from "./CoberturaPractica"
 
 export class Plan {
 
-    constructor({id , nombre , coberturasEspecialidad , coberturasPractica} ){
+    constructor({id , nombre , coberturasEspecialidad , coberturasPractica} )
+    {
 
         this.validacion(id, nombre, coberturasEspecialidad, coberturasPractica) 
 
@@ -15,22 +16,24 @@ export class Plan {
         this.coberturasPractica = []
     }
 
-    obtenerCobertura(cobertura){
+    obtenerCobertura(cobertura)
+    {
         if(!(cobertura instanceof CoberturaEspecialidad) || !(cobertura instanceof CoberturaPractica))
-            throw new Error ("Se esperaba una instancia de CoberturaEspecialidad o CoberturaPractica")
+            throw new Error ("Se esperaba una instancia de CoberturaEspecialidad o CoberturaPractica");
 
-        let laCobertura
+        let laCobertura;
         if(cobertura instanceof CoberturaEspecialidad )
-            laCobertura = this.coberturasEspecialidad.find(c => c.id === cobertura.id)
+            laCobertura = this.coberturasEspecialidad.find(c => c.id === cobertura.id);
 
-        laCobertura = this.coberturasPractica.find(c => c.id === cobertura.id)
+        laCobertura = this.coberturasPractica.find(c => c.id === cobertura.id);
 
-        return laCobertura ? laCobertura.nivel : undefined
+        return laCobertura ? laCobertura.nivel : undefined;
     }
 
-    validacion(id, nombre, coberturasEspecialidad, coberturasPractica) {
+    validacion(id, nombre, coberturasEspecialidad, coberturasPractica)
+    {
         if(typeof(id) != 'string' || typeof(nombre) != 'string' || typeof(coberturasEspecialidad) != 'object' || typeof(coberturasPractica) != 'object'){
-            throw new Erro ("Parametros invalidos a la hora de construir una instacia de Plan")
+            throw new Error("Parametros invalidos a la hora de construir una instacia de Plan");
         }
     }
 

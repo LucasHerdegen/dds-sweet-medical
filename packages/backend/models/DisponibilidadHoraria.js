@@ -13,7 +13,8 @@ export class DisponibilidadHoraria{
 
     constructor(diaSemana,horaDesde,horaHasta){
 
-        if(!diaSemana || !horaDesde || !horaHasta) throw new Error("Parametros faltantes a la hora de construir la clase 'DisponibilidadHoraria'");
+        if(!diaSemana || !horaDesde || !horaHasta)
+            throw new Error("Parametros faltantes a la hora de construir la clase 'DisponibilidadHoraria'");
 
         this.diaSemana = diaSemana;
         this.horaDesde = horaDesde;

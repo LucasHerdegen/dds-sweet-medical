@@ -7,17 +7,23 @@ export class CoberturaEspecialidad
     /**@type {Especialidad} */
     especialidad;
 
-    /**@type {any} */
+    /**@type {string} */
     nivel;
 
     /**
      * 
      * @param {Especialidad} especialidad 
-     * @param {any} nivel 
+     * @param {string} nivel 
      */
     constructor(especialidad, nivel)
     {
         this.especialidad = especialidad;
         this.nivel = nivel;
+    }
+
+    validate(especialidad, nivel)
+    {
+        if (!(especialidad instanceof Especialidad) || !(nivel != 'total' || nivel != 'parcial' || nivel != 'no_cubierta'))
+            throw new Error("Parametros invalidos a la hora de construir una instacia de CoberturaEspecialidad");
     }
 }
