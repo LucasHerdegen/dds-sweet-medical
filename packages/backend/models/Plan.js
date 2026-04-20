@@ -5,11 +5,14 @@ import {CoberturaPractica} from "./CoberturaPractica"
 
 export class Plan {
 
-    constructor(id , nombre , coberturasEspecialidad = [], coberturasPractica = [] ){
+    constructor({id , nombre , coberturasEspecialidad , coberturasPractica} ){
+
+        this.validacion(id, nombre, coberturasEspecialidad, coberturasPractica) 
+
         this.id = id
         this.nobmre = nombre
-        this.coberturasEspecialidad = coberturasEspecialidad
-        this.coberturasPractica = coberturasPractica
+        this.coberturasEspecialidad = []
+        this.coberturasPractica = []
     }
 
     obtenerCobertura(cobertura){
@@ -24,4 +27,12 @@ export class Plan {
 
         return laCobertura ? laCobertura.nivel : undefined
     }
+
+    validacion(id, nombre, coberturasEspecialidad, coberturasPractica) {
+        if(typeof(id) != 'string' || typeof(nombre) != 'string' || typeof(coberturasEspecialidad) != 'object' || typeof(coberturasPractica) != 'object'){
+            throw new Erro ("Parametros invalidos a la hora de construir una instacia de Plan")
+        }
+    }
+
 }
+
