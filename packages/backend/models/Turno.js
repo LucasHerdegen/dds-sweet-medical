@@ -17,7 +17,8 @@ export class Turno
     /** @type {CambioEstadoTurno[]} */ historialEstados;
     /** @type {Especialidad} */ especialidad;
     /** @type {number} */ costo;
-
+    // un turno puede ser por una practica o una especialidad (excluyente)
+    // costo no deberia llegar, tiene q venir de especialidad o practica 
     constructor({id, medico, paciente, fechaHora, sede, practica, estado, especialidad, costo})
     {
         if (typeof(id) !== "string" || !(medico instanceof Medico) || !(paciente instanceof Paciente) || !(fechaHora instanceof Date) || !(practica instanceof Practica) || !(especialidad instanceof Especialidad) || typeof(costo) !== "number")
@@ -34,7 +35,7 @@ export class Turno
         this.estado = estado;
         this.historialEstados = [];
     }
-    
+    // puede guardar ya un estado inicial cuando se crea y setear de default el estado como disponible 
     /**
      * 
      * @param {EstadoTurno} nuevoEstado 

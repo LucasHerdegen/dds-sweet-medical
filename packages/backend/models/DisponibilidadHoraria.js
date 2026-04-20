@@ -10,7 +10,7 @@ export class DisponibilidadHoraria{
      * @param {string} horaDesde
      * @param {string} horaHasta
      */
-
+    // agregar validacion de horaHasta y horaDesde
     constructor(diaSemana,horaDesde,horaHasta){
 
         if(!diaSemana || !horaDesde || !horaHasta)

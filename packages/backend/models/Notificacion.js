@@ -10,18 +10,16 @@ export class Notificacion {
     /** @type {boolean} */ leida;
 
 
-    constructor({id , destinatario , remitente, mensaje, fechaHoraCreacion, fechaHoraLeida, leida})
+    constructor({id , destinatario , remitente, mensaje, fechaHoraCreacion, fechaHoraLeida})
     {
-        if (!id || !destinatario || !remitente || !mensaje || !fechaHoraCreacion || !fechaHoraLeida || !leida)
+        if (!id || !destinatario || !remitente || !mensaje || !fechaHoraLeida)
             throw new Error("Parámetros faltantes a la hora de construir Notificación");
 
-        this.id = id;
         this.destinatario = destinatario;
         this.remitente = remitente;
-        this.fechaHoraCreacion = fechaHoraCreacion;
-        this.fechaHoraLeida = fechaHoraLeida;
+        this.fechaHoraCreacion = new Date();
         this.mensaje = mensaje;
-        this.leida = leida;
+        this.leida = false;
     }
 
     marcarComoLeida()
