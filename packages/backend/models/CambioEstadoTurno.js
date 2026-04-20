@@ -20,6 +20,9 @@ export class CambioEstadoTurno{
      */
 
     constructor(fechaHoraIngreso,estado,turno,usuario,motivo){
+
+        if(!fechaHoraIngreso || !estado || !turno || !usuario || !motivo) throw new Error("Parametros faltantes a la hora de construir la clase 'CambioEstadoTurno'");
+
         this.fechaHoraIngreso = fechaHoraIngreso;
         this.estado = estado;
         this.turno = turno;
