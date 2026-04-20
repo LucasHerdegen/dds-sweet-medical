@@ -13,7 +13,8 @@ export class Paciente
 
     constructor({id, usuario, dni, nombre, obraSocial, plan})
     {
-        if(!id || !usuario || !dni || !nombre || !obraSocial || !plan) throw new Error("Parámetros faltantes a la hora de construir la clase Paciente");
+        if (typeof(id) !== "string" || !(usuario instanceof Usuario) || typeof(dni) !== "string" || typeof(nombre) !== "string" || !(obraSocial instanceof ObraSocial) || !(plan instanceof Plan)) 
+            throw new Error("Parámetros faltantes a la hora de construir la clase Paciente");
 
         this.id = id;
         this.usuario = usuario;
