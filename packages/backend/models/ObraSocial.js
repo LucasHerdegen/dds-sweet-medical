@@ -5,11 +5,11 @@ export class ObraSocial
     constructor({id , nombre , planes})
     {
 
-        this.validar(id, nombre, planes)
+        this.validar(id, nombre, planes);
 
-        this.id = id
-        this.nombre = nombre
-        this.planes = []
+        this.id = id;
+        this.nombre = nombre;
+        this.planes = [];
     }
 
     validar(id, nombre, planes)

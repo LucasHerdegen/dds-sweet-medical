@@ -31,26 +31,29 @@ export class Medico {
     }
 
     /** @param {DisponibilidadHoraria} disponibilidad */ 
-    definirDisponibilidad(disponibilidad) {
+    definirDisponibilidad(disponibilidad)
+    {
         if(!(disponibilidad instanceof DisponibilidadHoraria))
             throw new Error("Se esperaba una instancia de DisponibilidadHoraria");
 
         const diaYaTomado = this.disponibilidades.some(d => d.diaSemana === disponibilidad.diaSemana);
         
-        if(diaYaTomado) {
+        if(diaYaTomado)
+        {
             this.disponibilidades.forEach(d => {
                 if(d.diaSemana === disponibilidad.diaSemana){
                     d.horaDesde = disponibilidad.horaDesde;
                     d.horaHasta = disponibilidad.horaHasta;
                 }
-            })
+            });
         }
-        else{
+        else
             this.agregarDisponibilidad(disponibilidad);
-        }
+        
     }
 
-    agregarDisponibilidad(disponibilidad) {
+    agregarDisponibilidad(disponibilidad)
+    {
         this.disponibilidades.push(disponibilidad);
     }
 }
