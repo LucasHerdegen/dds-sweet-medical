@@ -23,14 +23,14 @@ export class Practica
      * @param {string} codigo 
      * @param {string} nombre 
      * @param {number} duracionEnMins 
-     * @param {number} codigo 
+     * @param {number} costo 
      */
-    constructor(id, codigo, nombre, duracionEnMins, codigo)
+    constructor(id, codigo, nombre, duracionEnMins, costo)
     {
         this.id = id;
         this.codigo = codigo;
         this.nombre = nombre;
         this.duracionEnMins = duracionEnMins;
-        this.codigo = codigo;
+        this.costo = costo;
     }
 }
