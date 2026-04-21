@@ -17,25 +17,36 @@ export class Turno
     /** @type {CambioEstadoTurno[]} */ historialEstados;
     /** @type {Especialidad} */ especialidad;
     /** @type {number} */ costo;
-    // un turno puede ser por una practica o una especialidad (excluyente)
-    // costo no deberia llegar, tiene q venir de especialidad o practica 
-    constructor({id, medico, paciente, fechaHora, sede, practica, estado, especialidad, costo})
-    {
-        if (typeof(id) !== "string" || !(medico instanceof Medico) || !(paciente instanceof Paciente) || !(fechaHora instanceof Date) || !(practica instanceof Practica) || !(especialidad instanceof Especialidad) || typeof(costo) !== "number")
-            throw new Error("Parámetros faltantes a la hora de construir Turno");
+    // un turno puede ser por una practica o una especialidad (excluyente) : Realizado
 
-        this.id = id;
+    constructor({medico, paciente, fechaHora, sede, practica, estado, especialidad})
+    {
+        if (!(medico instanceof Medico) || !(paciente instanceof Paciente) || !(fechaHora instanceof Date))
+            throw new Error("Parámetros faltantes a la hora de construir Turno");
+        if (practica instanceof Practica)
+        {
+            this.practica = practica;
+            this.costo = practica.costo;
+        }
+        if (especialidad instanceof Especialidad)
+        {
+            this.especialidad = especialidad;
+            this.costo = especialidad.costoConsulta;
+        }
+        else {
+            throw new Error("No se asigno ni una practica ni una especialidad al turno");
+        }
+
         this.medico = medico;
         this.paciente = paciente;
         this.fechaHora = fechaHora;
         this.sede = sede;
-        this.practica = practica;
-        this.especialidad = especialidad;
-        this.costo = costo;
-        this.estado = estado;
-        this.historialEstados = [];
+        
+        this.estado = EstadoTurno.DISPONIBLE;
+        this.historialEstados = [new CambioEstadoTurno({fechaHoraIngreso : new Date(), estado : EstadoTurno.DISPONIBLE,turno: this})];
     }
-    // puede guardar ya un estado inicial cuando se crea y setear de default el estado como disponible 
+    // puede guardar ya un estado inicial cuando se crea y setear de default el estado como disponible : Realizado
+    // Crear una notificación a la hora de actualizar el estado 
     /**
      * 
      * @param {EstadoTurno} nuevoEstado 
@@ -46,7 +57,7 @@ export class Turno
     {
         this.estado = nuevoEstado;
         
-        const cambioDeEstado = new CambioEstadoTurno(new Date(), nuevoEstado, this, quien, motivo);
+        const cambioDeEstado = new CambioEstadoTurno({fechaHoraIngreso : new Date(), estado : EstadoTurno.DISPONIBLE,turno: this, usuario: quien, motivo: motivo});
         
         this.historialEstados.push(cambioDeEstado);
     }
