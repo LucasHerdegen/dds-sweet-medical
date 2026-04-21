@@ -5,12 +5,11 @@ import {CoberturaPractica} from "./CoberturaPractica"
 
 export class Plan {
 
-    constructor({id , nombre , coberturasEspecialidad , coberturasPractica} )
+    constructor({nombre} )
     {
 
-        this.validacion(id, nombre, coberturasEspecialidad, coberturasPractica) 
+        this.validacion(nombre, coberturasEspecialidad, coberturasPractica) 
 
-        this.id = id
         this.nobmre = nombre
         this.coberturasEspecialidad = []
         this.coberturasPractica = []
@@ -23,16 +22,19 @@ export class Plan {
 
         let laCobertura;
         if(cobertura instanceof CoberturaEspecialidad )
+        {
             laCobertura = this.coberturasEspecialidad.find(c => c.id === cobertura.id);
-
-        laCobertura = this.coberturasPractica.find(c => c.id === cobertura.id);
-
+        } else 
+        {
+            laCobertura = this.coberturasPractica.find(c => c.id === cobertura.id);
+        }
         return laCobertura ? laCobertura.nivel : undefined;
     }
 
-    validacion(id, nombre, coberturasEspecialidad, coberturasPractica)
+    validacion(nombre, coberturasEspecialidad, coberturasPractica)
     {
-        if(typeof(id) != 'string' || typeof(nombre) != 'string' || typeof(coberturasEspecialidad) != 'object' || typeof(coberturasPractica) != 'object'){
+        if(typeof(nombre) != 'string' || !(coberturasEspecialidad instanceof coberturasEspecialidad) || !(coberturasPractica instanceof CoberturaPractica))
+        {
             throw new Error("Parametros invalidos a la hora de construir una instacia de Plan");
         }
     }
