@@ -1,39 +1,42 @@
 // SI NO PUEDO USAR TYPESCRIPT, LO VOY A SIMULAR!!!! GRACIAS JSDOC!!!!
+/**
+ * @author LH
+ */
 
 export class Especialidad
 {
-    /** @type {string} */
-    id;
+	/** @type {string} */
+	id;
 
-    /** @type {string} */
-    nombre;
+	/** @type {string} */
+	nombre;
 
-    /** @type {number} */
-    duracionTurnoEnMins;
+	/** @type {number} */
+	duracionTurnoEnMins;
 
-    /** @type {number} */
-    costoConsulta;
+	/** @type {number} */
+	costoConsulta;
 
-    /**
-     * 
-     * @param {string} id 
-     * @param {string} nombre 
-     * @param {number} duracionTurnoEnMins 
-     * @param {number} costoConsulta 
-     */
-    constructor(id, nombre, duracionTurnoEnMins, costoConsulta)
-    {
-        this.validate(id, nombre, duracionTurnoEnMins, costoConsulta);
+	/**
+	 * @param {string} nombre
+	 * @param {number} duracionTurnoEnMins
+	 * @param {number} costoConsulta
+	 */
+	constructor(nombre, duracionTurnoEnMins, costoConsulta)
+	{
+		this.validate(nombre, duracionTurnoEnMins, costoConsulta);
 
-        this.id = id;
-        this.nombre = nombre;
-        this.duracionTurnoEnMins = duracionTurnoEnMins;
-        this.costoConsulta = costoConsulta;
-    }
+		this.nombre = nombre;
+		this.duracionTurnoEnMins = duracionTurnoEnMins;
+		this.costoConsulta = costoConsulta;
+	}
 
-    validate(id, nombre, duracionTurnoEnMins, costoConsulta)
-    {
-        if (typeof(id) != 'string' || typeof(nombre) != 'string' || typeof(duracionTurnoEnMins) != 'number' || typeof(costoConsulta) != 'number')
-            throw new Error("Parametros invalidos a la hora de construir una instacia de Especialidad");
-    }
+	validate(nombre, duracionTurnoEnMins, costoConsulta)
+	{
+		if (
+			typeof nombre != 'string' || typeof duracionTurnoEnMins != 'number'
+			|| typeof costoConsulta != 'number'
+		)
+			throw new Error('Parametros invalidos a la hora de construir una instacia de Especialidad');
+	}
 }
