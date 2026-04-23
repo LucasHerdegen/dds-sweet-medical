@@ -1,29 +1,30 @@
-import { Usuario } from './Usuario.js';
-export class Notificacion
-{
-	/** @type {string} */ id;
-	/** @type {Usuario} */ destinatario;
-	/** @type {Usuario} */ remitente;
-	/** @type {Date} */ fechaHoraCreacion;
-	/** @type {Date} */ fechaHoraLeida;
-	/** @type {string} */ mensaje;
-	/** @type {boolean} */ leida;
+import { Usuario } from "./Usuario.js";
+export class Notificacion {
 
-	constructor({ id, destinatario, remitente, mensaje, fechaHoraCreacion, fechaHoraLeida })
-	{
-		if (!id || !destinatario || !remitente || !mensaje || !fechaHoraLeida)
-			throw new Error('Parámetros faltantes a la hora de construir Notificación');
+    /** @type {string} */ id;
+    /** @type {Usuario} */ destinatario;
+    /** @type {Usuario} */ remitente;
+    /** @type {Date} */ fechaHoraCreacion;
+    /** @type {Date} */ fechaHoraLeida;
+    /** @type {string} */ mensaje;
+    /** @type {boolean} */ leida;
 
-		this.destinatario = destinatario;
-		this.remitente = remitente;
-		this.fechaHoraCreacion = new Date();
-		this.mensaje = mensaje;
-		this.leida = false;
-	}
 
-	marcarComoLeida()
-	{
-		this.leida = true;
-		this.fechaHoraLeida = new Date();
-	}
-}
+    constructor({id , destinatario , remitente, mensaje, fechaHoraCreacion, fechaHoraLeida})
+    {
+        if (!id || !destinatario || !remitente || !mensaje || !fechaHoraLeida)
+            throw new Error("Parámetros faltantes a la hora de construir Notificación");
+
+        this.destinatario = destinatario;
+        this.remitente = remitente;
+        this.fechaHoraCreacion = new Date();
+        this.mensaje = mensaje;
+        this.leida = false;
+    }
+
+    marcarComoLeida()
+    {
+        this.leida = true; 
+        this.fechaHoraLeida = new Date(); 
+    }
+} 
