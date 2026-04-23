@@ -7,18 +7,14 @@ import { Paciente } from './Paciente.js';
 export class FactoryNotificacion
 {
 	/**
-	 * @param {string} id
+	 * @param {Turno} turno
 	 * @param {Usuario} destinatario
 	 * @param {Usuario} remitente
-	 * @param {string} mensaje
-	 * @param {Date} fechaHoraCreacion
-	 * @param {Date} fechaHoraLeida
-	 * @param {boolean} leida
 	 */
 	// poder cambiar el mensaje segun el estado --> listo
 	// que pasaria si despues quiero cambiar el idioma de la notificacion?
 
-	crearSegunEstadoTurno(turno)
+	crearSegunEstadoTurno(turno, destinatario, remitente)
 	{
 		const esParaPaciente = destinatario instanceof Paciente;
 		const generador = esParaPaciente

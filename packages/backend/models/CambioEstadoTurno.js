@@ -3,8 +3,6 @@
  */
 
 import { EstadoTurno } from './EstadoTurno.js';
-import { Turno } from './Turno.js';
-import { Usuario } from './Usuario.js';
 
 export class CambioEstadoTurno
 {

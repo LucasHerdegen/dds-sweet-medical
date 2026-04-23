@@ -1,7 +1,4 @@
 import { DisponibilidadHoraria } from './DIsponibilidadHoraria.js';
-import { Especialidad } from './Especialidad.js';
-import { Practica } from './Practica.js';
-import { Sede } from './Sede.js';
 
 export class Medico
 {
