@@ -1,23 +1,59 @@
-import { Notificacion } from "./Notificacion.js";
+import { Notificacion } from './Notificacion.js';
+import { Paciente } from './Paciente.js';
 
-export class FactoryNotificacion {
+export class FactoryNotificacion
+{
+	/**
+	 * @param {string} id
+	 * @param {Usuario} destinatario
+	 * @param {Usuario} remitente
+	 * @param {string} mensaje
+	 * @param {Date} fechaHoraCreacion
+	 * @param {Date} fechaHoraLeida
+	 * @param {boolean} leida
+	 */
+	// poder cambiar el mensaje segun el estado --> listo
+	// que pasaria si despues quiero cambiar el idioma de la notificacion?
 
-    /**
-     * 
-     * @param {string} id
-     * @param {Paciente} destinatario 
-     * @param {Medico} remitente 
-     * @param {string} mensaje
-     * @param {Date} fechaHoraCreacion
-     * @param {Date} fechaHoraLeida
-     * @param {boolean} leida
-     */
-    // poder cambiar el mensaje segun el estado 
-    // que pasaria si despues quiero cambiar el idioma de la notificacion? 
-    
-    crearSegunEstadoTurno(turno)
-    {
-        return new Notificacion({id: turno.id, destinatario: turno.paciente, remitente: turno.medico, mensaje: "Turno en sede: " + turno.sede.nombre + ", para la fecha " + turno.fechaHora.toLocaleString() + " ha sido " + turno.estado, fechaHoraCreacion: new Date(), fechaHoraLeida: null, leida: false}); 
-    }
+	crearSegunEstadoTurno(turno)
+	{
+		const esParaPaciente = destinatario instanceof Paciente;
+		const generador = esParaPaciente
+			? this.mensajesPaciente
+			: this.mensajesMedico;
 
+		const mensaje = generador[turno.estado]?.(turno) || `Turno: ${turno.estado}`;
+
+		return new Notificacion({
+			id: turno.id,
+			destinatario: destinatario,
+			remitente: remitente,
+			mensaje: mensaje,
+			fechaHoraCreacion: new Date(),
+			fechaHoraLeida: null,
+			leida: false
+		});
+	}
+
+	mensajesPaciente = {
+		reservado: turno =>
+			`Tu turno ha sido reservado para ${turno.fechaHora.toLocaleString()}, en la sede ${turno.sede.nombre} con el medico ${turno.medico.nombreUsuario}, id del turno: ${turno.id}`,
+		confirmado: turno =>
+			`Tu turno está confirmado para ${turno.fechaHora.toLocaleString()}, en la sede ${turno.sede.nombre} con el medico ${turno.medico.nombreUsuario}, id del turno: ${turno.id}`,
+		cancelado: turno =>
+			`Tu turno para la fecha ${turno.fechaHora.toLocaleString()} ha sido cancelado, id del turno: ${turno.id}`,
+		realizado: turno =>
+			`Tu consulta para la fecha ${turno.fechaHora.toLocaleString()} ha sido completada, id del turno: ${turno.id}`
+	};
+
+	mensajesMedico = {
+		reservado: turno =>
+			`Nuevo turno con ${turno.paciente.nombreUsuario}, en la sede ${turno.sede.nombre} para la fecha ${turno.fechaHora.toLocaleString()}, id del turno: ${turno.id}`,
+		confirmado: turno =>
+			`Turno confirmado con ${turno.paciente.nombreUsuario}, en la sede ${turno.sede.nombre} para la fecha ${turno.fechaHora.toLocaleString()}, id del turno: ${turno.id}`,
+		cancelado: turno =>
+			`Turno para la fecha ${turno.fechaHora.toLocaleString()} ha sido cancelado, id del turno: ${turno.id}`,
+		realizado: turno =>
+			`Consulta de la fecha ${turno.fechaHora.toLocaleString()} ha sido realizada, id del turno: ${turno.id}`
+	};
 }
