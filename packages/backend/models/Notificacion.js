@@ -1,3 +1,6 @@
+/**
+ * @author TGI
+ */
 import { Usuario } from "./Usuario.js";
 export class Notificacion {
 
