@@ -1,7 +1,4 @@
 // SI NO PUEDO USAR TYPESCRIPT, LO VOY A SIMULAR!!!! GRACIAS JSDOC!!!!
-/**
- * @author LH
- */
 
 import { Especialidad } from './Especialidad';
 
