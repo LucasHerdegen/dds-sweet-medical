@@ -4,6 +4,19 @@
 
 import { DiaSemana } from './DiaSemana.js';
 
+function toMinutes(horaString)
+{
+	const [hora, minutos] = horaString.split(':').map(Number);
+	return hora * 60 + minutos;
+}
+
+function minutesToString(minutosTotales)
+{
+	let horas = Math.floor(minutosTotales / 60).toString().padStart(2, '0');
+	let minutos = (minutosTotales % 60).toString().padStart(2, '0');
+	return `${horas}:${minutos}`;
+}
+
 export class DisponibilidadHoraria
 {
 	/** @type {DiaSemana} */ diaSemana;
@@ -29,5 +42,28 @@ export class DisponibilidadHoraria
 		this.diaSemana = diaSemana;
 		this.horaDesde = horaDesde;
 		this.horaHasta = horaHasta;
+	}
+
+	mergearCon(otraDisponibilidad)
+	{
+		if (this.seSuperponeCone(otraDisponibilidad))
+		{
+			this.horaDesde = minutesToString(Math.min(toMinutes(this.horaDesde), toMinutes(otraDisponibilidad.horaDesde)));
+			this.horaHasta = minutesToString(Math.max(toMinutes(this.horaHasta), toMinutes(otraDisponibilidad.horaHasta)));
+			return true;
+		}
+
+		return false;
+	}
+
+	seSuperponeCone(otraDisponibilidad)
+	{
+		return this.diaSemana === otraDisponibilidad.diaSemana
+			&& ((toMinutes(this.horaDesde) <= toMinutes(otraDisponibilidad.horaDesde)
+				&& toMinutes(this.horaHasta) >= toMinutes(otraDisponibilidad.horaDesde))
+				|| (toMinutes(this.horaHasta) >= toMinutes(otraDisponibilidad.horaHasta)
+					&& toMinutes(this.horaDesde) <= toMinutes(otraDisponibilidad.horaHasta))
+				|| (toMinutes(this.horaDesde) <= toMinutes(otraDisponibilidad.horaDesde)
+					&& toMinutes(this.horaHasta) >= toMinutes(otraDisponibilidad.horaHasta)));
 	}
 }

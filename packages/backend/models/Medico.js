@@ -40,19 +40,13 @@ export class Medico
 
 		this.disponibilidades.forEach((d, i) =>
 		{
-			if (disponibilidad.mergear(d))
+			if (disponibilidad.mergearCon(d))
 				disponibilidadesABorrar.push(i);
 		});
 
-		if (disponibilidadesABorrar.length != 0)
-		{
-			this.disponibilidades.push(disponibilidad);
-		}
+		this.disponibilidades.push(disponibilidad);
 
-		disponibilidadesABorrar.forEach(index =>
-		{
-			this.disponibilidades.splice(index, index);
-		});
+		this.disponibilidades = this.disponibilidades.filter((_, i) => !disponibilidadesABorrar.includes(i));
 	}
 
 	agregarDisponibilidad(disponibilidad)
