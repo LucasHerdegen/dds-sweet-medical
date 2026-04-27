@@ -1,4 +1,4 @@
-import { DisponibilidadHoraria } from './DIsponibilidadHoraria.js';
+import { DisponibilidadHoraria } from '../DIsponibilidadHoraria.js';
 
 export class Medico
 {

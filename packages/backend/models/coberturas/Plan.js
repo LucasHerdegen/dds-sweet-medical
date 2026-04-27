@@ -1,5 +1,5 @@
-import { CoberturaEspecialidad } from './CoberturaEspecialidad';
-import { CoberturaPractica } from './CoberturaPractica';
+import { CoberturaEspecialidad } from '../CoberturaEspecialidad';
+import { CoberturaPractica } from '../CoberturaPractica';
 
 export class Plan
 {

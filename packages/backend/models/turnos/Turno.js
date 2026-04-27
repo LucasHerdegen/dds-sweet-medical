@@ -1,5 +1,5 @@
+import { Especialidad } from '../Especialidad.js';
 import { CambioEstadoTurno } from './CambioEstadoTurno.js';
-import { Especialidad } from './Especialidad.js';
 import { EstadoTurno } from './EstadoTurno.js';
 import { Medico } from './Medico.js';
 import { Paciente } from './Paciente.js';
@@ -19,7 +19,7 @@ export class Turno
 	/** @type {number} */ costo;
 	// un turno puede ser por una practica o una especialidad (excluyente) : Realizado
 
-	constructor({ medico, paciente, fechaHora, sede, practica, _estado, especialidad })
+	constructor({ medico, paciente, fechaHora, sede, practica, especialidad })
 	{
 		if (!(medico instanceof Medico) || !(paciente instanceof Paciente) || !(fechaHora instanceof Date))
 			throw new Error('Parámetros faltantes a la hora de construir Turno');

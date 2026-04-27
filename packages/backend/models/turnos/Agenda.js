@@ -1,4 +1,4 @@
-import { Especialidad } from './Especialidad';
+import { Especialidad } from '../Especialidad';
 import { Medico } from './Medico';
 import { Practica } from './Practica';
 
@@ -27,7 +27,7 @@ export class Agenda
 	 * @param { Medico } medico
 	 * @returns { Turno[] }
 	 */
-	generarTurnosParaEspecialidad(_especialidad, _medico)
+	generarTurnosParaEspecialidad(especialidad, medico)
 	// metodo helper, no llamar por fuera!!
 	{
 		return [];
@@ -38,7 +38,7 @@ export class Agenda
 	 * @param { Medico } medico
 	 * @returns { Turno[] }
 	 */
-	generarTurnosParaPractica(_practica, _medico)
+	generarTurnosParaPractica(practica, medico)
 	// metodo helper, no llamar por fuera!!
 	{
 		return [];
