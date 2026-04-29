@@ -12,22 +12,22 @@ export class Especialidad
 	nombre;
 
 	/** @type {number} */
-	duracionTurnoEnMins;
+	duracionEnMins;
 
 	/** @type {number} */
 	costoConsulta;
 
 	/**
 	 * @param {string} nombre
-	 * @param {number} duracionTurnoEnMins
+	 * @param {number} duracionEnMins
 	 * @param {number} costoConsulta
 	 */
-	constructor(nombre, duracionTurnoEnMins, costoConsulta)
+	constructor({ nombre, duracionEnMins, costoConsulta })
 	{
-		this.validate(nombre, duracionTurnoEnMins, costoConsulta);
+		this.validate(nombre, duracionEnMins, costoConsulta);
 
 		this.nombre = nombre;
-		this.duracionTurnoEnMins = duracionTurnoEnMins;
+		this.duracionTurnoEnMins = duracionEnMins;
 		this.costoConsulta = costoConsulta;
 	}
 

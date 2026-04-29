@@ -53,4 +53,14 @@ export class Medico
 	{
 		this.disponibilidades.push(disponibilidad);
 	}
+
+	agregarEspecialidad(especialidad)
+	{
+		this.especialidades.push(especialidad);
+	}
+
+	agregarPractica(practica)
+	{
+		this.practicas.push(practica);
+	}
 }

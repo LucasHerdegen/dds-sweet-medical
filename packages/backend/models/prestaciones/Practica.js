@@ -18,22 +18,22 @@ export class Practica
 	duracionEnMins;
 
 	/** @type {number} */
-	costo;
+	costoConsulta;
 
 	/**
 	 * @param {string} codigo
 	 * @param {string} nombre
 	 * @param {number} duracionEnMins
-	 * @param {number} costo
+	 * @param {number} costoConsulta
 	 */
-	constructor(codigo, nombre, duracionEnMins, costo)
+	constructor(codigo, nombre, duracionEnMins, costoConsulta)
 	{
-		this.validate(codigo, nombre, duracionEnMins, costo);
+		this.validate(codigo, nombre, duracionEnMins, costoConsulta);
 
 		this.codigo = codigo;
 		this.nombre = nombre;
 		this.duracionEnMins = duracionEnMins;
-		this.costo = costo;
+		this.costo = costoConsulta;
 	}
 
 	validate(codigo, nombre, duracionEnMins, costo)
