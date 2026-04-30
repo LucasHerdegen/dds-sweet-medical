@@ -1,11 +1,144 @@
-import express from 'express';
+import { Router } from 'express';
 import { servicesController } from '../config/servicesDependencies.js';
 import { validateSchema } from '../middlewares/schemaValidator.js';
+import { validateId } from '../middlewares/validateId.js';
 import { servicePostSchema } from '../zod-schemas/servicePostSchema.js';
 
-const router = express.Router({ mergeParams: true });
+const router = Router({ mergeParams: true });
 
+router.use(validateId('id'));
+
+/**
+ * @swagger
+ * /api/medicos/{id}/services:
+ *   post:
+ *     summary: Crear un nuevo servicio para un médico
+ *     description: Crea un nuevo servicio asociado a un médico específico
+ *     tags:
+ *       - Services
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del médico
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               nombre:
+ *                 type: string
+ *                 description: Nombre del servicio
+ *               descripcion:
+ *                 type: string
+ *                 description: Descripción del servicio
+ *               costoConsulta:
+ *                 type: number
+ *                 description: Costo de la consulta en moneda local
+ *               duracionEnMins:
+ *                 type: number
+ *                 description: Duración del servicio en minutos
+ *               tipo:
+ *                 type: string
+ *                 description: Tipo de servicio
+ *     responses:
+ *       201:
+ *         description: Servicio creado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 data:
+ *                   type: object
+ *       400:
+ *         description: Error de validación - ID inválido o parámetros faltantes
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 reason:
+ *                   type: string
+ *                 message:
+ *                   type: string
+ *       404:
+ *         description: Médico no encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 reason:
+ *                   type: string
+ *                 message:
+ *                   type: string
+ */
 router.route('/')
 	.post(validateSchema(servicePostSchema), servicesController.createService);
+
+/**
+ * @swagger
+ * /api/medicos/{id}/services/{serviceId}:
+ *   delete:
+ *     summary: Eliminar un servicio de un médico
+ *     description: Elimina un servicio específico asociado a un médico
+ *     tags:
+ *       - Services
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del médico
+ *       - in: path
+ *         name: serviceId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del servicio a eliminar
+ *     responses:
+ *       204:
+ *         description: Servicio eliminado exitosamente
+ *       400:
+ *         description: Error de validación - IDs inválidos
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 reason:
+ *                   type: string
+ *                 message:
+ *                   type: string
+ *       404:
+ *         description: Médico o servicio no encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 reason:
+ *                   type: string
+ *                 message:
+ *                   type: string
+ */
+router.route('/:serviceId')
+	.delete(validateId('serviceId'), servicesController.deleteService);
 
 export default router;

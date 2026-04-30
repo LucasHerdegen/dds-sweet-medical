@@ -65,4 +65,22 @@ export class Medico
 	tieneServicio = servicio =>
 		this.especialidades.find(e => e.nombre == servicio.nombre) != undefined
 		|| this.practicas.find(p => p.nombre == servicio.nombre) != undefined;
+
+	eliminarPractica = practicaId =>
+	{
+		const prevLength = this.practicas.length;
+
+		this.practicas = this.practicas.filter(p => p.id != practicaId);
+
+		return this.practicas.length != prevLength;
+	};
+
+	eliminarEspecialidad = especialidadId =>
+	{
+		const prevLength = this.especialidades.length;
+
+		this.especialidades = this.especialidades.filter(e => e.id != especialidadId);
+
+		return this.especialidades.length != prevLength;
+	};
 }
