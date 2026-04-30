@@ -1,8 +1,10 @@
-import { Especialidad } from '../models/prestaciones/Especialidad';
-import { Practica } from '../models/prestaciones/Practica';
+import { Especialidad } from '../models/prestaciones/Especialidad.js';
+import { Practica } from '../models/prestaciones/Practica.js';
+import { MedicoRepository } from '../repositories/MedicoRepository.js';
 
 export class ServicesService
 {
+	/** @type {MedicoRepository} */
 	repository;
 
 	constructor(repository)
@@ -12,15 +14,24 @@ export class ServicesService
 
 	createService = async (medicoId, postServiceSchema) =>
 	{
-		const medico = await this.repository.getMedico(medicoId);
+		const medico = await this.repository.getById(medicoId);
 
 		if (!medico)
-			throw new Error('Medico was not found');
+			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medico} no fue encontrado` };
+
+		if (medico.tieneServicio(postServiceSchema))
+			return {
+				success: false,
+				reason: 'CONFLICT',
+				message: `El medico ${medico.nombre} ya tiene el servicio ${postServiceSchema.nombre}`
+			};
 
 		postServiceSchema.tipo == 'especialidad'
-			? medico.agregarEspecialidad(new Especialidad(postServiceSchema))
-			: medico.agregarPractica(new Practica(postServiceSchema));
+			? medico.agregarEspecialidad(postServiceSchema)
+			: medico.agregarPractica(postServiceSchema);
 
-		return this.repository.updateMedico(medico);
+		const data = await this.repository.save(medico);
+
+		return { success: true, data };
 	};
 }

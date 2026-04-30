@@ -3,7 +3,9 @@ import cors from 'cors';
 import express from 'express';
 import swaggerJSDoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
-import { connectToDatabase } from './config/database';
+import { connectToDatabase } from './config/database.js';
+import { globalErrorHandler } from './middlewares/globalErrorHandler.js';
+import router from './routes/router.js';
 
 const app = express();
 app.use(express.json());
@@ -15,6 +17,8 @@ app.use(
 	})
 );
 
+app.use(router);
+
 const swaggerOptions = {
 	definition: {
 		openapi: '3.0.0',
@@ -25,7 +29,7 @@ const swaggerOptions = {
 		},
 		servers: [{ url: `http://localhost:${process.env.SERVER_PORT}` }]
 	},
-	apis: [] // ojo, por ahora vacio pero despues cuando se agreguen controllers hay que meterlos
+	apis: ['./controllers/**/*.js', './routes/**/*.js']
 };
 
 const swaggerDocs = swaggerJSDoc(swaggerOptions);
@@ -44,6 +48,8 @@ app.get('/health', (req, res) =>
 });
 
 await connectToDatabase();
+
+app.use(globalErrorHandler);
 
 app.listen(PORT, () =>
 {

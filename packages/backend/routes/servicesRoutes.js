@@ -1,13 +1,9 @@
 import express from 'express';
-import { ServicesController } from '../controllers/ServicesController';
-import { validateSchema } from '../middlewares/schemaValidator';
-import { ServicesRepository } from '../repositories/ServicesRepository';
-import { ServicesService } from '../services/ServicesService';
-import { servicePostSchema } from '../zod-schemas/servicePostSchema';
+import { servicesController } from '../config/servicesDependencies.js';
+import { validateSchema } from '../middlewares/schemaValidator.js';
+import { servicePostSchema } from '../zod-schemas/servicePostSchema.js';
 
-const servicesController = new ServicesController(new ServicesService(new ServicesRepository()));
-
-const router = express.Router();
+const router = express.Router({ mergeParams: true });
 
 router.route('/')
 	.post(validateSchema(servicePostSchema), servicesController.createService);

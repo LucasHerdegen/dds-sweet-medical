@@ -1,4 +1,4 @@
-import { DisponibilidadHoraria } from '../DIsponibilidadHoraria.js';
+import { DisponibilidadHoraria } from '../turnos/DisponibilidadHoraria.js';
 
 export class Medico
 {
@@ -12,15 +12,13 @@ export class Medico
 	/** @type {DisponibilidadHoraria[]} */ disponibilidades;
 
 	/**
-	 * @param {string} id
 	 * @param {string} usuario
 	 * @param {string} matricula
 	 * @param {string} nombre */
-	constructor({ id, usuario, matricula, nombre })
+	constructor({ usuario, matricula, nombre })
 	{
-		if (!id || !usuario || !matricula || !nombre)
-			throw new Error('Parámetros faltantes a la hora de construir la clase Medico');
-		this.id = id;
+		if (!usuario || !matricula || !nombre)
+			throw new Error('Parámetros faltantes: usuario, matricula y nombre son obligatorios');
 		this.usuario = usuario;
 		this.matricula = matricula;
 		this.nombre = nombre;
@@ -63,4 +61,8 @@ export class Medico
 	{
 		this.practicas.push(practica);
 	}
+
+	tieneServicio = servicio =>
+		this.especialidades.find(e => e.nombre == servicio.nombre) != undefined
+		|| this.practicas.find(p => p.nombre == servicio.nombre) != undefined;
 }
