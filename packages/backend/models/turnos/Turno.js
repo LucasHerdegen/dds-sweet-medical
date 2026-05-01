@@ -19,24 +19,24 @@ export class Turno
 	/** @type {number} */ costo;
 	// un turno puede ser por una practica o una especialidad (excluyente) : Realizado
 
-	constructor({ medico, paciente, fechaHora, sede, practica, especialidad })
+	constructor({ medico, paciente, fechaHora, sede, servicio })
 	{
 		if (!(medico instanceof Medico) || !(paciente instanceof Paciente) || !(fechaHora instanceof Date))
 			throw new Error('Parámetros faltantes a la hora de construir Turno');
-		if (practica instanceof Practica)
+
+		if (servicio instanceof Practica)
 		{
-			this.practica = practica;
-			this.costo = practica.costo;
+			this.practica = servicio;
 		}
-		if (especialidad instanceof Especialidad)
+		if (servicio instanceof Especialidad)
 		{
-			this.especialidad = especialidad;
-			this.costo = especialidad.costoConsulta;
+			this.especialidad = servicio;
 		} else
 		{
 			throw new Error('No se asigno ni una practica ni una especialidad al turno');
 		}
 
+		this.costo = servicio.costo;
 		this.medico = medico;
 		this.paciente = paciente;
 		this.fechaHora = fechaHora;

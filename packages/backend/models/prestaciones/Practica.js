@@ -18,7 +18,7 @@ export class Practica
 	duracionEnMins;
 
 	/** @type {number} */
-	costoConsulta;
+	costo;
 
 	/**
 	 * @param {string} codigo
