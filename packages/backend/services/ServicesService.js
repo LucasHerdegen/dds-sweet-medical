@@ -1,20 +1,30 @@
 import { Especialidad } from '../models/prestaciones/Especialidad.js';
 import { Practica } from '../models/prestaciones/Practica.js';
+import { EspecialidadRepository } from '../repositories/EspecialidadRepository.js';
 import { MedicoRepository } from '../repositories/MedicoRepository.js';
+import { PracticaRepository } from '../repositories/practicaRepository.js';
 
 export class ServicesService
 {
 	/** @type {MedicoRepository} */
-	repository;
+	medicoRepository;
 
-	constructor(repository)
+	/** @type {PracticaRepository} */
+	practicaRepository;
+
+	/** @type {EspecialidadRepository} */
+	especialidadRepository;
+
+	constructor(medicoRepository, practicaRepository, especialidadRepository)
 	{
-		this.repository = repository;
+		this.medicoRepository = medicoRepository;
+		this.practicaRepository = practicaRepository;
+		this.especialidadRepository = especialidadRepository;
 	}
 
 	createService = async (medicoId, postServiceSchema) =>
 	{
-		const medico = await this.repository.getById(medicoId);
+		const medico = await this.medicoRepository.getById(medicoId);
 
 		if (!medico)
 			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medico} no fue encontrado` };
@@ -27,22 +37,24 @@ export class ServicesService
 			};
 
 		postServiceSchema.tipo == 'especialidad'
-			? medico.agregarEspecialidad(postServiceSchema)
-			: medico.agregarPractica(postServiceSchema);
+			? medico.agregarEspecialidad(await this.especialidadRepository.save(postServiceSchema))
+			: medico.agregarPractica(await this.practicaRepository.save(postServiceSchema));
 
-		const data = await this.repository.save(medico);
+		const data = await this.medicoRepository.save(medico);
 
 		return { success: true, data };
 	};
 
-	deleteService = async (medicoId, serviceId) =>
+	deleteService = async (medicoId, serviceId, tipo) =>
 	{
-		const medico = await this.repository.getById(medicoId);
+		const medico = await this.medicoRepository.getById(medicoId);
 
 		if (!medico)
 			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medico} no fue encontrado` };
 
-		const result = medico.eliminarEspecialidad(serviceId) || medico.eliminarPractica(serviceId);
+		const result = tipo == 'especialidad'
+			? medico.eliminarEspecialidad(serviceId) && this.especialidadRepository.delete(serviceId)
+			: medico.eliminarPractica(serviceId) && this.practicaRepository.delete(serviceId);
 
 		if (!result)
 			return {
@@ -51,7 +63,30 @@ export class ServicesService
 				message: `El servicio con id ${serviceId} no existe en medico con id ${medicoId}`
 			};
 
-		const data = await this.repository.save(medico);
+		const data = await this.medicoRepository.save(medico);
+
+		return { success: true, data };
+	};
+
+	updateService = async (medicoId, serviceId, putServiceSchema) =>
+	{
+		const medico = await this.medicoRepository.getById(medicoId);
+
+		if (!medico)
+			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medico} no fue encontrado` };
+
+		const result = putServiceSchema.tipo == 'especialidad'
+			? medico.actualizarEspecialidad(serviceId, putServiceSchema)
+			: medico.actualizarPractica(serviceId, putServiceSchema);
+
+		if (!result)
+			return {
+				success: false,
+				reason: 'NOT_FOUND',
+				message: `El servicio con id ${serviceId} no existe en medico con id ${medicoId}`
+			};
+
+		const data = await this.medicoRepository.save(medico);
 
 		return { success: true, data };
 	};

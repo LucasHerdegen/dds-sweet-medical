@@ -35,12 +35,37 @@ export class ServicesController
 	{
 		try
 		{
-			const serviceResponse = await this.service.deleteService(req.params.id, req.params.serviceId);
+			const tipo = req.query.tipo;
+
+			if (!tipo)
+				return res.status(400).json({
+					success: false,
+					reason: 'BAD_REQUEST',
+					message: 'Tipo de servicio requerido (especialidad | practica)'
+				});
+
+			const serviceResponse = await this.service.deleteService(req.params.id, req.params.serviceId, tipo);
 
 			if (!serviceResponse.success)
 				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
 
 			return res.status(204).end();
+		} catch (error)
+		{
+			next(error);
+		}
+	};
+
+	updateService = async (req, res, next) =>
+	{
+		try
+		{
+			const serviceResponse = await this.service.updateService(req.params.id, req.params.serviceId, req.body);
+
+			if (!serviceResponse.success)
+				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
+
+			return res.status(200).json(serviceResponse);
 		} catch (error)
 		{
 			next(error);

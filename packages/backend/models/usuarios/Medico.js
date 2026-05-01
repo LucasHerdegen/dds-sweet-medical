@@ -52,15 +52,9 @@ export class Medico
 		this.disponibilidades.push(disponibilidad);
 	}
 
-	agregarEspecialidad(especialidad)
-	{
-		this.especialidades.push(especialidad);
-	}
+	agregarEspecialidad = especialidad => this.especialidades.push(especialidad);
 
-	agregarPractica(practica)
-	{
-		this.practicas.push(practica);
-	}
+	agregarPractica = practica => this.practicas.push(practica);
 
 	tieneServicio = servicio =>
 		this.especialidades.find(e => e.nombre == servicio.nombre) != undefined
@@ -82,5 +76,31 @@ export class Medico
 		this.especialidades = this.especialidades.filter(e => e.id != especialidadId);
 
 		return this.especialidades.length != prevLength;
+	};
+
+	actualizarPractica = (id, { nombre, costoConsulta, duracionEnMins }) =>
+	{
+		const practica = this.practicas.find(p => p.id === id);
+
+		if (!practica) return false;
+
+		nombre && (practica.nombre = nombre);
+		costoConsulta && (practica.costoConsulta = costoConsulta);
+		duracionEnMins && (practica.duracionEnMins = duracionEnMins);
+
+		return true;
+	};
+
+	actualizarEspecialidad = (id, { nombre, costoConsulta, duracionEnMins }) =>
+	{
+		const especialidad = this.especialidades.find(p => p.id === id);
+
+		if (!especialidad) return false;
+
+		nombre && (especialidad.nombre = nombre);
+		costoConsulta && (especialidad.costoConsulta = costoConsulta);
+		duracionEnMins && (especialidad.duracionEnMins = duracionEnMins);
+
+		return true;
 	};
 }

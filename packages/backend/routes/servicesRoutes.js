@@ -3,6 +3,7 @@ import { servicesController } from '../config/servicesDependencies.js';
 import { validateSchema } from '../middlewares/schemaValidator.js';
 import { validateId } from '../middlewares/validateId.js';
 import { servicePostSchema } from '../zod-schemas/servicePostSchema.js';
+import { servicePutSchema } from '../zod-schemas/servicePutSchema.js';
 
 const router = Router({ mergeParams: true });
 
@@ -139,6 +140,11 @@ router.route('/')
  *                   type: string
  */
 router.route('/:serviceId')
-	.delete(validateId('serviceId'), servicesController.deleteService);
+	.delete(validateId('serviceId'), servicesController.deleteService)
+	.put(
+		validateId('serviceId'),
+		validateSchema(servicePutSchema),
+		servicesController.updateService
+	);
 
 export default router;
