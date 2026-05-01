@@ -3,7 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import swaggerJSDoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
-import { connectToDatabase } from './config/database';
+import { connectToDatabase } from './config/database.js';
 
 const app = express();
 app.use(express.json());
