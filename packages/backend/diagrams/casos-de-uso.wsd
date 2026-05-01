@@ -1,0 +1,67 @@
+@startuml
+left to right direction
+
+actor Paciente
+actor Medico
+
+rectangle "Sistema Sweet Medical"{
+	rectangle "Subsistema de Gestión de disponibilidad"{
+		usecase (Definir disponibilidad horaria) as ddh
+		usecase (Modificar disponibilidad horaria) as mdh
+		usecase (Consultar Disponiblidad Horaria) as cdh
+
+		Medico --- mdh
+		Medico --- ddh
+		Medico --- cdh
+	}
+
+	rectangle "Subsistema de Gestión de turnos"{
+		usecase (Reservar Turno) as rt
+		usecase (Cancelar Turno) as ct
+		usecase (Consultar Historial Personal de Turnos) as chpt
+		usecase (Solicitar Cambio Fecha Turno) as scft
+		usecase (Consultar Historial de Turnos Paciente) as chtp
+		usecase (Marcar Turno Como Realizado) as mtcr
+		usecase (Buscar Turnos Disponibles) as btd
+
+		Paciente --- btd
+		Paciente --- scft
+		Paciente --- chpt
+		Paciente --- ct
+		Paciente --- rt
+
+		Medico --- mtcr
+		Medico --- scft
+		Medico --- chtp
+		Medico --- ct
+	}
+	
+	rectangle "Subsistema gestion de servicios (Especialidades y/o Practicas)"{
+		usecase (Dar Alta Servicio) as das
+		usecase (Modificar Servicio) as ms
+		usecase (Bajar Servicio) as bs
+
+		Medico --- das
+		Medico --- ms
+		Medico ---bs 
+	}
+
+	rectangle "Subsistema gestion de notificaciones" {
+		usecase (Obtener Notificaciones No Leidas) as onnl
+		usecase (Obtener Notificaciones Leidas) as onl
+		usecase (Marcar Notificacion Como Leida) as mncl
+		
+		Paciente --- onnl
+		Paciente --- onl
+		Paciente --- mncl
+
+		Medico --- onnl
+		Medico --- onl
+		Medico --- mncl
+	}
+
+}
+
+
+
+@enduml
