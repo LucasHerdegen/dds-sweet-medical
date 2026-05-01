@@ -1,0 +1,42 @@
+@startuml
+title "Caso de Uso Definir Disponibilidad Horaria"
+participant User
+
+User --> ControllerDisponibilidad : POST /disponibilidad?medico=id
+activate ControllerDisponibilidad
+
+ControllerDisponibilidad -> ServiceDisponibilidad : definirDisponibilidad(id, disponibilidad) 
+activate ServiceDisponibilidad
+
+ServiceDisponibilidad -> RepositoryMedico : findById(id) 
+activate RepositoryMedico
+RepositoryMedico --> ServiceDisponibilidad : MedicoRepositoryOutput
+destroy RepositoryMedico
+
+ServiceDisponibilidad -> Medico : construct()
+activate Medico
+Medico --> ServiceDisponibilidad : Medico
+destroy Medico
+
+ServiceDisponibilidad -> DisponibilidadHoraria : construct()
+activate DisponibilidadHoraria
+DisponibilidadHoraria --> ServiceDisponibilidad : DisponibilidadHoraria
+destroy DisponibilidadHoraria
+
+ServiceDisponibilidad -> Medico : definirDisponibilidad(disponibilidad : DisponibilidadHoraria)
+activate Medico
+Medico --> ServiceDisponibilidad : DisponibilidadDefinida
+destroy Medico
+
+ServiceDisponibilidad -> RepositoryMedico : saveMedico(MedicoRepositoryInput) 
+activate RepositoryMedico
+RepositoryMedico --> ServiceDisponibilidad : Medico Guardado
+destroy RepositoryMedico
+
+ServiceDisponibilidad --> ControllerDisponibilidad : Disponibilidad Definida
+destroy ServiceDisponibilidad
+
+ControllerDisponibilidad --> User : Disponibilidad Creada
+destroy ControllerDisponibilidad
+
+@enduml
