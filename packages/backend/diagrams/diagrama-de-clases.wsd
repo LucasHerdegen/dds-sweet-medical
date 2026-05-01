@@ -1,0 +1,195 @@
+@startuml "Diagrama de Clases BackEnd"
+
+enum EstadoTurno
+{
+	DISPONIBLE
+	RESERVADO
+	CONFIRMADO
+	CANCELADO
+	REALIZADO
+}
+
+enum NivelCobertura
+{
+	TOTAL
+	PARCIAL
+	NO_CUBIERTA
+}
+
+enum DiaSemana
+{
+	LUNES
+	MARTES
+	MIERCOLES
+	JUEVES 
+	VIERNES
+	SABADO
+	DOMINGO
+}
+
+class CambioEstadoTurno
+{
+	- fechaHoraIngreso : Date
+	- estado : EstadoTurno
+	- turno : Turno
+	- usuario : Usuario
+	- motivo : String
+}
+CambioEstadoTurno --> Turno
+CambioEstadoTurno --> Usuario
+class Turno
+{
+	- id : String
+	- medico : Medico
+	- paciente : Paciente
+	- fechaHora : Date
+	- sede : Sede
+	- practica : Practica
+	- estado : EstadoTurno
+	- historialEstados : CambioEstadoTurno[]
+	- costo : number 
+	+ actualizarEstado(nuevoEstado : EstadoTurno, quien : Usuario, motivo : String) : void
+}
+Turno .. FactoryNotifiacion
+Turno --> Medico
+Turno --> Paciente
+Turno --> Sede
+Turno -->"*" CambioEstadoTurno
+
+
+class Agenda
+{
+	+ generarTurnosPara(especialidad : Especialidad, medico : Medico) : Turno[]
+	+ generarTurnosPara(practica : Practica, medico : Medico) : Turno[]
+	+ refrescarTurnosSegunDisponibilidadDe(medico : Medico) : Turno[]
+}
+Agenda ...> Turno
+Agenda ...> Medico
+Agenda ...> Especialidad
+Agenda ...> Practica
+
+class Paciente
+{
+	- id : String
+	- usuario : Usuario
+	- dni : String
+	- nombre : String
+	- obraSocial : ObraSocial
+	- plan : Plan
+}
+Paciente --> Plan
+Paciente --> Usuario
+Paciente --> ObraSocial
+
+
+class Medico
+{
+	- id : String 
+	- usuario : Usuario
+	- matricula : String
+	- nombre : String
+	- especialidades : Especialidad[]
+	- practica : Practica[]
+	- sedes : Sede[]
+	- disponibilidades : DisponibilidadHoraria[]
+	+ definirDisponibilidad(disponbilidad : DisponibilidadHoraria) : void
+}
+Medico -->"*" Sede
+Medico --> DisponibilidadHoraria
+Medico --> Usuario
+Medico -->"*" Practica
+Medico --> "*" Especialidad
+
+class Sede 
+{
+	- id : String
+	- nombre : String
+	- direccion : String
+}
+
+class DisponibilidadHoraria
+{
+	- diaSemana : DiaSemana
+	- horaDesde : String
+	- horaHasta : String
+}
+
+class FactoryNotifiacion
+{
+	+ crearSegunEstadoTurno(turno : Turno) : Notificacion
+}
+FactoryNotifiacion ..> Notificacion
+
+class Notificacion
+{
+	- id : String
+	- destinatario : Usuario
+	- remitente : Usuario
+	- mensajes : String
+	- fechaHoraCreacion : Date
+	- fechaHoraLeida : Date
+	- leida : boolean
+	+ marcarComoLeida(): void
+}
+Notificacion "remitente"--> Usuario
+Notificacion "Destinatario"-->  Usuario
+
+class Usuario 
+{
+	- id : String
+	- nombreUsuario : String
+	- password : String
+}
+
+class ObraSocial
+{
+	- id : String
+	- nombre : String
+	- planes : Plan[]
+}
+ObraSocial --> Plan
+
+class Plan
+{
+	- id : String
+	- nombre : String
+	- coberturasEspecialidad : CoberturaEspecialidad[] 
+	- coberturasPracticas : CoberturaPractica[]
+	+ obtenerCobertura(e : Especialidad) : NivelCobertura
+	+ obtenerCobertura(p : Practica) : NivelCobertura
+}
+Plan -->"*" CoberturaEspecialidad
+Plan -->"*" CoberturaPractica
+
+class CoberturaEspecialidad
+{
+	- especialidad : Especialidad
+	- nivel : NivelCobertura
+}
+CoberturaEspecialidad --> Especialidad
+
+
+class CoberturaPractica
+{
+	- practica : Practica
+	- nivel : NivelCobertura
+}
+CoberturaPractica --> Practica
+
+class Especialidad 
+{
+	- id : String
+	- nombre : String
+	- duracionTurnoEnMins : Interger
+	- costo : number	
+}
+
+class Practica 
+{
+	- id : String 
+	- codigo : String
+	- nombre : String
+	- duracionTurnoEnMins : Interger
+	- costo : number
+} 
+@enduml
