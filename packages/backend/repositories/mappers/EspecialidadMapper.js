@@ -1,4 +1,4 @@
-import { Especialidad } from '../../models/prestaciones/Especialidad';
+import { Especialidad } from '../../models/prestaciones/Especialidad.js';
 
 export class EspecialidadMapper
 {

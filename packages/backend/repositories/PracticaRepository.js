@@ -1,4 +1,4 @@
-import { PracticaMapper } from './mappers/PracticaMapper';
+import { PracticaMapper } from './mappers/PracticaMapper.js';
 
 export class PracticaRepository
 {

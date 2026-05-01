@@ -1,4 +1,4 @@
-import { Practica } from '../../models/prestaciones/Practica';
+import { Practica } from '../../models/prestaciones/Practica.js';
 
 export class PracticaMapper
 {

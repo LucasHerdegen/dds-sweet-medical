@@ -109,11 +109,154 @@ router.route('/')
  *         schema:
  *           type: string
  *         description: ID del servicio a eliminar
+ *       - in: query
+ *         name: tipo
+ *         required: true
+ *         schema:
+ *           type: string
+ *           enum: [especialidad, practica]
+ *         description: Tipo de servicio a eliminar (especialidad o practica)
  *     responses:
  *       204:
  *         description: Servicio eliminado exitosamente
  *       400:
- *         description: Error de validación - IDs inválidos
+ *         description: Error de validación - IDs inválidos o tipo no especificado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 reason:
+ *                   type: string
+ *                 message:
+ *                   type: string
+ *       404:
+ *         description: Médico o servicio no encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 reason:
+ *                   type: string
+ *                 message:
+ *                   type: string
+ */
+/**
+ * @swagger
+ * /api/medicos/{id}/services/{serviceId}:
+ *   put:
+ *     summary: Actualizar un servicio de un médico
+ *     description: Actualiza los detalles de un servicio específico asociado a un médico
+ *     tags:
+ *       - Services
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del médico propietario del servicio
+ *       - in: path
+ *         name: serviceId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del servicio a actualizar
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               nombre:
+ *                 type: string
+ *                 description: Nombre del servicio
+ *               descripcion:
+ *                 type: string
+ *                 description: Descripción del servicio
+ *               costoConsulta:
+ *                 type: number
+ *                 description: Costo de la consulta en moneda local
+ *               duracionEnMins:
+ *                 type: number
+ *                 description: Duración del servicio en minutos
+ *               tipo:
+ *                 type: string
+ *                 description: Tipo de servicio
+ *     responses:
+ *       200:
+ *         description: Servicio actualizado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 data:
+ *                   type: object
+ *       400:
+ *         description: Error de validación - IDs inválidos o parámetros faltantes
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 reason:
+ *                   type: string
+ *                 message:
+ *                   type: string
+ *       404:
+ *         description: Médico o servicio no encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 reason:
+ *                   type: string
+ *                 message:
+ *                   type: string
+ *   delete:
+ *     summary: Eliminar un servicio de un médico
+ *     description: Elimina un servicio específico asociado a un médico
+ *     tags:
+ *       - Services
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del médico
+ *       - in: path
+ *         name: serviceId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del servicio a eliminar
+ *       - in: query
+ *         name: tipo
+ *         required: true
+ *         schema:
+ *           type: string
+ *           enum: [especialidad, practica]
+ *         description: Tipo de servicio a eliminar (especialidad o practica)
+ *     responses:
+ *       204:
+ *         description: Servicio eliminado exitosamente
+ *       400:
+ *         description: Error de validación - IDs inválidos o tipo no especificado
  *         content:
  *           application/json:
  *             schema:

@@ -1,4 +1,4 @@
-import { EspecialidadMapper } from './mappers/EspecialidadMapper';
+import { EspecialidadMapper } from './mappers/EspecialidadMapper.js';
 
 export class EspecialidadRepository
 {
