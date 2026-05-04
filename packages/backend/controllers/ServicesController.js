@@ -2,8 +2,12 @@
  * @author LH
  */
 
+import { ServicesService } from '../services/ServicesService.js';
+import { errorStatusCodes } from '../utils/errorStatusCodes.js';
+
 export class ServicesController
 {
+	/** @type { ServicesService } */
 	service;
 
 	constructor(service)
@@ -11,16 +15,60 @@ export class ServicesController
 		this.service = service;
 	}
 
-	// createService = async (req, res, next) =>
-	// {
-	// 	try
-	// 	{
-	// 		const newService = await this.service.createService(req.params.id, req.body);
+	createService = async (req, res, next) =>
+	{
+		try
+		{
+			const serviceResponse = await this.service.createService(req.params.id, req.body);
 
-	// 		return res.status(201).json(newService);
-	// 	} catch (error)
-	// 	{
-	// 		next(error);
-	// 	}
-	// };
+			if (!serviceResponse.success)
+				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
+
+			return res.status(201).json(serviceResponse);
+		} catch (error)
+		{
+			next(error);
+		}
+	};
+
+	deleteService = async (req, res, next) =>
+	{
+		try
+		{
+			const tipo = req.query.tipo;
+
+			if (!tipo)
+				return res.status(400).json({
+					success: false,
+					reason: 'BAD_REQUEST',
+					message: 'Tipo de servicio requerido (especialidad | practica)'
+				});
+
+			const serviceResponse = await this.service.deleteService(req.params.id, req.params.serviceId, tipo);
+
+			if (!serviceResponse.success)
+				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
+
+			return res.status(204).end();
+		} catch (error)
+		{
+			next(error);
+		}
+	};
+
+	updateService = async (req, res, next) =>
+	{
+		try
+		{
+			const serviceResponse = await this.service.updateService(req.params.id, req.params.serviceId, req.body);
+
+			if (!serviceResponse.success)
+				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
+
+			return res.status(200).json(serviceResponse);
+		} catch (error)
+		{
+			next(error);
+		}
+	};
 }

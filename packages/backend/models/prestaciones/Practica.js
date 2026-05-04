@@ -26,7 +26,7 @@ export class Practica
 	 * @param {number} duracionEnMins
 	 * @param {number} costoConsulta
 	 */
-	constructor(codigo, nombre, duracionEnMins, costoConsulta)
+	constructor({ codigo, nombre, duracionEnMins, costoConsulta })
 	{
 		this.validate(codigo, nombre, duracionEnMins, costoConsulta);
 

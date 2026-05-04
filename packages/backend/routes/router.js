@@ -1,5 +1,5 @@
 import express from 'express';
-import serviceRouter from './servicesRoutes';
+import serviceRouter from './servicesRoutes.js';
 
 const router = express.Router();
 
