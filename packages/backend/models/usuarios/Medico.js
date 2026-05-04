@@ -1,4 +1,4 @@
-import { DisponibilidadHoraria } from '../DIsponibilidadHoraria.js';
+import { DisponibilidadHoraria } from '../turnos/DisponibilidadHoraria.js';
 
 export class Medico
 {
@@ -12,15 +12,13 @@ export class Medico
 	/** @type {DisponibilidadHoraria[]} */ disponibilidades;
 
 	/**
-	 * @param {string} id
 	 * @param {string} usuario
 	 * @param {string} matricula
 	 * @param {string} nombre */
-	constructor({ id, usuario, matricula, nombre })
+	constructor({ usuario, matricula, nombre })
 	{
-		if (!id || !usuario || !matricula || !nombre)
-			throw new Error('Parámetros faltantes a la hora de construir la clase Medico');
-		this.id = id;
+		if (!usuario || !matricula || !nombre)
+			throw new Error('Parámetros faltantes: usuario, matricula y nombre son obligatorios');
 		this.usuario = usuario;
 		this.matricula = matricula;
 		this.nombre = nombre;
@@ -54,13 +52,55 @@ export class Medico
 		this.disponibilidades.push(disponibilidad);
 	}
 
-	agregarEspecialidad(especialidad)
-	{
-		this.especialidades.push(especialidad);
-	}
+	agregarEspecialidad = especialidad => this.especialidades.push(especialidad);
 
-	agregarPractica(practica)
+	agregarPractica = practica => this.practicas.push(practica);
+
+	tieneServicio = servicio =>
+		this.especialidades.find(e => e.nombre == servicio.nombre) != undefined
+		|| this.practicas.find(p => p.nombre == servicio.nombre) != undefined;
+
+	eliminarPractica = practicaId =>
 	{
-		this.practicas.push(practica);
-	}
+		const prevLength = this.practicas.length;
+
+		this.practicas = this.practicas.filter(p => p.id != practicaId);
+
+		return this.practicas.length != prevLength;
+	};
+
+	eliminarEspecialidad = especialidadId =>
+	{
+		const prevLength = this.especialidades.length;
+
+		this.especialidades = this.especialidades.filter(e => e.id != especialidadId);
+
+		return this.especialidades.length != prevLength;
+	};
+
+	actualizarPractica = (id, { nombre, costoConsulta, duracionEnMins }) =>
+	{
+		const practica = this.practicas.find(p => p.id === id);
+
+		if (!practica) return false;
+
+		nombre && (practica.nombre = nombre);
+		costoConsulta && (practica.costoConsulta = costoConsulta);
+		duracionEnMins && (practica.duracionEnMins = duracionEnMins);
+
+		return true;
+	};
+
+	actualizarEspecialidad = (id, { nombre, costoConsulta, duracionEnMins }) =>
+	{
+		const especialidad = this.especialidades.find(p => p.id === id);
+
+		if (!especialidad) return false;
+
+		nombre && (especialidad.nombre = nombre);
+		costoConsulta && (especialidad.costoConsulta = costoConsulta);
+		duracionEnMins && (especialidad.duracionEnMins = duracionEnMins);
+
+		return true;
+	};
 }
