@@ -112,7 +112,10 @@ class DisponibilidadHoraria
 	- diaSemana : DiaSemana
 	- horaDesde : String
 	- horaHasta : String
+	- sede : Sede
 }
+DisponibilidadHoraria -> Sede
+
 
 class FactoryNotifiacion
 {
