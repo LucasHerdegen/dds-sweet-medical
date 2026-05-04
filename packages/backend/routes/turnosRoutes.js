@@ -16,3 +16,5 @@ router.route('/:especialidad')
 
 router.route('/:turno')
 	.post((req, res, next) => turnosController.crearTurno(req, res, next));
+
+export default router;
