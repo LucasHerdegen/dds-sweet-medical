@@ -42,7 +42,9 @@ export class FactoryNotificacion
 		cancelado: turno =>
 			`Tu turno para la fecha ${turno.fechaHora.toLocaleString()} ha sido cancelado, id del turno: ${turno.id}`,
 		realizado: turno =>
-			`Tu consulta para la fecha ${turno.fechaHora.toLocaleString()} ha sido completada, id del turno: ${turno.id}`
+			`Tu consulta para la fecha ${turno.fechaHora.toLocaleString()} ha sido completada, id del turno: ${turno.id}`,
+		pendiente: turno =>
+			`Tu consulta para la fecha ${turno.fechaHora.toLocaleString()} está pendiente, id del turno: ${turno.id}`
 	};
 
 	mensajesMedico = {
@@ -53,6 +55,8 @@ export class FactoryNotificacion
 		cancelado: turno =>
 			`Turno para la fecha ${turno.fechaHora.toLocaleString()} ha sido cancelado, id del turno: ${turno.id}`,
 		realizado: turno =>
-			`Consulta de la fecha ${turno.fechaHora.toLocaleString()} ha sido realizada, id del turno: ${turno.id}`
+			`Consulta de la fecha ${turno.fechaHora.toLocaleString()} ha sido realizada, id del turno: ${turno.id}`,
+		pendiente: turno =>
+			`Consulta de la fecha ${turno.fechaHora.toLocaleString()} está pendiente, id del turno: ${turno.id}`
 	};
 }

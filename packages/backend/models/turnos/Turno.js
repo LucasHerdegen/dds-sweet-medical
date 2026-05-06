@@ -1,5 +1,6 @@
 import { Especialidad } from '../Especialidad.js';
 import { CambioEstadoTurno } from './CambioEstadoTurno.js';
+import { CambioFechaTurno } from './CambioFechaTurno.js';
 import { EstadoTurno } from './EstadoTurno.js';
 import { Medico } from './Medico.js';
 import { Paciente } from './Paciente.js';
@@ -17,6 +18,7 @@ export class Turno
 	/** @type {CambioEstadoTurno[]} */ historialEstados;
 	/** @type {Especialidad} */ especialidad;
 	/** @type {number} */ costo;
+	/** @type {CambioFechaTurno[]} */ cambiosFecha;
 	// un turno puede ser por una practica o una especialidad (excluyente) : Realizado
 
 	constructor({ medico, paciente, fechaHora, sede, servicio })
@@ -46,6 +48,8 @@ export class Turno
 		this.historialEstados = [
 			new CambioEstadoTurno({ fechaHoraIngreso: new Date(), estado: EstadoTurno.DISPONIBLE, turno: this })
 		];
+
+		this.cambiosFecha = [];
 	}
 	// puede guardar ya un estado inicial cuando se crea y setear de default el estado como disponible : Realizado
 	// Crear una notificación a la hora de actualizar el estado
@@ -60,12 +64,35 @@ export class Turno
 
 		const cambioDeEstado = new CambioEstadoTurno({
 			fechaHoraIngreso: new Date(),
-			estado: EstadoTurno.DISPONIBLE,
+			estado: nuevoEstado,
 			turno: this,
 			usuario: quien,
 			motivo: motivo
 		});
 
 		this.historialEstados.push(cambioDeEstado);
+	}
+
+	proponerFechaModificacion(cambioFecha)
+	{
+		if (this.cambiosFecha.some(c => c.propuestoPor != cambioFecha.propuestoPor && c.pendiente))
+		{
+			throw new Error('Hay propuestas de modificación hechas por el otro usuario que aún no han sido resueltas');
+		}
+		this.actualizarEstado(EstadoTurno.PENDIENTE, cambioFecha.propuestoPor, 'Solicitud de cambio de fecha');
+		this.cambiosFecha.push(cambioFecha);
+	}
+
+	aceptarFechaModificacion(cambioFecha)
+	{
+		this.cambiosFecha.find(c => cambioFecha == c).cerrar(true);
+		this.fechaHora = cambioFecha.fechaPropuesta;
+		this.actualizarEstado(EstadoTurno.CONFIRMADO, cambioFecha.confirmador, 'Solicitud de cambio de fecha aceptado');
+		this.cambiosFecha.filter(c => c.pendiente).forEach(c => c.cerrar(false));
+	}
+
+	rechazarFechaModificacion(cambioFecha)
+	{
+		this.cambiosFecha.find(c => cambioFecha == c).cerrar(false);
 	}
 }
