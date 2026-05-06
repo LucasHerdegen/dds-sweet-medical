@@ -95,4 +95,26 @@ export class Turno
 	{
 		this.cambiosFecha.find(c => cambioFecha == c).cerrar(false);
 	}
+
+	setCosto(nuevoCosto)
+	{
+		this.costo = nuevoCosto;
+	}
+
+	setPaciente(nuevoPaciente)
+	{
+		this.paciente = nuevoPaciente;
+	}
+
+	verificarCondicionParaCancelar(ahora)
+	{
+		const unaHoraEnMs = 60 * 60 * 1000;
+
+		const diferencia = this.fechaHora.getTime() - ahora.getTime();
+
+		if (diferencia < unaHoraEnMs)
+		{
+			throw new Error('para cancelar un turno tiene que haber una hora de anticipacion con la hora asignada');
+		}
+	}
 }

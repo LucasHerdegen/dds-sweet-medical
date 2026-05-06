@@ -1,0 +1,59 @@
+@startuml
+participant User
+
+User -> ControllerTurno : POST /turnos/:idTurno
+activate ControllerTurno
+
+ControllerTurno -> ServiceTurno : reservarTurno(idTurno, idPaciente)
+activate ServiceTurno
+
+ServiceTurno -> RepositoryTurno : buscarPorId(idTurno)
+activate RepositoryTurno
+RepositoryTurno --> ServiceTurno : turno
+destroy RepositoryTurno
+
+ServiceTurno -> ServiceTurno : verificarDisponibilidad(turno)
+
+ServiceTurno -> RepositoryPaciente : buscarPorId(idPaciente)
+activate RepositoryPaciente
+RepositoryPaciente --> ServiceTurno : paciente
+destroy RepositoryPaciente
+
+ServiceTurno -> Plan : obtenerCobertura(servicio)
+activate Plan
+Plan --> ServiceTurno : nivelCobertura
+destroy Plan
+
+ServiceTurno -> ServiceTurno : calcularCosto(nivelCobertura, turno.costoBase)
+
+ServiceTurno -> Turno : actualizarEstado(RESERVADO, paciente.id, "Reserva por paciente")
+activate Turno
+Turno --> ServiceTurno : turnoActualizado
+destroy Turno
+
+ServiceTurno -> Turno : setPaciente(paciente)
+ServiceTurno -> Turno : setCosto(costoCalculado)
+
+
+ServiceTurno -> FactoryNotificacion : crearSegunEstadoTurno(turno)
+activate FactoryNotificacion
+FactoryNotificacion --> ServiceTurno : notificacion
+destroy FactoryNotificacion
+
+ServiceTurno -> RepositoryTurno : guardar(turno)
+activate RepositoryTurno
+RepositoryTurno --> ServiceTurno : turnoGuardado
+destroy RepositoryTurno
+
+ServiceTurno -> RepositoryNotificacion : guardar(notificacion)
+activate RepositoryNotificacion
+RepositoryNotificacion --> ServiceTurno
+destroy RepositoryNotificacion
+
+ServiceTurno --> ControllerTurno : turnoGuardado
+destroy ServiceTurno
+
+ControllerTurno --> User : 200 OK (Turno Reservado)
+destroy ControllerTurno
+
+@enduml

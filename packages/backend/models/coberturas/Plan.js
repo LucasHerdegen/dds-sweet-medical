@@ -1,5 +1,5 @@
-import { CoberturaEspecialidad } from '../CoberturaEspecialidad';
-import { CoberturaPractica } from '../CoberturaPractica';
+import { CoberturaEspecialidad } from '../coberturas/CoberturaEspecialidad.js'
+import { CoberturaPractica } from '../coberturas/CoberturaPractica.js';
 
 export class Plan
 {
@@ -37,5 +37,32 @@ export class Plan
 		{
 			throw new Error('Parametros invalidos a la hora de construir una instacia de Plan');
 		}
+	}
+
+	calcularCostoFinal(turno)
+	{
+		const servicio = turno.servicio;
+		const cobertura = this.obtenerCobertura(servicio);
+		const costoBase = turno.costo;
+		return this.criterioDeCobertura(cobertura, costoBase);
+	}
+
+	criterioDeCobertura(cobertura, costoBase)
+	{
+		let costoFinal;
+		switch (cobertura)
+		{
+			case TOTAL:
+				costoFinal = 0;
+				break;
+			case PARCIAL:
+				costoFinal = costoBase * 0.5;
+				break;
+			case NO_CUBIERTA:
+				costoFinal = costoBase;
+				break;
+		}
+
+		return costoFinal;
 	}
 }

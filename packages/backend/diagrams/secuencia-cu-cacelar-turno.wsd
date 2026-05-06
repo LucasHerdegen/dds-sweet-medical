@@ -1,0 +1,43 @@
+@startuml
+participant USER
+
+USER -> controllerTurno : PATCH/turno?paciente=idPaciente,turno=idTurno
+activate controllerTurno
+
+controllerTurno -> serviceTurno : cancelarTurno(idPaciente, idTurno)
+activate serviceTurno 
+
+serviceTurno -> repositoryTurno : buscarTurno(idTurno)
+activate repositoryTurno
+repositoryTurno -> serviceTurno : turno
+destroy repositoryTurno
+
+serviceTurno -> serviceTurno : validarAnticipacion(turno.fechaHora)
+
+serviceTurno -> Turno : actualizarEstado(CANCELADO, idPaciente, motivo)
+activate Turno
+Turno -> serviceTurno : turnoActualizado
+destroy Turno
+
+serviceTurno -> FactoryNotificacion : crearSegunEstadoTurno(turno)
+activate FactoryNotificacion
+FactoryNotificacion -> serviceTurno : notificacion
+destroy FactoryNotificacion
+
+serviceTurno -> repositoryTurno : guardar(turno)
+activate repositoryTurno
+repositoryTurno -> serviceTurno
+destroy repositoryTurno
+
+serviceTurno -> repositoryNotificacion : guardar(notificacion)
+activate repositoryNotificacion
+repositoryNotificacion -> serviceTurno
+destroy repositoryNotificacion
+
+serviceTurno -> controllerTurno : turnoCancelado
+destroy serviceTurno
+
+controllerTurno -> USER : 200 ok
+destroy controllerTurno
+
+@enduml

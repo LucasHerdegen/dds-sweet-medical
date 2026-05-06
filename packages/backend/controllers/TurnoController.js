@@ -18,4 +18,35 @@ export class TurnoController
 			next(error);
 		}
 	};
+
+	reservarTurno = async (req, res, next) =>
+	{
+		const { turnoId } = req.body;
+		const { pacienteId } = req.body;
+		try
+		{
+			const turno = await this.turnoServices.reservar(turnoId, pacienteId);
+
+			return res.status(200).json({ stat: 'success', data: turno }); // checkear los status si son correctos
+		} catch (error)
+		{
+			next(error);
+		}
+	};
+
+	cancelarTurno = async (req, res, next) =>
+	{
+		const { turnoId } = req.body;
+		const { pacienteId } = req.body;
+		const { motivo } = req.body;
+		try
+		{
+			const turnoCancelado = await this.turnoServices.cancelar(turnoId, pacienteId, motivo);
+
+			return res.status(200).json({ stat: 'success', data: turnoCancelado });
+		} catch (error)
+		{
+			next(error);
+		}
+	};
 }

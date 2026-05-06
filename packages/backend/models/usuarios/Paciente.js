@@ -1,6 +1,7 @@
-import { ObraSocial } from '../ObraSocial.js';
-import { Plan } from '../Plan.js';
-import { Usuario } from './Usuario.js';
+import { ObraSocial } from '../coberturas/ObraSocial.js';
+import { Plan } from '../coberturas/Plan.js';
+import { Usuario } from './Usuario.js'
+
 
 export class Paciente
 {
@@ -25,5 +26,10 @@ export class Paciente
 		this.nombre = nombre;
 		this.obraSocial = obraSocial;
 		this.plan = plan;
+	}
+
+	plan()
+	{
+		return plan;
 	}
 }
