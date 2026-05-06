@@ -12,7 +12,7 @@ export class TurnoController
 		try
 		{
 			const turnoId = req.params.id;
-			const serviceResponse = await this;
+			const serviceResponse = await this.service.crearCambioFecha(turnoId, req.body);
 		} catch (error)
 		{
 			next(error);
