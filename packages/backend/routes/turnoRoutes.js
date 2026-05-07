@@ -10,8 +10,8 @@ router.route('/:turnoId/cambio-fecha')
 	.post(validateSchema(cambioFechaPostSchema), turnoController.crearCambioFecha);
 
 router.route('/')
-	.post((req, res, next) => (validateSchema(turnoPostSchema), turnoController.reservarTurno(res, req, next)))
-	.put((req, res, next) => (validateSchema(turnoPatchSchema), turnoController.cancelarTurno(res, req, next)));
+	.post(validateSchema(turnoPostSchema), turnoController.reservarTurno)
+	.put(validateSchema(turnoPatchSchema), turnoController.cancelarTurno);
 
 /* router.route('/:turnoId/cambio-fecha/:cambioId')
 	.put(); */

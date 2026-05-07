@@ -10,11 +10,7 @@ export class PacienteServices
 
 	obtenerPaciente(idPaciente)
 	{
-		return this.pacienteRepository.buscarPaciente(idPaciente);
+		return this.pacienteRepository.obtenerPaciente(idPaciente);
 	}
 
-	obtenerPlan(paciente)
-	{
-		return paciente.plan;
-	}
 }

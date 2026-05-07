@@ -1,12 +1,12 @@
 export class PacienteRepository
 {
-	constructor(dataBase)
+	constructor()
 	{
-		this.dataBase = dataBase;
 	}
 
-	findPatient(idPaciente)
+	obtenerPaciente = async id =>
 	{
-		return this.dataBase.find(p => p.id === idPaciente);
 	}
+
+
 }

@@ -40,7 +40,7 @@ export class TurnoService
 	guardarReserva(turno, paciente)
 	{
 		this.verificarDisponibilidadTurno(turno);
-		const plan = this.pacienteService.obtenerPlan(paciente);
+		const plan = paciente.plan;
 		const costo = plan.calcularCostoFinal(turno);
 
 		turno.setCosto(costo);
@@ -48,7 +48,7 @@ export class TurnoService
 
 		const turnoActualizado = turno.actualizarEstado(RESERVADO, paciente.id, 'Reserva confirmada');
 
-		this.turnoRepository.guardar(turnoActualizado);
+		this.turnoRepository.save(turnoActualizado);
 	}
 
 	async cancelar(idTurno, idPaciente, motivo)
