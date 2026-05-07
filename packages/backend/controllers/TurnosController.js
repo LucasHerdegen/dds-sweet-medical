@@ -15,7 +15,7 @@ export class TurnosController
 		{
 			const paginacion = this.extraerPaginacion(req.query);
 			const medico = req.params.medicoId;
-			const resultado = this.turnosService.obtenerPorMedico({
+			const resultado = await this.turnosService.obtenerPorMedico({
 				numeroDePagina: paginacion.numeroPagina,
 				cantidadPorPagina: paginacion.cantidadPorPagina,
 				medico: medico
@@ -33,7 +33,7 @@ export class TurnosController
 		{
 			const paginacion = this.extraerPaginacion(req.query);
 			const especialidad = req.params.especialidadId;
-			const resultado = this.turnosService.obtenerPorEspecialidad({
+			const resultado = await this.turnosService.obtenerPorEspecialidad({
 				numeroDePagina: paginacion.numeroPagina,
 				cantidadPorPagina: paginacion.cantidadPorPagina,
 				especialidad: especialidad
@@ -51,10 +51,28 @@ export class TurnosController
 		{
 			const paginacion = this.extraerPaginacion(req.query);
 			const practica = req.params.practicaId;
-			const resultado = this.turnosService.obtenerPorPractica({
+			const resultado = await this.turnosService.obtenerPorPractica({
 				numeroDePagina: paginacion.numeroPagina,
 				cantidadPorPagina: paginacion.cantidadPorPagina,
 				practica: practica
+			});
+			return res.status(200).json(resultado);
+		} catch (error)
+		{
+			return next(error);
+		}
+	};
+
+	buscarTurnosPorSede = async (req, res, next) =>
+	{
+		try
+		{
+			const paginacion = this.extraerPaginacion(req.query);
+			const sede = req.params.sedeId;
+			const resultado = await this.turnosService.obtenerPorSede({
+				numeroDePagina: paginacion.numeroPagina,
+				cantidadPorPagina: paginacion.cantidadPorPagina,
+				sede: sede
 			});
 			return res.status(200).json(resultado);
 		} catch (error)

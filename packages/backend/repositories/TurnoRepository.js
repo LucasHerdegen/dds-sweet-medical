@@ -19,7 +19,7 @@ export class TurnoRepository
 			.skip(skip)
 			.limit(cantidadPorPagina)
 			.lean();
-		const totalTurnos = this.turnoModel.countDocuments({ medico: medico });
+		const totalTurnos = await this.turnoModel.countDocuments({ medico: medico });
 		return {
 			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
 			totalTurnos
@@ -34,7 +34,7 @@ export class TurnoRepository
 			.skip(skip)
 			.limit(cantidadPorPagina)
 			.lean();
-		const totalTurnos = this.turnoModel.countDocuments({ especialidad: especialidad });
+		const totalTurnos = await this.turnoModel.countDocuments({ especialidad: especialidad });
 		return {
 			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
 			totalTurnos
@@ -49,7 +49,22 @@ export class TurnoRepository
 			.skip(skip)
 			.limit(cantidadPorPagina)
 			.lean();
-		const totalTurnos = this.turnoModel.countDocuments({ practica: practica });
+		const totalTurnos = await this.turnoModel.countDocuments({ practica: practica });
+		return {
+			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
+			totalTurnos
+		};
+	};
+
+	obtenerPorSede = async (sede, numeroDePagina, cantidadPorPagina) =>
+	{
+		const skip = (numeroDePagina - 1) * cantidadPorPagina;
+
+		const turnosMongo = await this.turnoModel.find({ sede: sede })
+			.skip(skip)
+			.limit(cantidadPorPagina)
+			.lean();
+		const totalTurnos = await this.turnoModel.countDocuments({ sede: sede });
 		return {
 			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
 			totalTurnos
@@ -82,11 +97,9 @@ export class TurnoRepository
 	{
 		if (!(turno instanceof Turno))
 		{
-			return res.status(422).json({
-				success: false,
-				reason: 'UNPROCESSABLE_ENTITY',
-				message: 'El turno es invalido'
-			});
+			const error = new Error('El turno es invalido');
+			error.status = 422;
+			throw error;
 		}
 	}
 }

@@ -17,7 +17,11 @@ export class TurnosService
 		{
 			this.throwError('Debe especificar un medico', 400);
 		}
-		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorMedico(medico, numeroDePagina, cantidadPorPagina);
+		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorMedico(
+			medico,
+			numeroDePagina,
+			cantidadPorPagina
+		);
 		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
 		if (totalTurnos == 0)
 		{
@@ -32,14 +36,14 @@ export class TurnosService
 		};
 	}
 
-	obtenerPorEspecialidad({ numeroDePagina = 1, cantidadPorPagina = 10, especialidad })
+	async obtenerPorEspecialidad({ numeroDePagina = 1, cantidadPorPagina = 10, especialidad })
 	{
 		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
 		if (especialidad == undefined)
 		{
 			this.throwError('Debe especificar una especialidad', 400);
 		}
-		const { turnos, totalTurnos } = this.turnoRepository.obtenerPorEspecialidad(
+		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorEspecialidad(
 			especialidad,
 			numeroDePagina,
 			cantidadPorPagina
@@ -58,18 +62,44 @@ export class TurnosService
 		};
 	}
 
-	obtenerPorPractica({ numeroDePagina = 1, cantidadPorPagina = 10, practica })
+	async obtenerPorPractica({ numeroDePagina = 1, cantidadPorPagina = 10, practica })
 	{
 		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
 		if (practica == undefined)
 		{
 			this.throwError('Debe especificar una practica', 400);
 		}
-		const { turnos, totalTurnos } = this.turnoRepository.obtenerPorPractica(practica, numeroDePagina, cantidadPorPagina);
+		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorPractica(
+			practica,
+			numeroDePagina,
+			cantidadPorPagina
+		);
 		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
 		if (totalTurnos == 0)
 		{
 			this.throwError(`No se han encontrado turnos para la practica ${practica}`, 404);
+		}
+		return {
+			turnos,
+			numeroDePagina,
+			cantidadPorPagina,
+			totalPaginas,
+			totalTurnos
+		};
+	}
+
+	async obtenerPorSede({ numeroDePagina = 1, cantidadPorPagina = 10, sede })
+	{
+		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
+		if (sede == undefined)
+		{
+			this.throwError('Debe especificar una sede', 400);
+		}
+		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorSede(sede, numeroDePagina, cantidadPorPagina);
+		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
+		if (totalTurnos == 0)
+		{
+			this.throwError(`No se han encontrado turnos para la sede ${sede}`, 404);
 		}
 		return {
 			turnos,
@@ -127,28 +157,10 @@ export class TurnosService
 		}
 	}
 
-	validarDatosTurno({ medico, paciente, sede, practica })
-	{
-		if (medico === undefined)
-		{
-			this.throwError('Debe especificar un medico.', 400);
-		}
-		if (paciente === undefined)
-		{
-			this.throwError('Debe especificar un paciente.', 400);
-		}
-		if (sede === undefined)
-		{
-			this.throwError('Debe especificar una sede.', 400);
-		}
-		if (practica === undefined)
-		{
-			this.throwError('Debe especificar una practica.', 400);
-		}
-	}
-
 	throwError(mensaje, codigoError)
 	{
-		throw new Error(mensaje, codigoError);
+		const error = new Error(mensaje);
+		error.status = codigoError;
+		throw error;
 	}
 }
