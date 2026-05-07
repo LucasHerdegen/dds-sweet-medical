@@ -9,7 +9,7 @@ export class TurnosService
 	{
 		this.turnoRepository = turnoRepository;
 	}
-
+	/*
 	async obtenerPorMedico({ numeroDePagina = 1, cantidadPorPagina = 10, medico })
 	{
 		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
@@ -101,6 +101,67 @@ export class TurnosService
 		{
 			this.throwError(`No se han encontrado turnos para la sede ${sede}`, 404);
 		}
+		return {
+			turnos,
+			numeroDePagina,
+			cantidadPorPagina,
+			totalPaginas,
+			totalTurnos
+		};
+	}
+	*/
+	async obtenerPorCriterio({ numeroDePagina = 1, cantidadPorPagina = 10, criterio })
+	{
+		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
+		if (criterio == undefined)
+		{
+			this.throwError('Debe especificar un criterio', 400);
+		}
+		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorCriterio(
+			criterio,
+			numeroDePagina,
+			cantidadPorPagina
+		);
+		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
+		if (totalTurnos == 0)
+		{
+			this.throwError(`No se han encontrado turnos para el criterio ${criterio}`, 404);
+		}
+		return {
+			turnos,
+			numeroDePagina,
+			cantidadPorPagina,
+			totalPaginas,
+			totalTurnos
+		};
+	}
+
+	async obtenerPorRangoDeFechas({ numeroDePagina = 1, cantidadPorPagina = 10, inicio, fin })
+	{
+		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
+
+		if (inicio === undefined || fin === undefined)
+		{
+			this.throwError('Debe especificar un rango de fechas.', 400);
+		} else if (new Date(inicio) > new Date(fin))
+		{
+			this.throwError('La fecha de inicio debe ser anterior a la fecha de fin.', 400);
+		}
+
+		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorRangoDeFechas(
+			inicio,
+			fin,
+			numeroDePagina,
+			cantidadPorPagina
+		);
+
+		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
+
+		if (totalTurnos === 0)
+		{
+			this.throwError(`No se han encontrado turnos en el rango de fechas ${inicio} a ${fin}.`, 404);
+		}
+
 		return {
 			turnos,
 			numeroDePagina,

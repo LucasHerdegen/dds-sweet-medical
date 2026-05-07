@@ -20,4 +20,7 @@ router.route('/practica/:practicaId')
 router.route('/sede/:sedeId')
 	.get((req, res, next) => turnosController.buscarTurnosPorSede(req, res, next));
 
+router.route('/periodo/:inicio/:fin')
+	.get((req, res, next) => turnosController.buscarTurnosPorPeriodo(req, res, next));
+
 export default router;
