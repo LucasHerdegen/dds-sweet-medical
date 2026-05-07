@@ -1,12 +1,13 @@
+import { Plan } from '../models/coberturas/Plan.js';
 import { CambioFechaTurno } from '../models/turnos/CambioFechaTurno.js';
+import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
+import { Paciente } from '../models/usuarios/Paciente.js';
 import { TurnoRepository } from '../repositories/TurnoRepository.js';
 import { PacienteServices } from './PacienteServices.js';
-import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
-import { Plan } from '../models/coberturas/Plan.js';
 
 export class TurnoService
 {
-	constructor(turnoRepository, pacienteService)
+	constructor({ turnoRepository = new TurnoRepository() } = {}, { pacienteService = new PacienteServices() } = {})
 	{
 		this.turnoRepository = new TurnoRepository();
 		this.pacienteService = new PacienteServices();
@@ -64,6 +65,13 @@ export class TurnoService
 		turno.actualizarEstado(EstadoTurno.CANCELADO, idPaciente, motivo);
 
 		this.turnoRepository.guardar(turno);
+	}
+
+	async consultar(turnoId)
+	{
+		const turno = await this.turnoRepository.getTurno(turnoId);
+
+		return turno.historailEstados;
 	}
 
 	verificarDisponibilidadTurno(turno)

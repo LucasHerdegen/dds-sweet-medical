@@ -12,5 +12,4 @@ export class PacienteServices
 	{
 		return this.pacienteRepository.obtenerPaciente(idPaciente);
 	}
-
 }

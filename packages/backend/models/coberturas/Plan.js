@@ -1,5 +1,6 @@
-import { CoberturaEspecialidad } from '../coberturas/CoberturaEspecialidad.js'
+import { CoberturaEspecialidad } from '../coberturas/CoberturaEspecialidad.js';
 import { CoberturaPractica } from '../coberturas/CoberturaPractica.js';
+import { NivelCobertura } from './NivelCobertura.js';
 
 export class Plan
 {
@@ -52,13 +53,13 @@ export class Plan
 		let costoFinal;
 		switch (nivelCobertura)
 		{
-			case TOTAL:
+			case NivelCobertura.TOTAL:
 				costoFinal = 0;
 				break;
-			case PARCIAL:
+			case NivelCobertura.PARCIAL:
 				costoFinal = costoBase * 0.5;
 				break;
-			case NO_CUBIERTA:
+			case NivelCobertura.NO_CUBIERTA:
 				costoFinal = costoBase;
 				break;
 		}
