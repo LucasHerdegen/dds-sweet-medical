@@ -21,8 +21,8 @@ export class TurnoController
 
 	reservarTurno = async (req, res, next) =>
 	{
-		const { turnoId } = req.body;
-		const { pacienteId } = req.body;
+		const turnoId  = req.params.turnoId;
+		const pacienteId = req.body.pacienteId;
 		try
 		{
 			const turno = await this.turnoServices.reservar(turnoId, pacienteId);
@@ -36,9 +36,9 @@ export class TurnoController
 
 	cancelarTurno = async (req, res, next) =>
 	{
-		const { turnoId } = req.body;
-		const { pacienteId } = req.body;
-		const { motivo } = req.body;
+		const turnoId  = req.params.turnoId;
+		const pacienteId = req.body.pacienteId;
+		const motivo = req.body.motivo;
 		try
 		{
 			const turnoCancelado = await this.turnoServices.cancelar(turnoId, pacienteId, motivo);

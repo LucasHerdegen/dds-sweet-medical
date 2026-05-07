@@ -9,8 +9,10 @@ const turnoController = new TurnoController();
 router.route('/:turnoId/cambio-fecha')
 	.post(validateSchema(cambioFechaPostSchema), turnoController.crearCambioFecha);
 
-router.route('/')
-	.post(validateSchema(turnoPostSchema), turnoController.reservarTurno)
+router.route('/:turnoId/reservarTurno') 
+	.post(validateSchema(turnoPostSchema), turnoController.reservarTurno);
+	
+router.route('/:turnoId/cancelarTurno')
 	.put(validateSchema(turnoPatchSchema), turnoController.cancelarTurno);
 
 /* router.route('/:turnoId/cambio-fecha/:cambioId')

@@ -1,10 +1,12 @@
 import { CambioFechaTurno } from '../models/turnos/CambioFechaTurno.js';
 import { TurnoRepository } from '../repositories/TurnoRepository.js';
 import { PacienteServices } from './PacienteServices.js';
+import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
+import { Plan } from '../models/coberturas/Plan.js';
 
 export class TurnoService
 {
-	constructor()
+	constructor(turnoRepository, pacienteService)
 	{
 		this.turnoRepository = new TurnoRepository();
 		this.pacienteService = new PacienteServices();
@@ -31,7 +33,7 @@ export class TurnoService
 
 	async reservar(idTurno, idPaciente)
 	{
-		const turno = await this.turnoRepository.obtenerTurno(idTurno);
+		const turno = await this.turnoRepository.getTurno(idTurno);
 		const paciente = await this.pacienteService.obtenerPaciente(idPaciente);
 
 		this.guardarReserva(turno, paciente);
@@ -43,30 +45,30 @@ export class TurnoService
 		const plan = paciente.plan;
 		const costo = plan.calcularCostoFinal(turno);
 
-		turno.setCosto(costo);
-		turno.setPaciente(paciente.id);
+		turno.costo = costo;
+		turno.paciente = paciente;
 
-		const turnoActualizado = turno.actualizarEstado(RESERVADO, paciente.id, 'Reserva confirmada');
+		turno.actualizarEstado(EstadoTurno.RESERVADO, paciente.id, 'Reserva confirmada');
 
-		this.turnoRepository.save(turnoActualizado);
+		this.turnoRepository.save(turno);
 	}
 
 	async cancelar(idTurno, idPaciente, motivo)
 	{
-		const turno = await this.turnoRepository.obtenerTurno(idTurno);
+		const turno = await this.turnoRepository.getTurno(idTurno);
 
 		this.verificarEstadoParaCancelar(turno);
 		const ahora = new Date();
 		turno.verificarCondicionParaCancelar(ahora);
 
-		const turnoCancelado = turno.actualizarEstado(CANCELADO, idPaciente, motivo);
+		turno.actualizarEstado(EstadoTurno.CANCELADO, idPaciente, motivo);
 
-		this.turnoRepository.guardar(turnoCancelado);
+		this.turnoRepository.guardar(turno);
 	}
 
 	verificarDisponibilidadTurno(turno)
 	{
-		if (turno.estado !== DISPONIBLE)
+		if (turno.estado !== EstadoTurno.DISPONIBLE)
 		{
 			throw Error('Turno no disponible ');
 		}
@@ -74,7 +76,7 @@ export class TurnoService
 
 	verificarEstadoParaCancelar(turno)
 	{
-		if (turno.estado == CANCELADO)
+		if (turno.estado == EstadoTurno.CANCELADO)
 		{
 			throw Error('El turno ya esta cancelado');
 		}

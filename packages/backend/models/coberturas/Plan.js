@@ -42,15 +42,15 @@ export class Plan
 	calcularCostoFinal(turno)
 	{
 		const servicio = turno.servicio;
-		const cobertura = this.obtenerCobertura(servicio);
+		const nivelCobertura = this.obtenerCobertura(servicio);
 		const costoBase = turno.costo;
-		return this.criterioDeCobertura(cobertura, costoBase);
+		return this.criterioDeCobertura(nivelCobertura, costoBase);
 	}
 
-	criterioDeCobertura(cobertura, costoBase)
+	criterioDeCobertura(nivelCobertura, costoBase)
 	{
 		let costoFinal;
-		switch (cobertura)
+		switch (nivelCobertura)
 		{
 			case TOTAL:
 				costoFinal = 0;
