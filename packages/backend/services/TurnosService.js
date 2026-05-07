@@ -10,19 +10,18 @@ export class TurnosService
 		this.turnoRepository = turnoRepository;
 	}
 
-	obtenerPorMedico({ numeroDePagina = 1, cantidadPorPagina = 10, medico })
+	async obtenerPorMedico({ numeroDePagina = 1, cantidadPorPagina = 10, medico })
 	{
 		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
-		this.validarFiltros(medico);
-		const { turnos, totalTurnos } = this.turnoRepository.obtenerPorMedico(medico, numeroDePagina, cantidadPorPagina);
+		if (medico == undefined)
+		{
+			this.throwError('Debe especificar un medico', 400);
+		}
+		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorMedico(medico, numeroDePagina, cantidadPorPagina);
 		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
 		if (totalTurnos == 0)
 		{
-			return res.status(404).json({
-				success: false,
-				reason: 'NOT_FOUND',
-				message: `No se han encontrado turnos para el medico ${medico}`
-			});
+			this.throwError(`No se han encontrado turnos para el medico ${medico}`, 404);
 		}
 		return {
 			turnos,
@@ -36,7 +35,10 @@ export class TurnosService
 	obtenerPorEspecialidad({ numeroDePagina = 1, cantidadPorPagina = 10, especialidad })
 	{
 		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
-		this.validarFiltros(especialidad);
+		if (especialidad == undefined)
+		{
+			this.throwError('Debe especificar una especialidad', 400);
+		}
 		const { turnos, totalTurnos } = this.turnoRepository.obtenerPorEspecialidad(
 			especialidad,
 			numeroDePagina,
@@ -45,11 +47,29 @@ export class TurnosService
 		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
 		if (totalTurnos == 0)
 		{
-			return res.status(404).json({
-				success: false,
-				reason: 'NOT_FOUND',
-				message: `No se han encontrado turnos para la especialidad ${especialidad}`
-			});
+			this.throwError(`No se han encontrado turnos para la especialidad ${especialidad}`, 404);
+		}
+		return {
+			turnos,
+			numeroDePagina,
+			cantidadPorPagina,
+			totalPaginas,
+			totalTurnos
+		};
+	}
+
+	obtenerPorPractica({ numeroDePagina = 1, cantidadPorPagina = 10, practica })
+	{
+		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
+		if (practica == undefined)
+		{
+			this.throwError('Debe especificar una practica', 400);
+		}
+		const { turnos, totalTurnos } = this.turnoRepository.obtenerPorPractica(practica, numeroDePagina, cantidadPorPagina);
+		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
+		if (totalTurnos == 0)
+		{
+			this.throwError(`No se han encontrado turnos para la practica ${practica}`, 404);
 		}
 		return {
 			turnos,
@@ -79,39 +99,11 @@ export class TurnosService
 	{
 		if (numeroDePagina <= 0 || !Number.isInteger(numeroDePagina))
 		{
-			return res.status(400).json({
-				success: false,
-				reason: 'BAD_REQUEST',
-				message: 'El numero de página debe ser un entero positivo.'
-			});
+			this.throwError('El numero de página debe ser mayor a 0.', 400);
 		}
 		if (cantidadPorPagina <= 0 || !Number.isInteger(cantidadPorPagina))
 		{
-			return res.status(400).json({
-				success: false,
-				reason: 'BAD_REQUEST',
-				message: 'La cantidad por página debe ser un entero positivo.'
-			});
-		}
-	}
-
-	validarFiltros({ medico, especialidad } = {})
-	{
-		if (medico === undefined)
-		{
-			return res.status(400).json({
-				success: false,
-				reason: 'BAD_REQUEST',
-				message: 'Debe especificar un medico.'
-			});
-		}
-		if (especialidad === undefined)
-		{
-			return res.status(400).json({
-				success: false,
-				reason: 'BAD_REQUEST',
-				message: 'Debe especificar una especialidad.'
-			});
+			this.throwError('La cantidad por página debe ser mayor a 0.', 400);
 		}
 	}
 
@@ -119,35 +111,44 @@ export class TurnosService
 	{
 		if (medico === undefined)
 		{
-			return res.status(400).json({
-				success: false,
-				reason: 'BAD_REQUEST',
-				message: 'Debe especificar un medico.'
-			});
+			this.throwError('Debe especificar un medico.', 400);
 		}
 		if (paciente === undefined)
 		{
-			return res.status(400).json({
-				success: false,
-				reason: 'BAD_REQUEST',
-				message: 'Debe especificar un paciente.'
-			});
+			this.throwError('Debe especificar un paciente.', 400);
 		}
 		if (sede === undefined)
 		{
-			return res.status(400).json({
-				success: false,
-				reason: 'BAD_REQUEST',
-				message: 'Debe especificar una sede.'
-			});
+			this.throwError('Debe especificar una sede.', 400);
 		}
 		if (practica === undefined)
 		{
-			return res.status(400).json({
-				success: false,
-				reason: 'BAD_REQUEST',
-				message: 'Debe especificar una practica.'
-			});
+			this.throwError('Debe especificar una practica.', 400);
 		}
+	}
+
+	validarDatosTurno({ medico, paciente, sede, practica })
+	{
+		if (medico === undefined)
+		{
+			this.throwError('Debe especificar un medico.', 400);
+		}
+		if (paciente === undefined)
+		{
+			this.throwError('Debe especificar un paciente.', 400);
+		}
+		if (sede === undefined)
+		{
+			this.throwError('Debe especificar una sede.', 400);
+		}
+		if (practica === undefined)
+		{
+			this.throwError('Debe especificar una practica.', 400);
+		}
+	}
+
+	throwError(mensaje, codigoError)
+	{
+		throw new Error(mensaje, codigoError);
 	}
 }

@@ -14,4 +14,7 @@ router.route('/especialidad/:especialidadId')
 router.route('/')
 	.post((req, res, next) => turnosController.crearTurno(req, res, next));
 
+router.route('/practica/:practicaId')
+	.get((req, res, next) => turnosController.buscarTurnosPorPractica(req, res, next));
+
 export default router;

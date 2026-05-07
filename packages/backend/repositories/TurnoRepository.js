@@ -19,10 +19,10 @@ export class TurnoRepository
 			.skip(skip)
 			.limit(cantidadPorPagina)
 			.lean();
-		// this.turnoModel.countDocuments({ medico: medico }) idem caso obtenerPorEspecialidad
-
+		const totalTurnos = this.turnoModel.countDocuments({ medico: medico });
 		return {
-			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc))
+			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
+			totalTurnos
 		};
 	};
 
@@ -31,13 +31,28 @@ export class TurnoRepository
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 
 		const turnosMongo = await this.turnoModel.find({ especialidad: especialidad })
-			.skip()
-			.limit()
+			.skip(skip)
+			.limit(cantidadPorPagina)
 			.lean();
-		// this.turnoModel.countDocuments({ especialidad: especialidad}) en caso de necesitar la cantidad de resultados
-
+		const totalTurnos = this.turnoModel.countDocuments({ especialidad: especialidad });
 		return {
-			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc))
+			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
+			totalTurnos
+		};
+	};
+
+	obtenerPorPractica = async (practica, numeroDePagina, cantidadPorPagina) =>
+	{
+		const skip = (numeroDePagina - 1) * cantidadPorPagina;
+
+		const turnosMongo = await this.turnoModel.find({ practica: practica })
+			.skip(skip)
+			.limit(cantidadPorPagina)
+			.lean();
+		const totalTurnos = this.turnoModel.countDocuments({ practica: practica });
+		return {
+			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
+			totalTurnos
 		};
 	};
 

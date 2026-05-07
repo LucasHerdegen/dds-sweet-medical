@@ -14,8 +14,12 @@ export class TurnosController
 		try
 		{
 			const paginacion = this.extraerPaginacion(req.query);
-			const filtros = this.extraerFiltros(req.query);
-			const resultado = this.turnosService.obtenerPorMedico({ ...paginacion, filtros });
+			const medico = req.params.medicoId;
+			const resultado = this.turnosService.obtenerPorMedico({
+				numeroDePagina: paginacion.numeroPagina,
+				cantidadPorPagina: paginacion.cantidadPorPagina,
+				medico: medico
+			});
 			return res.status(200).json(resultado);
 		} catch (error)
 		{
@@ -28,8 +32,30 @@ export class TurnosController
 		try
 		{
 			const paginacion = this.extraerPaginacion(req.query);
-			const filtros = this.extraerFiltros(req.query);
-			const resultado = this.turnosService.obtenerPorEspecialidad({ ...paginacion, filtros });
+			const especialidad = req.params.especialidadId;
+			const resultado = this.turnosService.obtenerPorEspecialidad({
+				numeroDePagina: paginacion.numeroPagina,
+				cantidadPorPagina: paginacion.cantidadPorPagina,
+				especialidad: especialidad
+			});
+			return res.status(200).json(resultado);
+		} catch (error)
+		{
+			return next(error);
+		}
+	};
+
+	buscarTurnosPorPractica = async (req, res, next) =>
+	{
+		try
+		{
+			const paginacion = this.extraerPaginacion(req.query);
+			const practica = req.params.practicaId;
+			const resultado = this.turnosService.obtenerPorPractica({
+				numeroDePagina: paginacion.numeroPagina,
+				cantidadPorPagina: paginacion.cantidadPorPagina,
+				practica: practica
+			});
 			return res.status(200).json(resultado);
 		} catch (error)
 		{
@@ -68,23 +94,6 @@ export class TurnosController
 		this.validarEnteroPositivo(limitePorPagina, 'limit');
 
 		return { numeroPagina, limitePorPagina };
-	}
-
-	extraerFiltros(query)
-	{
-		const filtros = {};
-
-		if (query.medico !== undefined)
-		{
-			filtros.medico = query.medico;
-		}
-
-		if (query.especialidad !== undefined)
-		{
-			filtros.especialidad = query.especialidad;
-		}
-
-		return filtros;
 	}
 
 	extraerYValidarBodyTurno(body)
