@@ -1,9 +1,9 @@
-import { Especialidad } from '../Especialidad.js';
+import { Especialidad } from '../prestaciones/Especialidad.js';
 import { CambioEstadoTurno } from './CambioEstadoTurno.js';
 import { EstadoTurno } from './EstadoTurno.js';
-import { Medico } from './Medico.js';
-import { Paciente } from './Paciente.js';
-import { Practica } from './Practica.js';
+import { Medico } from '../usuarios/Medico.js';
+import { Paciente } from '../usuarios/Paciente.js';
+import { Practica } from '../prestaciones/Practica.js';
 
 export class Turno
 {

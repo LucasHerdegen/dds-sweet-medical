@@ -2,7 +2,7 @@
  * @author TGI
  */
 import { Notificacion } from './Notificacion.js';
-import { Paciente } from './Paciente.js';
+import { Paciente } from '../usuarios/Paciente.js';
 
 export class FactoryNotificacion
 {

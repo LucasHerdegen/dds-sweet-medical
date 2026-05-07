@@ -1,5 +1,4 @@
-import { BadRequestError } from '../errors/AppError.js';
-import { TurnosService } from '../services/turnosService.js';
+import { TurnosService } from '../services/TurnosService.js';
 
 export class TurnosController
 {
@@ -43,6 +42,14 @@ export class TurnosController
 		try
 		{
 			const datosTurno = this.extraerYValidarBodyTurno(req.body);
+			if (datosTurno === null)
+			{
+				return res.status(400).json({
+					success: false,
+					reason: 'BAD_REQUEST',
+					message: 'El cuerpo del turno es invalido'
+				});
+			}
 			const turnoCreado = this.turnosService.crearTurno(datosTurno);
 
 			return res.status(201).json({ status: 'success', data: turnoCreado });
@@ -84,7 +91,7 @@ export class TurnosController
 	{
 		if (!body || typeof body !== 'object' || Array.isArray(body))
 		{
-			throw new BadRequestError('El cuerpo de la request es inválido');
+			return null;
 		}
 		const camposPermitidos = ['medico', 'paciente', 'sede', 'practica'];
 		const camposBody = Object.keys(body);
@@ -92,14 +99,14 @@ export class TurnosController
 
 		if (camposNoPermitidos.length > 0)
 		{
-			throw new BadRequestError(`Campos no permitidos en la request: ${camposNoPermitidos.join(', ')}`);
+			return null;
 		}
 
 		const camposFaltantes = camposPermitidos.filter(campo => body[campo] === undefined);
 
 		if (camposFaltantes.length > 0)
 		{
-			throw new BadRequestError(`Faltan campos obligatorios en la request: ${camposFaltantes.join(', ')}`);
+			return null;
 		}
 
 		return {

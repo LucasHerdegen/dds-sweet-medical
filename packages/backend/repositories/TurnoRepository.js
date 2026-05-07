@@ -1,54 +1,77 @@
-import { BadRequestError, NotFoundError, UnprocessableEntityError } from '../errors/AppError.js';
 import { Turno } from '../models/turnos/Turno.js';
+import { TurnoMapper } from './mappers/TurnoMapper.js';
 
 export class TurnoRepository
 {
-	constructor()
+	/** @type {import('mongoose').Model} */
+	turnoModel;
+
+	constructor(model)
 	{
-		this.turnos = {};
-		this.nextId = 1;
+		this.turnoModel = model;
 	}
 
-	obtenerPorMedico(medico, numeroDePagina, cantidadPorPagina)
+	obtenerPorMedico = async (medico, numeroDePagina, cantidadPorPagina) =>
 	{
-		const turnos = Object.values(this.turnos).filter(t => t.medico.nombre === medico);
-		const inicio = (numeroDePagina - 1) * cantidadPorPagina;
-		const fin = inicio + cantidadPorPagina;
+		const skip = (numeroDePagina - 1) * cantidadPorPagina;
+
+		const turnosMongo = await this.turnoModel.find({ medico: medico })
+			.skip(skip)
+			.limit(cantidadPorPagina)
+			.lean();
+		// this.turnoModel.countDocuments({ medico: medico }) idem caso obtenerPorEspecialidad
+
 		return {
-			turnos: turnos.slice(inicio, fin),
-			totalTurnos: turnos.length
+			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc))
 		};
-	}
+	};
 
-	obtenerPorEspecialidad(especialidad, numeroDePagina, cantidadPorPagina)
+	obtenerPorEspecialidad = async (especialidad, numeroDePagina, cantidadPorPagina) =>
 	{
-		const turnos = Object.values(this.turnos).filter(t =>
-			t.medico.especialidades.map(e => e.nombre).includes(especialidad)
-		);
-		const inicio = (numeroDePagina - 1) * cantidadPorPagina;
-		const fin = inicio + cantidadPorPagina;
-		return {
-			turnos: turnos.slice(inicio, fin),
-			totalTurnos: turnos.length
-		};
-	}
+		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 
-	guardarTurno(turno)
+		const turnosMongo = await this.turnoModel.find({ especialidad: especialidad })
+			.skip()
+			.limit()
+			.lean();
+		// this.turnoModel.countDocuments({ especialidad: especialidad}) en caso de necesitar la cantidad de resultados
+
+		return {
+			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc))
+		};
+	};
+
+	guardarTurno = async turno =>
 	{
 		this.validarTurno(turno);
 
-		const id = turno.id ?? this.nextId++;
-		turno.id = id;
-		this.turnos[id] = turno;
+		if (!turno.id)
+		{
+			const nuevoDoc = await this.turnoModel.create(
+				TurnoMapper.toPersistence(turno)
+			);
 
-		return turno;
-	}
+			return TurnoMapper.toDomain(nuevoDoc.toObject());
+		}
+
+		const actualizado = await this.turnoModel.findByIdAndUpdate(
+			turno.id,
+			TurnoMapper.toPersistence(turno),
+			{ new: true }
+		).lean();
+
+		return TurnoMapper.toDomain(actualizado);
+	};
 
 	validarTurno(turno)
 	{
 		if (!(turno instanceof Turno))
 		{
-			throw new UnprocessableEntityError('El turno es inválido');
+			return res.status(422).json({
+				success: false,
+				reason: 'UNPROCESSABLE_ENTITY',
+				message: 'El turno es invalido'
+			});
 		}
 	}
 }

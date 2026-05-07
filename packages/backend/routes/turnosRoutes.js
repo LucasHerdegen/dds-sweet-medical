@@ -1,20 +1,17 @@
 import express from 'express';
-import { TurnosController } from '../controllers/turnosController.js';
-import { validateSchema } from '../middlewares/schemaValidator.js';
-import { TurnoRepository } from '../repositories/TurnoRepository.js';
-import { TurnosService } from '../services/turnosService.js';
+import { TurnosController } from '../controllers/TurnosController.js';
 
 const turnosController = new TurnosController();
 
 const router = express.Router();
 
-router.route('/:medico')
+router.route('/medico/:medicoId')
 	.get((req, res, next) => turnosController.buscarTurnosPorMedico(req, res, next));
 
-router.route('/:especialidad')
+router.route('/especialidad/:especialidadId')
 	.get((req, res, next) => turnosController.buscarTurnosPorEspecialidad(req, res, next));
 
-router.route('/:turno')
+router.route('/')
 	.post((req, res, next) => turnosController.crearTurno(req, res, next));
 
 export default router;

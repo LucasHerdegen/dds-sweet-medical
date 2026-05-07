@@ -1,11 +1,10 @@
-import { BadRequestError, ConflictError, NotFoundError, UnprocessableEntityError } from '../errors/AppError.js';
 import { Turno } from '../models/turnos/Turno.js';
-import { turnoRepository } from '../repositories/turnoRepository.js';
+import { TurnoRepository } from '../repositories/TurnoRepository.js';
 
 export class TurnosService
 {
 	constructor({
-		turnoRepository = new turnoRepository()
+		turnoRepository = new TurnoRepository()
 	} = {})
 	{
 		this.turnoRepository = turnoRepository;
@@ -19,7 +18,11 @@ export class TurnosService
 		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
 		if (totalTurnos == 0)
 		{
-			throw new NotFoundError(`No se encontraron turnos para el medico ${medico}`);
+			return res.status(404).json({
+				success: false,
+				reason: 'NOT_FOUND',
+				message: `No se han encontrado turnos para el medico ${medico}`
+			});
 		}
 		return {
 			turnos,
@@ -42,7 +45,11 @@ export class TurnosService
 		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
 		if (totalTurnos == 0)
 		{
-			throw new NotFoundError(`No se encontraron turnos para la especialidad ${especialidad}`);
+			return res.status(404).json({
+				success: false,
+				reason: 'NOT_FOUND',
+				message: `No se han encontrado turnos para la especialidad ${especialidad}`
+			});
 		}
 		return {
 			turnos,
@@ -72,11 +79,19 @@ export class TurnosService
 	{
 		if (numeroDePagina <= 0 || !Number.isInteger(numeroDePagina))
 		{
-			throw new BadRequestError('El numero de página debe ser un entero positivo.');
+			return res.status(400).json({
+				success: false,
+				reason: 'BAD_REQUEST',
+				message: 'El numero de página debe ser un entero positivo.'
+			});
 		}
 		if (cantidadPorPagina <= 0 || !Number.isInteger(cantidadPorPagina))
 		{
-			throw new BadRequestError('La cantidad por página debe ser un entero positivo.');
+			return res.status(400).json({
+				success: false,
+				reason: 'BAD_REQUEST',
+				message: 'La cantidad por página debe ser un entero positivo.'
+			});
 		}
 	}
 
@@ -84,11 +99,19 @@ export class TurnosService
 	{
 		if (medico === undefined)
 		{
-			throw new BadRequestError('Debe especificar un medico.');
+			return res.status(400).json({
+				success: false,
+				reason: 'BAD_REQUEST',
+				message: 'Debe especificar un medico.'
+			});
 		}
 		if (especialidad === undefined)
 		{
-			throw new BadRequestError('Debe especificar una especialidad.');
+			return res.status(400).json({
+				success: false,
+				reason: 'BAD_REQUEST',
+				message: 'Debe especificar una especialidad.'
+			});
 		}
 	}
 
@@ -96,19 +119,35 @@ export class TurnosService
 	{
 		if (medico === undefined)
 		{
-			throw new BadRequestError('Debe especificar un medico.');
+			return res.status(400).json({
+				success: false,
+				reason: 'BAD_REQUEST',
+				message: 'Debe especificar un medico.'
+			});
 		}
 		if (paciente === undefined)
 		{
-			throw new BadRequestError('Debe especificar un paciente.');
+			return res.status(400).json({
+				success: false,
+				reason: 'BAD_REQUEST',
+				message: 'Debe especificar un paciente.'
+			});
 		}
 		if (sede === undefined)
 		{
-			throw new BadRequestError('Debe especificar una sede.');
+			return res.status(400).json({
+				success: false,
+				reason: 'BAD_REQUEST',
+				message: 'Debe especificar una sede.'
+			});
 		}
 		if (practica === undefined)
 		{
-			throw new BadRequestError('Debe especificar una practica.');
+			return res.status(400).json({
+				success: false,
+				reason: 'BAD_REQUEST',
+				message: 'Debe especificar una practica.'
+			});
 		}
 	}
 }

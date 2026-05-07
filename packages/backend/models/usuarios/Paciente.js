@@ -1,5 +1,5 @@
-import { ObraSocial } from '../ObraSocial.js';
-import { Plan } from '../Plan.js';
+import { ObraSocial } from '../coberturas/ObraSocial.js';
+import { Plan } from '../coberturas/Plan.js';
 import { Usuario } from './Usuario.js';
 
 export class Paciente
