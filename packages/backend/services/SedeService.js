@@ -24,18 +24,16 @@ export class SedeService
 	createSedes = async (id, sedes) =>
 	{
 		const medico = await this.medicoRepository.getById(id);
-
 		for (const sedeObj of sedes)
 		{
 			const sede = new Sede(sedeObj);
 
 			sede.id = await this.sedeRepository.findOrCreate(sede);
-
-			await medico.agregarSede(sede);
+			medico.agregarSede(sede);
 		}
 		await this.medicoRepository.save(medico);
 
-		return { 'status': 'ok' };
+		return { 'status': 'ok', sedes: medico.sedes };
 	};
 
 	getSedes = async id =>

@@ -2,6 +2,7 @@
  * @author FM
  */
 
+import { Sede } from '../establecimientos/Sede.js';
 import { DiaSemana } from './DiaSemana.js';
 
 function toMinutes(horaString)
@@ -22,6 +23,8 @@ export class DisponibilidadHoraria
 	/** @type {DiaSemana} */ diaSemana;
 	/** @type {string} */ horaDesde;
 	/** @type {string} */ horaHasta;
+	/** @type {Sede} */ sede;
+	/** @type {boolean} */ usado;
 
 	/**
 	 * @param {DiaSemana} diaSemana
@@ -44,6 +47,7 @@ export class DisponibilidadHoraria
 		this.horaDesde = horaDesde;
 		this.horaHasta = horaHasta;
 		this.sede = sede;
+		this.usado = false;
 	}
 
 	mergearCon(otraDisponibilidad)

@@ -28,6 +28,23 @@ export class DisponibilidadController
 		}
 	};
 
+	modificarDisponibilidad = async (req, res, next) =>
+	{
+		try
+		{
+			const id = req.params.id;
+
+			const disponibilidades = req.body;
+
+			const respuestaModificacion = await this.service.modificarDisponibilidadHoraria(id, disponibilidades);
+
+			return res.status(200).json(respuestaModificacion);
+		} catch (error)
+		{
+			next(error);
+		}
+	};
+
 	obtenerDisponibilidadHoraria = async (req, res, next) =>
 	{
 		try

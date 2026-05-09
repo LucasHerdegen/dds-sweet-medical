@@ -1,4 +1,7 @@
+import { DisponibilidadHoraria } from '../../models/turnos/DisponibilidadHoraria.js';
 import { Medico } from '../../models/usuarios/Medico.js';
+import { DisponibilidadHorariaMapper } from './disponibilidadHorariaMapper.js';
+import { SedeMapper } from './SedeMapper.js';
 
 export class MedicoMapper
 {
@@ -21,8 +24,10 @@ export class MedicoMapper
 		medico.id = documentoMongo._id?.toString() || documentoMongo._id;
 		medico.especialidades = documentoMongo.especialidades || [];
 		medico.practicas = documentoMongo.practicas || [];
-		medico.sedes = documentoMongo.sedes || [];
-		medico.disponibilidades = documentoMongo.disponibilidades || [];
+		medico.sedes = documentoMongo.sedes.map(sede => SedeMapper.toDomain(sede)) || [];
+		medico.disponibilidades =
+			documentoMongo.disponibilidades.map(disponibilidad => DisponibilidadHorariaMapper.toDomain(disponibilidad))
+			|| [];
 
 		return medico;
 	}
@@ -42,10 +47,8 @@ export class MedicoMapper
 			practicas: medico.practicas,
 			sedes: medico.sedes.map(sede => sede.id),
 			disponibilidades: medico.disponibilidades.map(disponibilidad =>
-			{
-				disponibilidad.sede = disponibilidad.sede.id;
-				return disponibilidad;
-			})
+				DisponibilidadHorariaMapper.toPersist(disponibilidad)
+			)
 		};
 	}
 }

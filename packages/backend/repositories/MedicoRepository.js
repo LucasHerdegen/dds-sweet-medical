@@ -20,7 +20,7 @@ export class MedicoRepository
 	{
 		const documentoMongo = await this.medicoModel.findById(id).populate(
 			'especialidades practicas sedes disponibilidades.sede'
-		).lean();
+		);
 
 		if (!documentoMongo)
 			return null;
@@ -44,12 +44,17 @@ export class MedicoRepository
 			return MedicoMapper.toDomain(nuevoDoc.toObject());
 		}
 
-		const actualizado = await this.medicoModel.findByIdAndUpdate(
+		/*
+		Es actualizar un documento y después buscarlo nuevamente en la base de datos
+		Pero si no se realizara de la siguiente forma, se debería estar manteniendo
+		ambos populates con la misma información lo cual sería inmantenible
+		*/
+		await this.medicoModel.findByIdAndUpdate(
 			medico.id,
-			MedicoMapper.toPersistence(medico),
-			{ returnDocument: 'after' } // El new estaba deprecado!
-		).lean();
+			MedicoMapper.toPersistence(medico)
+		);
+		const medicoActualizado = await this.getById(medico.id);
 
-		return MedicoMapper.toDomain(actualizado);
+		return medicoActualizado;
 	};
 }

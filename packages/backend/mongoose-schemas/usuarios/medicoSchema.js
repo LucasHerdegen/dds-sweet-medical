@@ -8,6 +8,7 @@ const disponibilidadesSchema = new mongoose.Schema({
 		enum: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'],
 		required: true
 	},
+	usado: { type: Boolean, default: false },
 	sede: { type: mongoose.Schema.Types.ObjectId, ref: 'Sede', required: true }
 });
 

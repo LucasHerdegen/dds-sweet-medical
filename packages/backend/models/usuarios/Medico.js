@@ -29,7 +29,7 @@ export class Medico
 	}
 
 	/** @param {DisponibilidadHoraria} disponibilidad */
-	definirDisponibilidad(disponibilidad)
+	modificarDisponibilidad(disponibilidad)
 	{
 		if (!(disponibilidad instanceof DisponibilidadHoraria))
 			throw new Error('Se esperaba una instancia de DisponibilidadHoraria');
