@@ -2,7 +2,7 @@ import { Especialidad } from '../models/prestaciones/Especialidad.js';
 import { Practica } from '../models/prestaciones/Practica.js';
 import { EspecialidadRepository } from '../repositories/EspecialidadRepository.js';
 import { MedicoRepository } from '../repositories/MedicoRepository.js';
-import { PracticaRepository } from '../repositories/practicaRepository.js';
+import { PracticaRepository } from '../repositories/PracticaRepository.js';
 
 export class ServicesService
 {

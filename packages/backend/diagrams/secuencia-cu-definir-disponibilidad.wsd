@@ -8,10 +8,15 @@ activate ControllerDisponibilidad
 ControllerDisponibilidad -> ServiceDisponibilidad : definirDisponibilidad(id, disponibilidad) 
 activate ServiceDisponibilidad
 
-ServiceDisponibilidad -> RepositoryMedico : findById(id : int) : Medico 
+ServiceDisponibilidad -> RepositoryMedico : findById(id : int) 
 activate RepositoryMedico
 RepositoryMedico --> ServiceDisponibilidad : Medico
 destroy RepositoryMedico
+
+ServiceDisponibilidad -> RepositorySede : findByName(name : String)
+activate RepositorySede
+RepositorySede --> ServiceDisponibilidad : Sede
+destroy RepositorySede
 
 ServiceDisponibilidad -> DisponibilidadHoraria : construct()
 activate DisponibilidadHoraria

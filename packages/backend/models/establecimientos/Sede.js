@@ -1,5 +1,8 @@
 export class Sede
 {
+	/** @type { string } */ id;
+	/** @type { string } */ nombre;
+	/** @type { string } */ direccion;
 	constructor({ nombre, direccion })
 	{
 		this.validar(nombre, direccion);

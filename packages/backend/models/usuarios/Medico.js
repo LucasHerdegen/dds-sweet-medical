@@ -103,4 +103,9 @@ export class Medico
 
 		return true;
 	};
+
+	agregarSede = sede =>
+	{
+		this.sedes.push(sede);
+	};
 }

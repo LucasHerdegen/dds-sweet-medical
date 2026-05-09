@@ -40,8 +40,12 @@ export class MedicoMapper
 			nombre: medico.nombre,
 			especialidades: medico.especialidades,
 			practicas: medico.practicas,
-			sedes: medico.sedes,
-			disponibilidades: medico.disponibilidades
+			sedes: medico.sedes.map(sede => sede.id),
+			disponibilidades: medico.disponibilidades.map(disponibilidad =>
+			{
+				disponibilidad.sede = disponibilidad.sede.id;
+				return disponibilidad;
+			})
 		};
 	}
 }

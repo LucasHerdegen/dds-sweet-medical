@@ -27,11 +27,12 @@ export class DisponibilidadHoraria
 	 * @param {DiaSemana} diaSemana
 	 * @param {string} horaDesde
 	 * @param {string} horaHasta
+	 * @param {Sede} sede
 	 */
 
-	constructor(diaSemana, horaDesde, horaHasta)
+	constructor(diaSemana, horaDesde, horaHasta, sede)
 	{
-		if (!diaSemana || !horaDesde || !horaHasta)
+		if (!diaSemana || !horaDesde || !horaHasta || !sede)
 			throw new Error("Parametros faltantes a la hora de construir la clase 'DisponibilidadHoraria'");
 
 		const diasValidos = Object.values(DiaSemana);
@@ -42,6 +43,7 @@ export class DisponibilidadHoraria
 		this.diaSemana = diaSemana;
 		this.horaDesde = horaDesde;
 		this.horaHasta = horaHasta;
+		this.sede = sede;
 	}
 
 	mergearCon(otraDisponibilidad)

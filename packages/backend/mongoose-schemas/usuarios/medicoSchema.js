@@ -7,7 +7,8 @@ const disponibilidadesSchema = new mongoose.Schema({
 		type: String,
 		enum: ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'],
 		required: true
-	}
+	},
+	sede: { type: mongoose.Schema.Types.ObjectId, ref: 'Sede', required: true }
 });
 
 const medicoSchema = new mongoose.Schema({

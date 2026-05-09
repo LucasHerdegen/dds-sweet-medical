@@ -4,7 +4,7 @@ import { Practica } from '../mongoose-schemas/prestaciones/practicaSchema.js';
 import { Medico } from '../mongoose-schemas/usuarios/medicoSchema.js';
 import { EspecialidadRepository } from '../repositories/EspecialidadRepository.js';
 import { MedicoRepository } from '../repositories/MedicoRepository.js';
-import { PracticaRepository } from '../repositories/practicaRepository.js';
+import { PracticaRepository } from '../repositories/PracticaRepository.js';
 import { ServicesService } from '../services/ServicesService.js';
 
 const medicoRepository = new MedicoRepository(Medico);

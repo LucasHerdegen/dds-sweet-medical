@@ -18,7 +18,9 @@ export class MedicoRepository
 	 */
 	getById = async id =>
 	{
-		const documentoMongo = await this.medicoModel.findById(id).populate('especialidades practicas').lean();
+		const documentoMongo = await this.medicoModel.findById(id).populate(
+			'especialidades practicas sedes disponibilidades.sede'
+		).lean();
 
 		if (!documentoMongo)
 			return null;
@@ -45,7 +47,7 @@ export class MedicoRepository
 		const actualizado = await this.medicoModel.findByIdAndUpdate(
 			medico.id,
 			MedicoMapper.toPersistence(medico),
-			{ new: true }
+			{ returnDocument: 'after' } // El new estaba deprecado!
 		).lean();
 
 		return MedicoMapper.toDomain(actualizado);
