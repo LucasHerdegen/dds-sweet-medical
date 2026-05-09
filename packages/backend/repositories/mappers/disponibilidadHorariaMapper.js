@@ -11,7 +11,7 @@ export class DisponibilidadHorariaMapper
 			disponibilidad.horaHasta,
 			SedeMapper.toDomain(disponibilidad.sede)
 		);
-
+		domainDisponibildad.id = disponibilidad._id.toString();
 		domainDisponibildad.usado = disponibilidad.usado;
 
 		return domainDisponibildad;

@@ -28,7 +28,14 @@ export class Medico
 		this.disponibilidades = [];
 	}
 
+	modificarDisponibilidad = nuevaDisponibilidad =>
+	{
+		this.disponibilidades = this.disponibilidades.filter(disponibilidad => disponibilidad.id !== nuevaDisponibilidad.id);
+		this.disponibilidades.push(nuevaDisponibilidad);
+	};
+
 	/** @param {DisponibilidadHoraria} disponibilidad */
+	/*
 	modificarDisponibilidad(disponibilidad)
 	{
 		if (!(disponibilidad instanceof DisponibilidadHoraria))
@@ -46,6 +53,7 @@ export class Medico
 
 		this.disponibilidades = this.disponibilidades.filter((_, i) => !disponibilidadesABorrar.includes(i));
 	}
+	*/
 
 	agregarDisponibilidad(disponibilidad)
 	{

@@ -21,8 +21,6 @@ export class DisponibilidadService
 	{
 		const medico = await this.medicoRepository.getById(id);
 
-		medico.disponibilidades = [];
-
 		for (const disponibilidad of disponibilidades)
 		{
 			const sede = await this.sedeRepository.getById(disponibilidad.sedeId);
@@ -37,9 +35,9 @@ export class DisponibilidadService
 				medico.agregarDisponibilidad(disponibilidadHoraria);
 			}
 		}
-		await this.medicoRepository.save(medico);
+		const nuevoMedico = await this.medicoRepository.save(medico);
 
-		return { status: 'ok', disponibilidades: medico.disponibilidades };
+		return { status: 'ok', disponibilidades: nuevoMedico.disponibilidades };
 	};
 
 	obtenerDisponibilidadHoraria = async id =>
@@ -64,12 +62,14 @@ export class DisponibilidadService
 					disponibilidad.hasta,
 					sede
 				);
+				disponibilidadHoraria.id = disponibilidad.id;
+
 				medico.modificarDisponibilidad(disponibilidadHoraria);
 			}
 		}
 
-		await this.medicoRepository.save(medico);
+		const nuevoMedico = await this.medicoRepository.save(medico);
 
-		return { status: 'ok', disponibilidades: medico.disponibilidades };
+		return { status: 'ok', disponibilidades: nuevoMedico.disponibilidades };
 	};
 }

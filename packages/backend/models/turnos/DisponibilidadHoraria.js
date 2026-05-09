@@ -20,6 +20,7 @@ function minutesToString(minutosTotales)
 
 export class DisponibilidadHoraria
 {
+	/** @type {string} */ id;
 	/** @type {DiaSemana} */ diaSemana;
 	/** @type {string} */ horaDesde;
 	/** @type {string} */ horaHasta;
