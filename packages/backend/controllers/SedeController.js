@@ -1,4 +1,5 @@
 import { SedeService } from '../services/SedeService.js';
+import { errorStatusCodes } from '../utils/errorStatusCodes.js';
 
 export class SedeController
 {
@@ -14,9 +15,12 @@ export class SedeController
 		{
 			const id = req.params.id;
 
-			const resSedes = await this.sedeService.getSedes(id);
+			const respuestaSedes = await this.sedeService.getSedes(id);
 
-			return res.status(200).json(resSedes);
+			if (!respuestaSedes.success)
+				return res.status(errorStatusCodes[respuestaSedes.reason]).json(respuestaSedes.message);
+
+			return res.status(200).json(respuestaSedes);
 		} catch (error)
 		{
 			next(error);

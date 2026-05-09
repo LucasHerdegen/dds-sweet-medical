@@ -121,4 +121,16 @@ export class Medico
 		);
 		return sedesUnicas;
 	};
+
+	seSuperponeAlgunaDisponiblidad = nuevaDisponibilidad =>
+	{
+		for (const disponibilidad of this.disponibilidades)
+		{
+			if (disponibilidad.seSuperponeCone(nuevaDisponibilidad))
+			{
+				return disponibilidad;
+			}
+		}
+		return undefined;
+	};
 }

@@ -25,6 +25,9 @@ export class SedeService
 	getSedes = async id =>
 	{
 		const medico = await this.medicoRepository.getById(id);
-		return medico.obtenerSedes();
+		if (!medico)
+			return { success: false, reason: 'NOT_FOUND', message: 'No se encontró el medico con ID ' + id };
+
+		return { success: true, sedes: medico.obtenerSedes() };
 	};
 }

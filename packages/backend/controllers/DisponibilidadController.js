@@ -2,6 +2,7 @@
  * @author LFC
  */
 import { DisponibilidadService } from '../services/DisponibilidadService.js';
+import { errorStatusCodes } from '../utils/errorStatusCodes.js';
 
 export class DisponibilidadController
 {
@@ -20,6 +21,9 @@ export class DisponibilidadController
 			const disponibilidades = req.body;
 
 			const respuestaDisponibilidad = await this.service.definirDisponibilidadHoraria(id, disponibilidades);
+
+			if (!respuestaDisponibilidad.success)
+				return res.status(errorStatusCodes[respuestaDisponibilidad.reason]).json(respuestaDisponibilidad.message);
 
 			return res.status(201).json(respuestaDisponibilidad);
 		} catch (error)
@@ -51,9 +55,12 @@ export class DisponibilidadController
 		{
 			const id = req.params.id;
 
-			const disponibilidades = await this.service.obtenerDisponibilidadHoraria(id);
+			const respuestaDisponibilidad = await this.service.obtenerDisponibilidadHoraria(id);
 
-			return res.status(200).json(disponibilidades);
+			if (!respuestaDisponibilidad.success)
+				return res.status(errorStatusCodes[respuestaDisponibilidad.reason]).json(respuestaDisponibilidad.message);
+
+			return res.status(200).json(respuestaDisponibilidad);
 		} catch (error)
 		{
 			next(error);

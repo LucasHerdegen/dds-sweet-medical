@@ -65,12 +65,17 @@ export class DisponibilidadHoraria
 
 	seSuperponeCone(otraDisponibilidad)
 	{
-		return this.diaSemana === otraDisponibilidad.diaSemana
-			&& ((toMinutes(this.horaDesde) <= toMinutes(otraDisponibilidad.horaDesde)
-				&& toMinutes(this.horaHasta) >= toMinutes(otraDisponibilidad.horaDesde))
-				|| (toMinutes(this.horaHasta) >= toMinutes(otraDisponibilidad.horaHasta)
-					&& toMinutes(this.horaDesde) <= toMinutes(otraDisponibilidad.horaHasta))
-				|| (toMinutes(this.horaDesde) <= toMinutes(otraDisponibilidad.horaDesde)
-					&& toMinutes(this.horaHasta) >= toMinutes(otraDisponibilidad.horaHasta)));
+		if (this.diaSemana === otraDisponibilidad.diaSemana)
+		{
+			const desdeA = toMinutes(this.horaDesde);
+			const hastaA = toMinutes(this.horaHasta);
+
+			const desdeB = toMinutes(otraDisponibilidad.horaDesde);
+			const hastaB = toMinutes(otraDisponibilidad.horaHasta);
+
+			return this.diaSemana === otraDisponibilidad.diaSemana
+				&& desdeA < hastaB
+				&& hastaA > desdeB;
+		}
 	}
 }
