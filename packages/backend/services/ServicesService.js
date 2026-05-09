@@ -75,16 +75,33 @@ export class ServicesService
 		if (!medico)
 			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medico} no fue encontrado` };
 
-		const result = putServiceSchema.tipo == 'especialidad'
-			? medico.actualizarEspecialidad(serviceId, putServiceSchema)
-			: medico.actualizarPractica(serviceId, putServiceSchema);
+		let updatedService;
 
-		if (!result)
-			return {
-				success: false,
-				reason: 'NOT_FOUND',
-				message: `El servicio con id ${serviceId} no existe en medico con id ${medicoId}`
-			};
+		if (putServiceSchema.tipo == 'especialidad')
+		{
+			updatedService = medico.actualizarEspecialidad(serviceId, putServiceSchema);
+
+			if (!updatedService)
+				return {
+					success: false,
+					reason: 'NOT_FOUND',
+					message: `El servicio con id ${serviceId} no existe en medico con id ${medicoId}`
+				};
+
+			await this.especialidadRepository.save(updatedService);
+		} else
+		{
+			updatedService = medico.actualizarPractica(serviceId, putServiceSchema);
+
+			if (!updatedService)
+				return {
+					success: false,
+					reason: 'NOT_FOUND',
+					message: `El servicio con id ${serviceId} no existe en medico con id ${medicoId}`
+				};
+
+			await this.practicaRepository.save(updatedService);
+		}
 
 		const data = await this.medicoRepository.save(medico);
 

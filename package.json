@@ -31,7 +31,8 @@
 		"dprint": "latest",
 		"eslint": "^9.31.0",
 		"eslint-plugin-react": "^7.37.5",
-		"globals": "^16.3.0"
+		"globals": "^16.3.0",
+		"jest": "^30.4.2"
 	},
 	"dependencies": {
 		"mongoose": "^9.5.0",
