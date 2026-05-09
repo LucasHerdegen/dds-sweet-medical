@@ -1,4 +1,8 @@
 import { Turno } from '../../models/turnos/Turno.js';
+import { EspecialidadMapper } from './EspecialidadMapper.js';
+import { MedicoMapper } from './MedicoMapper.js';
+import { PacienteMapper } from './PacienteMapper.js';
+import { PracticaMapper } from './PracticaMapper.js';
 
 export class TurnoMapper
 {
@@ -13,21 +17,33 @@ export class TurnoMapper
 		{
 			return null;
 		}
+		const medicoInstanciado = documentoMongo.medico
+			? MedicoMapper.toDomain(documentoMongo.medico)
+			: null;
+		const pacienteInstanciado = documentoMongo.paciente
+			? PacienteMapper.toDomain(documentoMongo.paciente)
+			: null;
+		const practicaInstanciada = documentoMongo.practica
+			? PracticaMapper.toDomain(documentoMongo.practica)
+			: null;
+		const especialidadInstanciada = documentoMongo.especialidad
+			? EspecialidadMapper.toDomain(documentoMongo.especialidad)
+			: null;
 
 		const turno = new Turno({
-			medico: documentoMongo.medico,
-			paciente: documentoMongo.paciente,
+			medico: medicoInstanciado,
+			paciente: pacienteInstanciado,
 			fechaHora: documentoMongo.fechaHora,
 			sede: documentoMongo.sede,
-			practica: documentoMongo.practica,
-			especialidad: documentoMongo.especialidad
+			practica: practicaInstanciada,
+			especialidad: especialidadInstanciada
 		});
 		turno.id = documentoMongo._id?.toString() || documentoMongo._id;
-		turno.medico = documentoMongo.medico || null;
-		turno.paciente = documentoMongo.paciente || null;
+		turno.medico = medicoInstanciado || null;
+		turno.paciente = pacienteInstanciado || null;
 		turno.sede = documentoMongo.sede || null;
-		turno.practica = documentoMongo.practica || null;
-		turno.especialidad = documentoMongo.especialidad || null;
+		turno.practica = practicaInstanciada || null;
+		turno.especialidad = especialidadInstanciada || null;
 		turno.estado = documentoMongo.estado || null;
 		turno.historialEstados = documentoMongo.historialEstados || [];
 		turno.costo = documentoMongo.costo || null;

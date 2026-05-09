@@ -10,7 +10,7 @@ export class TurnoRepository
 	{
 		this.turnoModel = model;
 	}
-/*
+	/*
 	obtenerPorMedico = async (medico, numeroDePagina, cantidadPorPagina) =>
 	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
@@ -70,11 +70,22 @@ export class TurnoRepository
 			totalTurnos
 		};
 	};
-*/
-	obtenerPorCriterio = async (criterio, numeroDePagina, cantidadPorPagina) => {
+	*/
+
+	obtenerPorCriterio = async (criterio, numeroDePagina, cantidadPorPagina) =>
+	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 
 		const turnosMongo = await this.turnoModel.find(criterio)
+			.populate([
+				'medico',
+				'paciente',
+				'sede',
+				'practica',
+				'especialidad',
+				'historialEstados',
+				'historialEstados.usuario'
+			])
 			.skip(skip)
 			.limit(cantidadPorPagina)
 			.lean();
@@ -83,13 +94,22 @@ export class TurnoRepository
 			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
 			totalTurnos
 		};
-	}
+	};
 
 	obtenerPorRangoDeFechas = async (inicio, fin, numeroDePagina, cantidadPorPagina) =>
 	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 
 		const turnosMongo = await this.turnoModel.find({ fechaHora: { $gte: inicio, $lte: fin } })
+			.populate([
+				'medico',
+				'paciente',
+				'sede',
+				'practica',
+				'especialidad',
+				'historialEstados',
+				'historialEstados.usuario'
+			])
 			.skip(skip)
 			.limit(cantidadPorPagina)
 			.lean();

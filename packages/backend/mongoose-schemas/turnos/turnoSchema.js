@@ -1,4 +1,10 @@
 import mongoose from 'mongoose';
+import '../usuarios/medicoSchema.js';
+import '../usuarios/pacienteSchema.js';
+import '../establecimientos/sedeSchema.js';
+import '../prestaciones/practicaSchema.js';
+import '../prestaciones/especialidadSchema.js';
+import './cambioEstadoTurnoSchema.js';
 
 const estadosTurno = ['disponible', 'reservado', 'confirmado', 'cancelado', 'realizado'];
 

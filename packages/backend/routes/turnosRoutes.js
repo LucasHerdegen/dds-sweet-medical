@@ -1,7 +1,12 @@
 import express from 'express';
+import { Turno as TurnoModel } from '../mongoose-schemas/turnos/turnoSchema.js';
+import { TurnoRepository } from '../repositories/TurnoRepository.js';
+import { TurnosService } from '../services/TurnosService.js';
 import { TurnosController } from '../controllers/TurnosController.js';
 
-const turnosController = new TurnosController();
+const turnoRepository = new TurnoRepository(TurnoModel);
+const turnosService = new TurnosService({ turnoRepository });
+const turnosController = new TurnosController({ turnosService });
 
 const router = express.Router();
 

@@ -134,13 +134,21 @@ export class TurnosController
 		return { numeroPagina, limitePorPagina };
 	}
 
+	validarEnteroPositivo(numero, campo)
+	{
+		if (numero <= 0 || !Number.isInteger(numero))
+		{
+			throw new Error(`El campo ${campo} debe ser un entero positivo`);
+		}
+	}
+
 	extraerYValidarBodyTurno(body)
 	{
 		if (!body || typeof body !== 'object' || Array.isArray(body))
 		{
 			return null;
 		}
-		const camposPermitidos = ['medico', 'paciente', 'sede', 'practica'];
+		const camposPermitidos = ['medico', 'paciente', 'sede', 'practica', 'fechaHora'];
 		const camposBody = Object.keys(body);
 		const camposNoPermitidos = camposBody.filter(campo => !camposPermitidos.includes(campo));
 
@@ -160,7 +168,8 @@ export class TurnosController
 			medico: body.medico,
 			paciente: body.paciente,
 			sede: body.sede,
-			practica: body.practica
+			practica: body.practica,
+			fechaHora: body.fechaHora
 		};
 	}
 }

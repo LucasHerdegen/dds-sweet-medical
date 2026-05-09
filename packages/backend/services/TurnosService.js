@@ -1,3 +1,4 @@
+import { Especialidad } from '../models/prestaciones/Especialidad.js';
 import { Turno } from '../models/turnos/Turno.js';
 import { TurnoRepository } from '../repositories/TurnoRepository.js';
 
@@ -175,12 +176,14 @@ export class TurnosService
 	{
 		this.validarDatosTurno(datosTurno);
 
-		const turno = new Turno(
-			datosTurno.medico,
-			datosTurno.paciente,
-			datosTurno.sede,
-			datosTurno.practica
-		);
+		const turno = new Turno({
+			medico: datosTurno.medico,
+			paciente: datosTurno.paciente,
+			sede: datosTurno.sede,
+			practica: datosTurno.practica,
+			especialidad: datosTurno.especialidad,
+			fechaHora: new Date(datosTurno.fechaHora)
+		});
 
 		this.turnoRepository.guardarTurno(turno);
 		return turno;
@@ -198,7 +201,7 @@ export class TurnosService
 		}
 	}
 
-	validarDatosTurno({ medico, paciente, sede, practica })
+	validarDatosTurno({ medico, paciente, sede, practica, especialidad })
 	{
 		if (medico === undefined)
 		{
@@ -214,6 +217,9 @@ export class TurnosService
 		}
 		if (practica === undefined)
 		{
+			this.throwError('Debe especificar una practica.', 400);
+		}
+		if (especialidad == undefined) {
 			this.throwError('Debe especificar una practica.', 400);
 		}
 	}
