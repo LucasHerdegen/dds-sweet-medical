@@ -2,8 +2,8 @@ import { Router } from 'express';
 import { disponibilidadController } from '../config/disponibilidadDependencies.js';
 import { validateSchema } from '../middlewares/schemaValidator.js';
 import { validateId } from '../middlewares/validateId.js';
-import { disponibilidadPatchSchema } from '../zod-schemas/disponibilidadPatchSchema.js';
-import { disponibilidadPostSchema } from '../zod-schemas/disponibilidadPostSchema.js';
+import { disponibilidadPatchSchema } from '../zod-schemas/disponibilidadSchemas/disponibilidadPatchSchema.js';
+import { disponibilidadPostSchema } from '../zod-schemas/disponibilidadSchemas/disponibilidadPostSchema.js';
 
 const router = Router({ mergeParams: true });
 

@@ -8,7 +8,6 @@ export class Medico
 	/** @type {string} */ nombre;
 	/** @type {Especialidad[]} */ especialidades;
 	/** @type {Practica[]} */ practicas;
-	/** @type {Sede[]} */ sedes;
 	/** @type {DisponibilidadHoraria[]} */ disponibilidades;
 
 	/**
@@ -24,7 +23,6 @@ export class Medico
 		this.nombre = nombre;
 		this.especialidades = [];
 		this.practicas = [];
-		this.sedes = [];
 		this.disponibilidades = [];
 	}
 
@@ -112,8 +110,15 @@ export class Medico
 		return true;
 	};
 
-	agregarSede = sede =>
+	obtenerSedes = () =>
 	{
-		this.sedes.push(sede);
+		const sedesMap = new Map(
+			this.disponibilidades.map(disponibilidad => [disponibilidad.sede.id, disponibilidad.sede])
+		);
+
+		const sedesUnicas = Array.from(
+			sedesMap.values()
+		);
+		return sedesUnicas;
 	};
 }

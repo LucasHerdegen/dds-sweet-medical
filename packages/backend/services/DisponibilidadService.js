@@ -23,7 +23,7 @@ export class DisponibilidadService
 
 		for (const disponibilidad of disponibilidades)
 		{
-			const sede = await this.sedeRepository.getById(disponibilidad.sedeId);
+			const sede = await this.sedeRepository.findOrCreate(disponibilidad.sede);
 			if (sede)
 			{
 				const disponibilidadHoraria = new DisponibilidadHoraria(
@@ -53,7 +53,7 @@ export class DisponibilidadService
 
 		for (const disponibilidad of nuevaDisponibilidades)
 		{
-			const sede = await this.sedeRepository.getById(disponibilidad.sedeId);
+			const sede = await this.sedeRepository.findOrCreate(disponibilidad.sede);
 			if (sede)
 			{
 				const disponibilidadHoraria = new DisponibilidadHoraria(

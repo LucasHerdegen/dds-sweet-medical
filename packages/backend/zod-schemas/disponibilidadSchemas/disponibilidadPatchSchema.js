@@ -1,12 +1,14 @@
 import { z } from 'zod';
+import { sedeSchema } from '../sedeSchema.js';
 
 const disponibilidadSchema = z.object(
 	{
+		id: z.string(),
 		dia: z.enum(['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo']),
 		desde: z.iso.time(),
 		hasta: z.iso.time(),
-		sedeId: z.string()
+		sede: sedeSchema
 	}
 );
 
-export const disponibilidadPostSchema = z.array(disponibilidadSchema);
+export const disponibilidadPatchSchema = z.array(disponibilidadSchema);

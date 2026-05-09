@@ -26,10 +26,7 @@ export class SedeRepository
 		if (!sedeDoc)
 			return null;
 
-		const sede = new Sede({ nombre: sedeDoc.nombre, direccion: sedeDoc.direccion });
-		sede.id = sedeDoc._id.toString();
-
-		return sede;
+		return SedeMapper.toDomain(sedeDoc);
 	};
 
 	/**
@@ -40,10 +37,7 @@ export class SedeRepository
 	{
 		const sedeDoc = await this.modeloSede.findOne({ nombre: nombre }).exec();
 
-		const sede = new Sede({ nombre: sedeDoc.nombre, direccion: sedeDoc.direccion });
-		sede.id = sedeDoc._id.toString();
-
-		return sede;
+		return SedeMapper.toDomain(sedeDoc);
 	};
 
 	/**
@@ -68,6 +62,6 @@ export class SedeRepository
 				returnDocument: 'after'
 			}
 		);
-		return sedeDoc._id.toString();
+		return SedeMapper.toDomain(sedeDoc);
 	};
 }
