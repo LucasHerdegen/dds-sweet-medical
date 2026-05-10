@@ -26,9 +26,14 @@ export class Medico
 		this.disponibilidades = [];
 	}
 
-	tieneDisponiblidadHoraria = disponibilidadPropuesta =>
+	removerDisponibilidadHoraria = id =>
 	{
-		return this.disponibilidades.some(disponbilidad => disponibilidadPropuesta.id == disponbilidad.id);
+		this.disponibilidades = this.disponibilidades.filter(disponibilidad => disponibilidad.id !== id);
+	};
+
+	tieneDisponiblidadHoraria = id =>
+	{
+		return this.disponibilidades.some(disponbilidad => id == disponbilidad.id);
 	};
 
 	modificarDisponibilidad = nuevaDisponibilidad =>
@@ -132,8 +137,6 @@ export class Medico
 		const disponiblidadAComparar = this.disponibilidades.filter(disponibilidad =>
 			disponibilidad.id !== nuevaDisponibilidad.id
 		);
-
-		console.log(disponiblidadAComparar);
 
 		for (const disponibilidad of disponiblidadAComparar)
 		{

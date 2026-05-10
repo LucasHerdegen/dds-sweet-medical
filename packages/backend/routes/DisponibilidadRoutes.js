@@ -10,8 +10,15 @@ const router = Router({ mergeParams: true });
 router.use(validateId('id'));
 
 router.route('/')
-	.get(disponibilidadController.obtenerDisponibilidadHoraria)
-	.post(validateSchema(disponibilidadPostSchema), disponibilidadController.definirDisponibilidadHoraria)
-	.patch(validateSchema(disponibilidadPatchSchema), disponibilidadController.modificarDisponibilidad);
+	.get(disponibilidadController.obtenerDisponibilidadesHoraria)
+	.post(validateSchema(disponibilidadPostSchema), disponibilidadController.definirDisponibilidadesHoraria);
+
+router.route('/:idDisponibilidad')
+	.patch(
+		validateId('idDisponibilidad'),
+		validateSchema(disponibilidadPatchSchema),
+		disponibilidadController.modificarDisponibilidadHoraria
+	)
+	.delete(validateId('idDisponibilidad'), disponibilidadController.eliminarDisponibilidadHoraria);
 
 export default router;
