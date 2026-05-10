@@ -75,22 +75,40 @@ export class DisponibilidadService
 		for (const disponibilidad of nuevaDisponibilidades)
 		{
 			const sede = await this.sedeRepository.findOrCreate(disponibilidad.sede);
-			if (sede)
-			{
-				const disponibilidadHoraria = new DisponibilidadHoraria(
-					disponibilidad.dia,
-					disponibilidad.desde,
-					disponibilidad.hasta,
-					sede
-				);
-				disponibilidadHoraria.id = disponibilidad.id;
 
-				medico.modificarDisponibilidad(disponibilidadHoraria);
-			}
+			const disponibilidadHoraria = new DisponibilidadHoraria(
+				disponibilidad.dia,
+				disponibilidad.desde,
+				disponibilidad.hasta,
+				sede
+			);
+			disponibilidadHoraria.id = disponibilidad.id;
+
+			if (!medico.tieneDisponiblidadHoraria(disponibilidadHoraria))
+				return {
+					success: false,
+					reason: 'NOT_FOUND',
+					message: 'No se encotró la disponibilidad horaria con ID' + id
+				};
+
+			const disponibilidadSuperpuesta = medico.seSuperponeAlgunaDisponiblidad(disponibilidadHoraria);
+
+			if (disponibilidadSuperpuesta !== undefined)
+				return {
+					success: false,
+					reason: 'CONFLICT',
+					message: {
+						message: 'La disponibilidad modificada se superpone con una disponibilidad ya guardada',
+						disponibilidadModificada: disponibilidadHoraria,
+						disponibilidadSuperpuesta: disponibilidadSuperpuesta
+					}
+				};
+
+			medico.modificarDisponibilidad(disponibilidadHoraria);
 		}
 
 		const nuevoMedico = await this.medicoRepository.save(medico);
 
-		return { status: 'ok', disponibilidades: nuevoMedico.disponibilidades };
+		return { success: true, disponibilidades: nuevoMedico.disponibilidades };
 	};
 }

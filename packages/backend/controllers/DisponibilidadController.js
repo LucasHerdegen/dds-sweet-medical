@@ -42,6 +42,9 @@ export class DisponibilidadController
 
 			const respuestaModificacion = await this.service.modificarDisponibilidadHoraria(id, disponibilidades);
 
+			if (!respuestaModificacion.success)
+				return res.status(errorStatusCodes[respuestaModificacion.reason]).json(respuestaModificacion.message);
+
 			return res.status(200).json(respuestaModificacion);
 		} catch (error)
 		{
