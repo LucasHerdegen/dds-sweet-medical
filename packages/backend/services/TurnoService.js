@@ -1,6 +1,6 @@
 import { Plan } from '../models/coberturas/Plan.js';
-import { PropuestaFechaTurno } from '../models/turnos/PropuestaFechaTurno.js';
 import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
+import { PropuestaFechaTurno } from '../models/turnos/PropuestaFechaTurno.js';
 import { Paciente } from '../models/usuarios/Paciente.js';
 import { PacienteRepository } from '../repositories/PacienteRepository.js';
 import { TurnoRepository } from '../repositories/TurnoRepository.js';
@@ -142,6 +142,13 @@ export class TurnoService
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
 
 		return { success: true, data: turno.historialEstados };
+	}
+
+	async obtenerTodos(filtros = {})
+	{
+		const turnos = await this.turnoRepository.getTurnos(filtros);
+
+		return { success: true, data: turnos }
 	}
 
 	verificarDisponibilidadTurno(turno)

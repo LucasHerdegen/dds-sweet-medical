@@ -2,6 +2,7 @@
  * @author FM
  */
 
+import { Usuario } from '../usuarios/Usuario.js';
 import { EstadoTurno } from './EstadoTurno.js';
 
 export class CambioEstadoTurno

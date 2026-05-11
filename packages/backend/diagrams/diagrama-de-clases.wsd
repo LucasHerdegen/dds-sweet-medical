@@ -59,14 +59,12 @@ Turno -->"*" CambioEstadoTurno
 
 class Agenda
 {
-	+ generarTurnosPara(especialidad : Especialidad, medico : Medico) : Turno[]
-	+ generarTurnosPara(practica : Practica, medico : Medico) : Turno[]
+	+ generarTurnosPara(medico: Medico) : Turno[]
 	+ refrescarTurnosSegunDisponibilidadDe(medico : Medico) : Turno[]
 }
 Agenda ...> Turno
 Agenda ...> Medico
-Agenda ...> Especialidad
-Agenda ...> Practica
+
 
 class Paciente
 {
