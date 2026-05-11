@@ -89,4 +89,40 @@ export class TurnoController
 			next(error);
 		}
 	};
+
+	getTurnos = async (req, res, next) =>
+	{
+		const filtros = this.extraerFiltros(req.query);
+
+		try
+		{
+			const resultado = await this.service.obtenerTodos(filtros);
+			return res.status(200).json({ data: resultado });
+		} catch (error)
+		{
+			next(error);
+		}
+	};
+
+	extraerFiltros(query)
+	{
+		const filtros = {};
+
+		if (query.medicoId !== undefined)
+		{
+			filtros.medicoId = query.medicoId;
+		}
+
+		if (query.nombreEspecialidad !== undefined)
+		{
+			filtros.nombreEspecialidad = query.nombreEspecialidad;
+		}
+
+		if (query.nombrePractica !== undefined)
+		{
+			filtros.nombrePractica = query.nombrePractica;
+		}
+
+		return filtros;
+	}
 }

@@ -26,6 +26,9 @@ router.route('/:turnoId')
 router.route('/:turnoId')
 	.get(validateSchema(turnoGetSchema), turnoController.consultarTurno);
 
+router.route('/')
+	.get(turnoController.getTurnos);
+
 /*  */
 
 export default router;
