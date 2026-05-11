@@ -1,10 +1,10 @@
-import { Especialidad } from '../Especialidad.js';
+import { Especialidad } from '../prestaciones/Especialidad.js';
+import { Practica } from '../prestaciones/Practica.js';
+import { Medico } from '../usuarios/Medico.js';
+import { Paciente } from '../usuarios/Paciente.js';
 import { CambioEstadoTurno } from './CambioEstadoTurno.js';
 import { CambioFechaTurno } from './CambioFechaTurno.js';
 import { EstadoTurno } from './EstadoTurno.js';
-import { Medico } from './Medico.js';
-import { Paciente } from './Paciente.js';
-import { Practica } from './Practica.js';
 
 export class Turno
 {
@@ -102,9 +102,6 @@ export class Turno
 
 		const diferencia = this.fechaHora.getTime() - ahora.getTime();
 
-		if (diferencia < unaHoraEnMs)
-		{
-			throw new Error('para cancelar un turno tiene que haber una hora de anticipacion con la hora asignada');
-		}
+		return diferencia < unaHoraEnMs ? true : false;
 	}
 }

@@ -7,9 +7,4 @@ export class PacienteServices
 	{
 		this.pacienteRepository = pacienteRepository;
 	}
-
-	obtenerPaciente(idPaciente)
-	{
-		return this.pacienteRepository.obtenerPaciente(idPaciente);
-	}
 }

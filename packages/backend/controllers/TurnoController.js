@@ -25,9 +25,7 @@ export class TurnoController
 		const pacienteId = req.body.pacienteId;
 		try
 		{
-			const turno = await this.turnoServices.reservar(turnoId, pacienteId);
-
-			return res.status(200).json({ stat: 'success', data: turno }); // checkear los status si son correctos
+			const turno = await this.service.reservar(turnoId, pacienteId);
 		} catch (error)
 		{
 			next(error);
@@ -41,9 +39,7 @@ export class TurnoController
 		const motivo = req.body.motivo;
 		try
 		{
-			const turnoCancelado = await this.turnoServices.cancelar(turnoId, pacienteId, motivo);
-
-			return res.status(200).json({ stat: 'success', data: turnoCancelado });
+			const turnoCancelado = await this.service.cancelar(turnoId, pacienteId, motivo);
 		} catch (error)
 		{
 			next(error);
@@ -55,8 +51,7 @@ export class TurnoController
 		const turnoId = req.params.turnoId;
 		try
 		{
-			const listaObtenida = await this.turnoServices.consultar(turnoId);
-			return res.status(200).json({ stat: 'success', data: listaObtenida });
+			const listaObtenida = await this.service.consultar(turnoId);
 		} catch (error)
 		{
 			next(error);

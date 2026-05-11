@@ -4,7 +4,7 @@ export class PacienteRepository
 	{
 	}
 
-	obtenerPaciente = async id =>
+	async obtenerPaciente(idPaciente)
 	{
-	};
+	}
 }

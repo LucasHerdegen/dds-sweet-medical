@@ -2,15 +2,15 @@ import { Plan } from '../models/coberturas/Plan.js';
 import { CambioFechaTurno } from '../models/turnos/CambioFechaTurno.js';
 import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
 import { Paciente } from '../models/usuarios/Paciente.js';
+import { PacienteRepository } from '../repositories/PacienteRepository.js';
 import { TurnoRepository } from '../repositories/TurnoRepository.js';
-import { PacienteServices } from './PacienteServices.js';
 
 export class TurnoService
 {
-	constructor({ turnoRepository = new TurnoRepository() } = {}, { pacienteService = new PacienteServices() } = {})
+	constructor({ turnoRepository = new TurnoRepository(), pacienteRepository = new PacienteRepository() } = {})
 	{
-		this.turnoRepository = new TurnoRepository();
-		this.pacienteService = new PacienteServices();
+		this.turnoRepository = turnoRepository;
+		this.pacienteRepository = pacienteRepository;
 		// this.usuarioRepository = new UsuarioRepository();
 	}
 
@@ -35,58 +35,85 @@ export class TurnoService
 	async reservar(idTurno, idPaciente)
 	{
 		const turno = await this.turnoRepository.getTurno(idTurno);
-		const paciente = await this.pacienteService.obtenerPaciente(idPaciente);
 
-		this.guardarReserva(turno, paciente);
+		if (!turno)
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
+
+		const paciente = await this.pacienteRepository.obtenerPaciente(idPaciente);
+
+		if (!paciente)
+			return { success: false, reason: 'NOT_FOUND', message: `El paciente con id ${idPaciente} no fue encontrado` };
+
+		return this.guardarReserva(turno, paciente);
 	}
 
 	guardarReserva(turno, paciente)
 	{
-		this.verificarDisponibilidadTurno(turno);
-		const plan = paciente.plan;
-		const costo = plan.calcularCostoFinal(turno);
+		const estaDisponible = this.verificarDisponibilidadTurno(turno);
+		if (!estaDisponible)
+		{
+			return { success: false, reason: 'CONFLICT', message: `El turno con id ${turno.id} ya fue reservado` };
+		}
 
-		turno.costo = costo;
-		turno.paciente = paciente;
+		turno.costo = paciente.plan.calcularCostoFinal(turno);
 
 		turno.actualizarEstado(EstadoTurno.RESERVADO, paciente.id, 'Reserva confirmada');
 
 		this.turnoRepository.save(turno);
+
+		return { success: true, data: turno };
 	}
 
 	async cancelar(idTurno, idPaciente, motivo)
 	{
 		const turno = await this.turnoRepository.getTurno(idTurno);
 
-		this.verificarEstadoParaCancelar(turno);
+		if (!turno)
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
+
+		const yaEstaCancelado = this.verificarEstadoParaCancelar(turno);
+
+		if (yaEstaCancelado)
+		{
+			return { success: false, reason: 'CONFLICT', message: `El turno con id ${idTurno} ya fue cancelado` };
+		}
+
 		const ahora = new Date();
-		turno.verificarCondicionParaCancelar(ahora);
+		const sobreLaHora = turno.verificarCondicionParaCancelar(ahora);
+
+		if (sobreLaHora)
+		{
+			return {
+				success: false,
+				reason: 'LATE_CANCELLATION',
+				message: `El turno con id ${idTurno} no se puede cancelar con menos de 1 hora de anticipacion`
+			};
+		}
 
 		turno.actualizarEstado(EstadoTurno.CANCELADO, idPaciente, motivo);
 
-		this.turnoRepository.guardar(turno);
+		this.turnoRepository.save(turno);
+
+		return { success: true, data: turno };
 	}
 
-	async consultar(turnoId)
+	async consultar(idTurno)
 	{
-		const turno = await this.turnoRepository.getTurno(turnoId);
+		const turno = await this.turnoRepository.getTurno(idTurno);
 
-		return turno.historailEstados;
+		if (!turno)
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
+
+		return { success: true, data: turno.historialEstados };
 	}
 
 	verificarDisponibilidadTurno(turno)
 	{
-		if (turno.estado !== EstadoTurno.DISPONIBLE)
-		{
-			throw Error('Turno no disponible ');
-		}
+		return turno.estado === EstadoTurno.DISPONIBLE;
 	}
 
 	verificarEstadoParaCancelar(turno)
 	{
-		if (turno.estado == EstadoTurno.CANCELADO)
-		{
-			throw Error('El turno ya esta cancelado');
-		}
+		return turno.estado === EstadoTurno.CANCELADO;
 	}
 }

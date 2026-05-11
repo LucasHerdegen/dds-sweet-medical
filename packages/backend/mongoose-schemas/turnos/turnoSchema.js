@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { Turno } from '../../models/turnos/Turno.js';
 
 const estadosTurno = ['disponible', 'reservado', 'confirmado', 'cancelado', 'realizado'];
 
@@ -32,4 +33,6 @@ const turnoSchema = new mongoose.Schema({
 	}]
 });
 
-export const Turno = mongoose.model('Turno', turnoSchema);
+turnoSchema.loadClass(Turno);
+
+export const TurnoModel = mongoose.model('Turno', turnoSchema);
