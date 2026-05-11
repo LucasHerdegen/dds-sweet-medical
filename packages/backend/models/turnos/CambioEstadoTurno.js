@@ -20,7 +20,7 @@ export class CambioEstadoTurno
 	 * @param {string} motivo
 	 */
 
-	constructor({ fechaHoraIngreso, estado, turno, usuario = null, motivo = '' })
+	constructor(fechaHoraIngreso, estado, turno, usuario = null, motivo = '')
 	{
 		if (!fechaHoraIngreso || !estado || !turno)
 			throw new Error("Parametros faltantes a la hora de construir la clase 'CambioEstadoTurno'");

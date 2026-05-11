@@ -6,11 +6,7 @@
 		"dev": "node --watch index.js",
 		"build": "echo 'El backend es JS puro, no requiere build'",
 		"start": "node index.js",
-<<<<<<< HEAD
-		"test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js"
-=======
 		"test": "node --experimental-vm-modules --input-type=module ../../node_modules/jest/bin/jest.js --no-coverage"
->>>>>>> 8a8181d5be74baa3314b3026cb082d104704ff5c
 	},
 	"keywords": [],
 	"author": "",
@@ -21,11 +17,8 @@
 		"dotenv": "^17.2.0",
 		"express": "^5.1.0"
 	},
-<<<<<<< HEAD
-=======
 	"devDependencies": {
 		"jest": "^30.4.2"
 	},
->>>>>>> 8a8181d5be74baa3314b3026cb082d104704ff5c
 	"type": "module"
 }
