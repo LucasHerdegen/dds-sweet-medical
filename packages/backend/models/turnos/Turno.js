@@ -1,10 +1,10 @@
-import { Especialidad } from '../Especialidad.js';
+import { Especialidad } from '../prestaciones/Especialidad.js';
+import { Practica } from '../prestaciones/Practica.js';
+import { Medico } from '../usuarios/Medico.js';
+import { Paciente } from '../usuarios/Paciente.js';
 import { CambioEstadoTurno } from './CambioEstadoTurno.js';
-import { CambioFechaTurno } from './CambioFechaTurno.js';
 import { EstadoTurno } from './EstadoTurno.js';
-import { Medico } from './Medico.js';
-import { Paciente } from './Paciente.js';
-import { Practica } from './Practica.js';
+import { PropuestaFechaTurno } from './PropuestaFechaTurno.js';
 
 export class Turno
 {
@@ -18,7 +18,7 @@ export class Turno
 	/** @type {CambioEstadoTurno[]} */ historialEstados;
 	/** @type {Especialidad} */ especialidad;
 	/** @type {number} */ costo;
-	/** @type {CambioFechaTurno[]} */ cambiosFecha;
+	/** @type {PropuestaFechaTurno[]} */ propuestasFecha;
 	// un turno puede ser por una practica o una especialidad (excluyente) : Realizado
 
 	constructor({ medico, paciente, fechaHora, sede, servicio })
@@ -46,10 +46,10 @@ export class Turno
 
 		this.estado = EstadoTurno.DISPONIBLE;
 		this.historialEstados = [
-			new CambioEstadoTurno({ fechaHoraIngreso: new Date(), estado: EstadoTurno.DISPONIBLE, turno: this })
+			new CambioEstadoTurno(new Date(), EstadoTurno.DISPONIBLE, this)
 		];
 
-		this.cambiosFecha = [];
+		this.propuestasFecha = [];
 	}
 	// puede guardar ya un estado inicial cuando se crea y setear de default el estado como disponible : Realizado
 	// Crear una notificación a la hora de actualizar el estado
@@ -62,38 +62,47 @@ export class Turno
 	{
 		this.estado = nuevoEstado;
 
-		const cambioDeEstado = new CambioEstadoTurno({
-			fechaHoraIngreso: new Date(),
-			estado: nuevoEstado,
-			turno: this,
-			usuario: quien,
-			motivo: motivo
-		});
+		const cambioDeEstado = new CambioEstadoTurno(
+			new Date(),
+			nuevoEstado,
+			this,
+			quien,
+			motivo
+		);
 
 		this.historialEstados.push(cambioDeEstado);
 	}
 
-	proponerFechaModificacion(cambioFecha)
+	proponerFechaModificacion(propuestaFecha)
 	{
-		if (this.cambiosFecha.some(c => c.propuestoPor != cambioFecha.propuestoPor && c.pendiente))
+		if (this.propuestasFecha.some(p => p.propuestoPor != propuestaFecha.propuestoPor && p.pendiente))
 		{
 			throw new Error('Hay propuestas de modificación hechas por el otro usuario que aún no han sido resueltas');
 		}
-		this.actualizarEstado(EstadoTurno.PENDIENTE, cambioFecha.propuestoPor, 'Solicitud de cambio de fecha');
-		this.cambiosFecha.push(cambioFecha);
+		this.actualizarEstado(EstadoTurno.PENDIENTE, propuestaFecha.propuestoPor, 'Solicitud de cambio de fecha');
+		this.propuestasFecha.push(propuestaFecha);
 	}
 
-	aceptarFechaModificacion(cambioFecha)
+	eliminarPropuestaModificacion(index)
 	{
-		this.cambiosFecha.find(c => cambioFecha == c).cerrar(true);
-		this.fechaHora = cambioFecha.fechaPropuesta;
-		this.actualizarEstado(EstadoTurno.CONFIRMADO, cambioFecha.confirmador, 'Solicitud de cambio de fecha aceptado');
-		this.cambiosFecha.filter(c => c.pendiente).forEach(c => c.cerrar(false));
+		const user = this.propuestasFecha[index].propuestoPor;
+		this.propuestasFecha.splice(index, 1);
+		if (this.propuestasFecha.length == 0)
+			this.actualizarEstado(EstadoTurno.CONFIRMADO, user, 'Eliminacion de solicitudes de cambio de fecha');
 	}
 
-	rechazarFechaModificacion(cambioFecha)
+	aceptarFechaModificacion(index)
 	{
-		this.cambiosFecha.find(c => cambioFecha == c).cerrar(false);
+		const propuesta = this.propuestasFecha[index];
+		propuesta.cerrar(true);
+		this.fechaHora = propuesta.fechaPropuesta;
+		this.actualizarEstado(EstadoTurno.CONFIRMADO, propuesta.confirmador, 'Solicitud de cambio de fecha aceptado');
+		this.propuestasFecha.filter(p => p.pendiente).forEach(p => p.cerrar(false));
+	}
+
+	rechazarFechaModificacion(index)
+	{
+		this.propuestasFecha[index].cerrar(false);
 	}
 
 	verificarCondicionParaCancelar(ahora)

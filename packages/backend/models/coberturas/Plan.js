@@ -6,7 +6,7 @@ export class Plan
 {
 	constructor({ nombre })
 	{
-		this.validacion(nombre);
+		//this.validacion(nombre);
 
 		this.nombre = nombre;
 		this.coberturasEspecialidad = [];
