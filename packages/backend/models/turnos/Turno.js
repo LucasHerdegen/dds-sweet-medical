@@ -111,6 +111,6 @@ export class Turno
 
 		const diferencia = this.fechaHora.getTime() - ahora.getTime();
 
-		return diferencia < unaHoraEnMs ? true : false;
+		return diferencia < unaHoraEnMs;
 	}
 }
