@@ -2,7 +2,6 @@
  * @author FM
  */
 
-import { Turno } from '../../mongoose-schemas/turnos/turnoSchema.js';
 import { Usuario } from '../usuarios/Usuario.js';
 import { EstadoTurno } from './EstadoTurno.js';
 
