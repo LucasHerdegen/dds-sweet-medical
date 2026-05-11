@@ -1,11 +1,13 @@
-import mongoose from 'mongoose';
-import { TurnoModel } from '../mongoose-schemas/turnos/turnoSchema.js';
+import { TurnoMapper } from './mappers/TurnoMapper.js';
 
 export class TurnoRepository
 {
-	constructor(modelTurno)
+	/** @type {import('mongoose').Model} */
+	modelTurnos;
+
+	constructor(modelTurnos)
 	{
-		this.modelTurno = TurnoModel;
+		this.modelTurnos = modelTurnos;
 	}
 
 	async getTurno(idTurno)
@@ -17,7 +19,21 @@ export class TurnoRepository
 
 	async save(turno)
 	{
-		const nuevoTurno = new this.modelTurno(turno);
-		return await nuevoTurno.save();
 	}
+
+	saveTurnos = async turnos =>
+	{
+	};
+
+	obtenerTurnosConEstadoDeMedico = async (estado, medico) =>
+	{
+		const turnos = this.modelTurnos.find(
+			{
+				medico: medico.id,
+				estado: estado
+			}
+		).populate('medico sede especialidad practica paciente').lean();
+
+		return turnos.map(t => TurnoMapper.toDomain(t));
+	};
 }

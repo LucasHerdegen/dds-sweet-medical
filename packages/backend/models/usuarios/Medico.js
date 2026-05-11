@@ -147,4 +147,10 @@ export class Medico
 		}
 		return undefined;
 	};
+
+	calcularMediaDuracionTurnos = () =>
+	{
+		const duracionServicios = [...this.practicas, ...this.especialidades].map(servicio => servicio.duracionEnMins);
+		return duracionServicios.reduce((acumulado, siguiente) => acumulado + siguiente, 0) / duracionServicios.length;
+	};
 }

@@ -12,6 +12,20 @@ export class MedicoRepository
 	}
 
 	/**
+	 * @returns Medico[]
+	 */
+	getByNewDisponibilidades = async () =>
+	{
+		const medicos = await this.medicoModel.find({
+			'disponibilidades.usado': false
+		}).populate(
+			'sedes disponibilidades.sede'
+		).lean();
+
+		return medicos.map(medico => MedicoMapper.toDomain(medico));
+	};
+
+	/**
 	 * Obtiene un Medico por id
 	 * @param {string} id
 	 * @returns {Promise<Medico | null>}
