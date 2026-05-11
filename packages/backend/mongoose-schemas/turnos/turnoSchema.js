@@ -1,5 +1,9 @@
 import mongoose from 'mongoose';
+<<<<<<< HEAD
 import { Turno } from '../../models/turnos/Turno.js';
+=======
+import { propuestaFechaTurnoSchema } from './propuestaFechaTurnoSchema.js';
+>>>>>>> 8a8181d5be74baa3314b3026cb082d104704ff5c
 
 const estadosTurno = ['disponible', 'reservado', 'confirmado', 'cancelado', 'realizado'];
 

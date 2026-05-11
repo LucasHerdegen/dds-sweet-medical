@@ -11,8 +11,40 @@ export class TurnoController
 	{
 		try
 		{
-			const turnoId = req.params.id;
+			const turnoId = req.params.turnoId;
 			const serviceResponse = await this.service.crearCambioFecha(turnoId, req.body);
+
+			return res.status(201).json({ stat: 'success', data: serviceResponse });
+		} catch (error)
+		{
+			next(error);
+		}
+	};
+
+	modificarCambioFecha = async (req, res, next) =>
+	{
+		try
+		{
+			const turnoId = req.params.turnoId;
+			const cambioId = req.params.propuestaId;
+			const serviceResponse = await this.service.modificarCambioFecha(turnoId, cambioId, req.body);
+
+			return res.status(200).json({ stat: 'success', data: serviceResponse });
+		} catch (error)
+		{
+			next(error);
+		}
+	};
+
+	eliminarPropuestaFecha = async (req, res, next) =>
+	{
+		try
+		{
+			const turnoId = req.params.turnoId;
+			const propuestaId = req.params.propuestaId;
+			const serviceResponse = await this.service.eliminarPropuestaFecha(turnoId, propuestaId);
+
+			return res.status(204).end();
 		} catch (error)
 		{
 			next(error);

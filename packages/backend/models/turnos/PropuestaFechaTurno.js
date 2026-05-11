@@ -1,8 +1,7 @@
-export class CambioFechaTurno
+export class PropuestaFechaTurno
 {
-	constructor(turno, fechaPropuesta, propuestoPor, confirmador)
+	constructor(fechaPropuesta, propuestoPor, confirmador)
 	{
-		this.turno = turno;
 		this.fechaPropuesta = fechaPropuesta;
 		this.pendiente = true;
 		this.aceptado = false;

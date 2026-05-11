@@ -1,5 +1,5 @@
 import { Plan } from '../models/coberturas/Plan.js';
-import { CambioFechaTurno } from '../models/turnos/CambioFechaTurno.js';
+import { PropuestaFechaTurno } from '../models/turnos/PropuestaFechaTurno.js';
 import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
 import { Paciente } from '../models/usuarios/Paciente.js';
 import { PacienteRepository } from '../repositories/PacienteRepository.js';
@@ -18,18 +18,55 @@ export class TurnoService
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
 
-		const proupuestoPor = this.usuarioRepository.getUser(usuarioId);
+		if (!turno)
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
+
+		const proupuestoPor = this.usuarioRepository.getUser(datosCambio.usuario);
+
+		if (!proupuestoPor)
+			return {
+				success: false,
+				reason: 'NOT_FOUND',
+				message: `El usuario con id ${datosCambio.usuario} no fue encontrado.`
+			};
 
 		const confirmador = proupuestoPor == turno.medico.usuario ? turno.paciente.usuario : turno.medico.usuario;
 
-		if (!turno)
-			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado` };
-
-		cambioFecha = new CambioFechaTurno(this, datosCambio.fechaPropuesta, proupuestoPor, confirmador);
+		const cambioFecha = new PropuestaFechaTurno(datosCambio.fechaPropuesta, proupuestoPor, confirmador);
 
 		turno.proponerFechaModificacion(cambioFecha);
 
-		this.turnoRepository.save(turno);
+		const data = this.turnoRepository.save(turno);
+
+		return { success: true, data };
+	};
+
+	modificarCambioFecha = async (turnoId, propuestaId, datosCambio) =>
+	{
+		const turno = await this.turnoRepository.getTurno(turnoId);
+
+		if (!turno)
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
+
+		req.body.aceptado ? turno.aceptarFechaModificacion(propuestaId) : turno.rechazarFechaModificacion(propuestaId);
+
+		const data = this.turnoRepository.save(turno);
+
+		return { success: true, data };
+	};
+
+	eliminarPropuestaFecha = async (turnoId, propuestaId) =>
+	{
+		const turno = await this.turnoRepository.getTurno(turnoId);
+
+		if (!turno)
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
+
+		turno.eliminarPropuestaModificacion(propuestaId);
+
+		const data = this.turnoRepository.save(turno);
+
+		return { success: true, data };
 	};
 
 	async reservar(idTurno, idPaciente)
