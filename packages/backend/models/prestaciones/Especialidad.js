@@ -31,10 +31,10 @@ export class Especialidad
 		this.costoConsulta = costoConsulta;
 	}
 
-	validate(nombre, duracionTurnoEnMins, costoConsulta)
+	validate(nombre, duracionEnMins, costoConsulta)
 	{
 		if (
-			typeof nombre != 'string' || typeof duracionTurnoEnMins != 'number'
+			typeof nombre != 'string' || typeof duracionEnMins != 'number'
 			|| typeof costoConsulta != 'number'
 		)
 			throw new Error('Parametros invalidos a la hora de construir una instacia de Especialidad');
