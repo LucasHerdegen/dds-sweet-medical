@@ -1,4 +1,6 @@
 import { Medico } from '../../models/usuarios/Medico.js';
+import { EspecialidadMapper } from './EspecialidadMapper.js';
+import { PracticaMapper } from './PracticaMapper.js';
 
 export class MedicoMapper
 {
@@ -19,8 +21,8 @@ export class MedicoMapper
 		});
 
 		medico.id = documentoMongo._id?.toString() || documentoMongo._id;
-		medico.especialidades = documentoMongo.especialidades || [];
-		medico.practicas = documentoMongo.practicas || [];
+		medico.especialidades = (documentoMongo.especialidades || []).map(EspecialidadMapper.toDomain);
+		medico.practicas = (documentoMongo.practicas || []).map(PracticaMapper.toDomain);
 		medico.sedes = documentoMongo.sedes || [];
 		medico.disponibilidades = documentoMongo.disponibilidades || [];
 
