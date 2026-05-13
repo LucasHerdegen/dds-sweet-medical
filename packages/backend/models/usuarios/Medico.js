@@ -104,7 +104,7 @@ export class Medico
 		costoConsulta && (practica.costoConsulta = costoConsulta);
 		duracionEnMins && (practica.duracionEnMins = duracionEnMins);
 
-		return true;
+		return practica;
 	};
 
 	actualizarEspecialidad = (id, { nombre, costoConsulta, duracionEnMins }) =>
@@ -117,7 +117,7 @@ export class Medico
 		costoConsulta && (especialidad.costoConsulta = costoConsulta);
 		duracionEnMins && (especialidad.duracionEnMins = duracionEnMins);
 
-		return true;
+		return especialidad;
 	};
 
 	obtenerSedes = () =>

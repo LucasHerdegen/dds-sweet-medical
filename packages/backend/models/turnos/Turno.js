@@ -29,7 +29,7 @@ export class Turno
 
 		this.estado = EstadoTurno.DISPONIBLE;
 		this.historialEstados = [
-			new CambioEstadoTurno(new Date(), EstadoTurno.DISPONIBLE, this)
+			new CambioEstadoTurno({ fechaHoraIngreso: new Date(), estado: EstadoTurno.DISPONIBLE, turno: this })
 		];
 
 		this.propuestasFecha = [];
@@ -46,11 +46,7 @@ export class Turno
 		this.estado = nuevoEstado;
 
 		const cambioDeEstado = new CambioEstadoTurno(
-			new Date(),
-			nuevoEstado,
-			this,
-			quien,
-			motivo
+			{ fechaHoraIngreso: new Date(), estado: nuevoEstado, turno: this, usuario: quien, motivo }
 		);
 
 		this.historialEstados.push(cambioDeEstado);

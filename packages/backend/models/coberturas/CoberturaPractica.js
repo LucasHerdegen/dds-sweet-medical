@@ -3,8 +3,8 @@
  * @author LH
  */
 
-import { NivelCobertura } from './NivelCobertura.js';
 import { Practica } from '../prestaciones/Practica.js';
+import { NivelCobertura } from './NivelCobertura.js';
 
 export class CoberturaPractica
 {

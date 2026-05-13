@@ -1,29 +1,158 @@
+import { Turno } from '../models/turnos/Turno.js';
 import { TurnoMapper } from './mappers/TurnoMapper.js';
 
 export class TurnoRepository
 {
 	/** @type {import('mongoose').Model} */
-	modelTurnos;
+	turnoModel;
 
-	constructor(modelTurnos)
+	constructor(model)
 	{
-		this.modelTurnos = modelTurnos;
+		this.turnoModel = model;
 	}
-
-	async getTurno(idTurno)
+	/*
+	obtenerPorMedico = async (medico, numeroDePagina, cantidadPorPagina) =>
 	{
-		const turno = await this.modelTurno.findById(idTurno);
+		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 
-		return turno;
-	}
-
-	async save(turno)
-	{
-	}
-
-	saveTurnos = async turnos =>
-	{
+		const turnosMongo = await this.turnoModel.find({ medico: medico })
+			.skip(skip)
+			.limit(cantidadPorPagina)
+			.lean();
+		const totalTurnos = await this.turnoModel.countDocuments({ medico: medico });
+		return {
+			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
+			totalTurnos
+		};
 	};
+
+	obtenerPorEspecialidad = async (especialidad, numeroDePagina, cantidadPorPagina) =>
+	{
+		const skip = (numeroDePagina - 1) * cantidadPorPagina;
+
+		const turnosMongo = await this.turnoModel.find({ especialidad: especialidad })
+			.skip(skip)
+			.limit(cantidadPorPagina)
+			.lean();
+		const totalTurnos = await this.turnoModel.countDocuments({ especialidad: especialidad });
+		return {
+			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
+			totalTurnos
+		};
+	};
+
+	obtenerPorPractica = async (practica, numeroDePagina, cantidadPorPagina) =>
+	{
+		const skip = (numeroDePagina - 1) * cantidadPorPagina;
+
+		const turnosMongo = await this.turnoModel.find({ practica: practica })
+			.skip(skip)
+			.limit(cantidadPorPagina)
+			.lean();
+		const totalTurnos = await this.turnoModel.countDocuments({ practica: practica });
+		return {
+			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
+			totalTurnos
+		};
+	};
+
+	obtenerPorSede = async (sede, numeroDePagina, cantidadPorPagina) =>
+	{
+		const skip = (numeroDePagina - 1) * cantidadPorPagina;
+
+		const turnosMongo = await this.turnoModel.find({ sede: sede })
+			.skip(skip)
+			.limit(cantidadPorPagina)
+			.lean();
+		const totalTurnos = await this.turnoModel.countDocuments({ sede: sede });
+		return {
+			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
+			totalTurnos
+		};
+	};
+	*/
+
+	obtenerPorCriterio = async (criterio, numeroDePagina, cantidadPorPagina) =>
+	{
+		const skip = (numeroDePagina - 1) * cantidadPorPagina;
+		const fechaActual = new Date();
+		criterio.fechaHora = { $gte: fechaActual };
+
+		const turnosMongo = await this.turnoModel.find(criterio)
+			.populate([
+				'medico',
+				'paciente',
+				'sede',
+				'practica',
+				'especialidad',
+				'historialEstados',
+				'historialEstados.usuario'
+			])
+			.skip(skip)
+			.limit(cantidadPorPagina)
+			.lean();
+		const totalTurnos = await this.turnoModel.countDocuments(criterio);
+		return {
+			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
+			totalTurnos
+		};
+	};
+
+	obtenerPorRangoDeFechas = async (inicio, fin, numeroDePagina, cantidadPorPagina) =>
+	{
+		const skip = (numeroDePagina - 1) * cantidadPorPagina;
+
+		const turnosMongo = await this.turnoModel.find({ fechaHora: { $gte: inicio, $lte: fin } })
+			.populate([
+				'medico',
+				'paciente',
+				'sede',
+				'practica',
+				'especialidad',
+				'historialEstados',
+				'historialEstados.usuario'
+			])
+			.skip(skip)
+			.limit(cantidadPorPagina)
+			.lean();
+		const totalTurnos = await this.turnoModel.countDocuments({ fechaHora: { $gte: inicio, $lte: fin } });
+		return {
+			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
+			totalTurnos
+		};
+	};
+	// en guardarTurno falta tambien mappear los objetos que estan asociados al turno como medico, etc
+	guardarTurno = async turno =>
+	{
+		this.validarTurno(turno);
+
+		if (!turno.id)
+		{
+			const nuevoDoc = await this.turnoModel.create(
+				TurnoMapper.toPersistence(turno)
+			);
+
+			return TurnoMapper.toDomain(nuevoDoc.toObject());
+		}
+
+		const actualizado = await this.turnoModel.findByIdAndUpdate(
+			turno.id,
+			TurnoMapper.toPersistence(turno),
+			{ new: true }
+		).lean();
+
+		return TurnoMapper.toDomain(actualizado);
+	};
+
+	validarTurno(turno)
+	{
+		if (!(turno instanceof Turno))
+		{
+			const error = new Error('El turno es invalido');
+			error.status = 422;
+			throw error;
+		}
+	}
 
 	obtenerTurnosConEstadoDeMedico = async (estado, medico) =>
 	{

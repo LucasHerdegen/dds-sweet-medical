@@ -1,45 +1,73 @@
 import { Turno } from '../../models/turnos/Turno.js';
-import { Medico } from '../../models/usuarios/Medico.js';
-import { CambioEstadoTurnoMapper } from './CambioEstadoTurnoMapper.js';
+import { EspecialidadMapper } from './EspecialidadMapper.js';
 import { MedicoMapper } from './MedicoMapper.js';
-import { SedeMapper } from './SedeMapper.js';
+import { PacienteMapper } from './PacienteMapper.js';
+import { PracticaMapper } from './PracticaMapper.js';
 
 export class TurnoMapper
 {
-	static toDomain = documentTurno =>
+	/**
+	 * @param {Object} documentoMongo
+	 * @returns {Turno}
+	 */
+
+	static toDomain(documentoMongo)
 	{
+		if (!documentoMongo)
+		{
+			return null;
+		}
+		const medicoInstanciado = documentoMongo.medico
+			? MedicoMapper.toDomain(documentoMongo.medico)
+			: null;
+		const pacienteInstanciado = documentoMongo.paciente
+			? PacienteMapper.toDomain(documentoMongo.paciente)
+			: null;
+		const practicaInstanciada = documentoMongo.practica
+			? PracticaMapper.toDomain(documentoMongo.practica)
+			: null;
+		const especialidadInstanciada = documentoMongo.especialidad
+			? EspecialidadMapper.toDomain(documentoMongo.especialidad)
+			: null;
+
 		const turno = new Turno({
-			medico: MedicoMapper.toDomain(documentTurno.medico),
-			fechaHora: new Date(documentTurno.fechaHora),
-			sede: SedeMapper.toDomain(documentTurno.sede)
+			medico: medicoInstanciado,
+			paciente: pacienteInstanciado,
+			fechaHora: documentoMongo.fechaHora,
+			sede: documentoMongo.sede,
+			practica: practicaInstanciada,
+			especialidad: especialidadInstanciada
 		});
-		// TODO: Falta realizar los toDomain de ciertos atributos como especialidad y practica
-		turno.id = documentTurno._id;
-		turno.especialidad = documentTurno.especialidad;
-		turno.practica = documentTurno.practica;
-		turno.costo = documentTurno.costo;
-		turno.paciente = documentTurno.paciente;
-		turno.estado = documentTurno.estado;
-		turno.historialEstados = documentTurno.historialEstados.map(cet => CambioEstadoTurnoMapper.toDomain(cet, turno));
+		turno.id = documentoMongo._id?.toString() || documentoMongo._id;
+		turno.medico = medicoInstanciado || null;
+		turno.paciente = pacienteInstanciado || null;
+		turno.sede = documentoMongo.sede || null;
+		turno.practica = practicaInstanciada || null;
+		turno.especialidad = especialidadInstanciada || null;
+		turno.estado = documentoMongo.estado || null;
+		turno.historialEstados = documentoMongo.historialEstados || [];
+		turno.costo = documentoMongo.costo || null;
+		turno.fechaHora = documentoMongo.fechaHora || null;
 
 		return turno;
-	};
+	}
 
 	/**
-	 * @param { Turno } turno
-	 * @returns
+	 * @param {Turno} turno
+	 * @returns {Object}
 	 */
-	static toPersist = turno =>
+	static toPersistence(turno)
 	{
 		return {
-			_id: turno.id,
-			medico: turno.medico.id,
-			especialidad: turno.especialidad.id,
-			practica: turno.practica.id,
-			costo: turno.costo,
-			paciente: turno.paciente.id,
+			medico: turno.medico,
+			paciente: turno.paciente,
+			fechaHora: turno.fechaHora,
+			sede: turno.sede,
+			practica: turno.practica,
+			especialidad: turno.especialidad,
 			estado: turno.estado,
-			historialEstados: turno.historialEstados.map(cet => CambioEstadoTurnoMapper.toPersist(cet))
+			historialEstados: turno.historialEstados,
+			costo: turno.costo
 		};
-	};
+	}
 }
