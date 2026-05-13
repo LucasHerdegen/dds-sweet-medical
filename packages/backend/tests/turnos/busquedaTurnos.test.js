@@ -1,6 +1,4 @@
 import { describe, expect, jest, test } from '@jest/globals';
-import { Turno } from '../../models/turnos/Turno.js';
-import { TurnoRepository } from '../../repositories/TurnoRepository.js';
 import { TurnosService } from '../../services/TurnosService.js';
 
 

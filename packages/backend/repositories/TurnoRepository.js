@@ -75,6 +75,8 @@ export class TurnoRepository
 	obtenerPorCriterio = async (criterio, numeroDePagina, cantidadPorPagina) =>
 	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
+		const fechaActual = new Date();
+		criterio.fechaHora = { $gte: fechaActual };
 
 		const turnosMongo = await this.turnoModel.find(criterio)
 			.populate([
@@ -119,7 +121,7 @@ export class TurnoRepository
 			totalTurnos
 		};
 	};
-
+// en guardarTurno falta tambien mappear los objetos que estan asociados al turno como medico, etc
 	guardarTurno = async turno =>
 	{
 		this.validarTurno(turno);

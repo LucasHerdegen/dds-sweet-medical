@@ -105,7 +105,7 @@ export class TurnosController
 	{
 		try
 		{
-			const datosTurno = this.extraerYValidarBodyTurno(req.body);
+			const datosTurno = this.extraerBodyTurno(req.body);
 			if (datosTurno === null)
 			{
 				return res.status(400).json({
@@ -142,28 +142,8 @@ export class TurnosController
 		}
 	}
 
-	extraerYValidarBodyTurno(body)
+	extraerBodyTurno(body)
 	{
-		if (!body || typeof body !== 'object' || Array.isArray(body))
-		{
-			return null;
-		}
-		const camposPermitidos = ['medico', 'paciente', 'sede', 'practica', 'fechaHora'];
-		const camposBody = Object.keys(body);
-		const camposNoPermitidos = camposBody.filter(campo => !camposPermitidos.includes(campo));
-
-		if (camposNoPermitidos.length > 0)
-		{
-			return null;
-		}
-
-		const camposFaltantes = camposPermitidos.filter(campo => body[campo] === undefined);
-
-		if (camposFaltantes.length > 0)
-		{
-			return null;
-		}
-
 		return {
 			medico: body.medico,
 			paciente: body.paciente,
