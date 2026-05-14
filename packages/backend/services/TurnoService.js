@@ -3,6 +3,8 @@ import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
 import { PropuestaFechaTurno } from '../models/turnos/PropuestaFechaTurno.js';
 import { Paciente } from '../models/usuarios/Paciente.js';
 import { PacienteRepository } from '../repositories/PacienteRepository.js';
+import { Especialidad } from '../models/prestaciones/Especialidad.js';
+import { Turno } from '../models/turnos/Turno.js';
 import { TurnoRepository } from '../repositories/TurnoRepository.js';
 
 export class TurnoService
@@ -148,7 +150,128 @@ export class TurnoService
 	{
 		const turnos = await this.turnoRepository.getTurnos(filtros);
 
-		return { success: true, data: turnos }
+		return { success: true, data: turnos };
+	}
+
+	async obtenerPorCriterio({ numeroDePagina = 1, cantidadPorPagina = 10, criterio })
+	{
+		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
+		if (criterio == undefined)
+		{
+			this.throwError('Debe especificar un criterio', 400);
+		}
+		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorCriterio(
+			criterio,
+			numeroDePagina,
+			cantidadPorPagina
+		);
+		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
+		if (totalTurnos == 0)
+		{
+			this.throwError(`No se han encontrado turnos para el criterio ${criterio}`, 404);
+		}
+		return {
+			turnos,
+			numeroDePagina,
+			cantidadPorPagina,
+			totalPaginas,
+			totalTurnos
+		};
+	}
+
+	async obtenerPorRangoDeFechas({ numeroDePagina = 1, cantidadPorPagina = 10, inicio, fin })
+	{
+		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
+
+		if (inicio === undefined || fin === undefined)
+		{
+			this.throwError('Debe especificar un rango de fechas.', 400);
+		} else if (new Date(inicio) > new Date(fin))
+		{
+			this.throwError('La fecha de inicio debe ser anterior a la fecha de fin.', 400);
+		}
+
+		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorRangoDeFechas(
+			inicio,
+			fin,
+			numeroDePagina,
+			cantidadPorPagina
+		);
+
+		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
+
+		if (totalTurnos === 0)
+		{
+			this.throwError(`No se han encontrado turnos en el rango de fechas ${inicio} a ${fin}.`, 404);
+		}
+
+		return {
+			turnos,
+			numeroDePagina,
+			cantidadPorPagina,
+			totalPaginas,
+			totalTurnos
+		};
+	}
+
+	crearTurno(datosTurno)
+	{
+		this.validarDatosTurno(datosTurno);
+
+		const turno = new Turno({
+			medico: datosTurno.medico,
+			paciente: datosTurno.paciente,
+			sede: datosTurno.sede,
+			practica: datosTurno.practica,
+			especialidad: datosTurno.especialidad,
+			fechaHora: new Date(datosTurno.fechaHora)
+		});
+
+		this.turnoRepository.guardarTurno(turno);
+		return turno;
+	}
+
+	validarPaginacion(numeroDePagina, cantidadPorPagina)
+	{
+		if (numeroDePagina <= 0 || !Number.isInteger(numeroDePagina))
+		{
+			this.throwError('El numero de página debe ser mayor a 0.', 400);
+		}
+		if (cantidadPorPagina <= 0 || !Number.isInteger(cantidadPorPagina))
+		{
+			this.throwError('La cantidad por página debe ser mayor a 0.', 400);
+		}
+	}
+
+	validarDatosTurno({ medico, paciente, sede, practica, especialidad })
+	{
+		if (medico === undefined)
+		{
+			this.throwError('Debe especificar un medico.', 400);
+		}
+		if (paciente === undefined)
+		{
+			this.throwError('Debe especificar un paciente.', 400);
+		}
+		if (sede === undefined)
+		{
+			this.throwError('Debe especificar una sede.', 400);
+		}
+		if (practica === undefined)
+		{
+			this.throwError('Debe especificar una practica.', 400);
+		}
+		if (especialidad == undefined)
+		{
+			this.throwError('Debe especificar una practica.', 400);
+		}
+	}
+
+	throwError(mensaje, codigoError)
+	{
+		const error = new Error(mensaje);
+		error.status = codigoError;
+		throw error;
 	}
 
 	verificarDisponibilidadTurno(turno)

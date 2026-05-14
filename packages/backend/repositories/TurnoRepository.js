@@ -1,4 +1,5 @@
 import { Turno } from '../models/turnos/Turno.js';
+import { TurnoModel } from '../mongoose-schemas/turnos/turnoSchema.js';
 import { TurnoMapper } from './mappers/TurnoMapper.js';
 
 export class TurnoRepository
@@ -6,7 +7,7 @@ export class TurnoRepository
 	/** @type {import('mongoose').Model} */
 	turnoModel;
 
-	constructor(model)
+	constructor({ model = TurnoModel } = {})
 	{
 		this.turnoModel = model;
 	}
