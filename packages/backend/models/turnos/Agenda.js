@@ -90,10 +90,10 @@ export class Agenda
 			for (; date <= hasta; date.setDate(date.getDate() + 7))
 			{
 				if (date < new Date().setHours(0, 0, 0, 0)) continue;
-
-				turnos.concat(this.generarTurnoDelDia(new Date(date), disponibilidad));
+				turnos.push(...this.generarTurnoDelDia(new Date(date), disponibilidad));
 			}
 		});
+
 		return turnos;
 	};
 

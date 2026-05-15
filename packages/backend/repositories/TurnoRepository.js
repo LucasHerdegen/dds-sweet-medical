@@ -209,7 +209,7 @@ export class TurnoRepository
 
 	obtenerTurnosConEstadoDeMedico = async (estado, medico) =>
 	{
-		const turnos = this.modelTurnos.find(
+		const turnos = await this.turnoModel.find(
 			{
 				medico: medico.id,
 				estado: estado
@@ -221,7 +221,7 @@ export class TurnoRepository
 
 	existenTurnosDeMedicoDisponibles = async medico =>
 	{
-		const turno = this.modelTurnos.findOne(
+		const turno = await this.turnoModel.findOne(
 			{
 				medico: medico.id,
 				estado: EstadoTurno.DISPONIBLE
@@ -233,7 +233,7 @@ export class TurnoRepository
 
 	eliminarTurnosConEstadoDisponible = async medico =>
 	{
-		const respuesta = this.modelTurnos.deleteMany({
+		const respuesta = await this.turnoModel.deleteMany({
 			medico: medico.id,
 			estado: EstadoTurno.DISPONIBLE
 		});

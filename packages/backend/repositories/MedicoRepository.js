@@ -1,4 +1,7 @@
 import { Medico } from '../models/usuarios/Medico.js';
+import { Sede } from '../mongoose-schemas/establecimientos/sedeSchema.js';
+import { Especialidad } from '../mongoose-schemas/prestaciones/especialidadSchema.js';
+import { Practica } from '../mongoose-schemas/prestaciones/practicaSchema.js';
 import { MedicoMapper } from './mappers/MedicoMapper.js';
 
 export class MedicoRepository
@@ -14,7 +17,7 @@ export class MedicoRepository
 	getAll = async () =>
 	{
 		const medicos = await this.medicoModel.find().populate(
-			'sedes disponibilidades.sede disponibilidad.especialidad disponibilidad.practica'
+			'sedes disponibilidades.sede especialidades practicas disponibilidades.practica disponibilidades.especialidad'
 		).lean();
 
 		return medicos.map(MedicoMapper.toDomain);

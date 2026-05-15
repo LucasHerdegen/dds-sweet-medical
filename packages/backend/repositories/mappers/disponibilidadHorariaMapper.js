@@ -17,8 +17,11 @@ export class DisponibilidadHorariaMapper
 		);
 		domainDisponibildad.id = disponibilidad._id.toString();
 		domainDisponibildad.usado = disponibilidad.usado;
-		domainDisponibildad.practica = PracticaMapper.toDomain(disponibilidad.practica || []);
-		domainDisponibildad.especialidad = EspecialidadMapper.toDomain(disponibilidad.especialidad || []);
+
+		if (disponibilidad.practica != undefined)
+			domainDisponibildad.practica = PracticaMapper.toDomain(disponibilidad.practica);
+		if (disponibilidad.especialidad != undefined)
+			domainDisponibildad.especialidad = EspecialidadMapper.toDomain(disponibilidad.especialidad);
 
 		return domainDisponibildad;
 	}

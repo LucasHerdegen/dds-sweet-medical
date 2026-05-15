@@ -1,13 +1,13 @@
 import { Agenda } from '../models/turnos/Agenda.js';
 import { Medico } from '../models/usuarios/Medico.js';
-import { MedicoRepository } from '../repositories/MedicoRepository';
-import { TurnoRepository } from '../repositories/TurnoRepository';
+import { MedicoRepository } from '../repositories/MedicoRepository.js';
+import { TurnoRepository } from '../repositories/TurnoRepository.js';
 
 /**
  * @param { MedicoRepository } medicosRepository
  * @param { TurnoRepository } turnosRepository
  */
-export const generarTurnosDiarios = (medicosRepository, turnosRepository) =>
+export const generarTurnosDiarios = async (medicosRepository, turnosRepository) =>
 {
 	const medicos = await medicosRepository.getAll();
 

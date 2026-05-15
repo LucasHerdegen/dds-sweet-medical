@@ -1,5 +1,5 @@
 import { connectToDatabase } from '../config/database.js';
-import { Turno } from '../mongoose-schemas/turnos/turnoSchema.js';
+import { TurnoModel } from '../mongoose-schemas/turnos/turnoSchema.js';
 import { Medico } from '../mongoose-schemas/usuarios/medicoSchema.js';
 import { MedicoRepository } from '../repositories/MedicoRepository.js';
 import { TurnoRepository } from '../repositories/TurnoRepository.js';
@@ -10,7 +10,7 @@ const main = async () =>
 	await connectToDatabase();
 
 	const medicosRepository = new MedicoRepository(Medico);
-	const turnosRepository = new TurnoRepository(Turno);
+	const turnosRepository = new TurnoRepository({ model: TurnoModel });
 
 	await generarTurnosDiarios(medicosRepository, turnosRepository);
 
