@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { TurnoController } from '../controllers/TurnoController.js';
+import { turnoController } from '../config/turnoDependencies.js';
 import { validateSchema } from '../middlewares/schemaValidator.js';
 import { propuestaFechaPatchSchema } from '../zod-schemas/turnosSchemas/propuestaFechaPatchSchema.js';
 import { propuestaFechaPostSchema } from '../zod-schemas/turnosSchemas/propuestaFechaPostSchema.js';
@@ -8,7 +8,6 @@ import { turnoPostSchema } from '../zod-schemas/turnosSchemas/turnoPostSchema.js
 import { turnoPutSchema } from '../zod-schemas/turnosSchemas/turnoPutSchema.js';
 
 const router = Router({ mergeParams: true });
-const turnoController = new TurnoController();
 
 router.route('/:turnoId/propuesta-fecha')
 	.post(validateSchema(propuestaFechaPostSchema), turnoController.crearCambioFecha);
