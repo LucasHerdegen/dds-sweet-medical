@@ -13,7 +13,10 @@ export class PracticaMapper
 			return null;
 
 		const practica = new Practica({
-			...documentoMongo
+			codigo: documentoMongo.codigo,
+			nombre: documentoMongo.nombre,
+			duracionEnMins: documentoMongo.duracionEnMins,
+			costoConsulta: documentoMongo.costoConsulta
 		});
 
 		return practica;

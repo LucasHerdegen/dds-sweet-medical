@@ -11,6 +11,34 @@ export class TurnoRepository
 	{
 		this.turnoModel = model;
 	}
+
+	getTurno = async id =>
+	{
+		return TurnoMapper.toDomain(
+			await this.turnoModel.findById(id).populate([
+				{
+					path: 'medico',
+					populate: [
+						{ path: 'usuario' },
+						{ path: 'sedes' },
+						{ path: 'especialidades' },
+						{ path: 'practicas' }
+					]
+				},
+				{
+					path: 'paciente',
+					populate: {
+						path: 'usuario'
+					}
+				},
+				'sede',
+				'practica',
+				'especialidad',
+				'historialEstados',
+				'historialEstados.usuario'
+			])
+		);
+	};
 	/*
 	obtenerPorMedico = async (medico, numeroDePagina, cantidadPorPagina) =>
 	{
@@ -127,6 +155,8 @@ export class TurnoRepository
 	{
 		this.validarTurno(turno);
 
+		console.log(typeof turno);
+
 		if (!turno.id)
 		{
 			const nuevoDoc = await this.turnoModel.create(
@@ -140,7 +170,28 @@ export class TurnoRepository
 			turno.id,
 			TurnoMapper.toPersistence(turno),
 			{ new: true }
-		).lean();
+		).populate([
+			{
+				path: 'medico',
+				populate: [
+					{ path: 'usuario' },
+					{ path: 'sedes' },
+					{ path: 'especialidades' },
+					{ path: 'practicas' }
+				]
+			},
+			{
+				path: 'paciente',
+				populate: {
+					path: 'usuario'
+				}
+			},
+			'sede',
+			'practica',
+			'especialidad',
+			'historialEstados',
+			'historialEstados.usuario'
+		]).lean();
 
 		return TurnoMapper.toDomain(actualizado);
 	};

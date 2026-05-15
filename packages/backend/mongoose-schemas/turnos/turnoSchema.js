@@ -1,5 +1,9 @@
 import mongoose from 'mongoose';
 import { Turno } from '../../models/turnos/Turno.js';
+import { Especialidad } from '../prestaciones/especialidadSchema.js';
+import { Practica } from '../prestaciones/practicaSchema.js';
+import { Paciente } from '../usuarios/pacienteSchema.js';
+import { cambioEstadoTurnoSchema } from './cambioEstadoTurnoSchema.js';
 import { propuestaFechaTurnoSchema } from './propuestaFechaTurnoSchema.js';
 
 const estadosTurno = ['disponible', 'reservado', 'confirmado', 'cancelado', 'realizado'];
@@ -27,11 +31,8 @@ const turnoSchema = new mongoose.Schema({
 		required: true,
 		enum: estadosTurno
 	},
-	historialEstados: [{
-		type: mongoose.Schema.Types.ObjectId,
-		ref: 'CambioEstadoTurno',
-		required: true
-	}]
+	historialEstados: [cambioEstadoTurnoSchema],
+	propuestasFecha: [propuestaFechaTurnoSchema]
 });
 
 turnoSchema.loadClass(Turno);

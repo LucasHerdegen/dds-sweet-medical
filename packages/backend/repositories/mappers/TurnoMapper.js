@@ -3,6 +3,7 @@ import { EspecialidadMapper } from './EspecialidadMapper.js';
 import { MedicoMapper } from './MedicoMapper.js';
 import { PacienteMapper } from './PacienteMapper.js';
 import { PracticaMapper } from './PracticaMapper.js';
+import { PropuestaMapper } from './PropuestaMapper.js';
 
 export class TurnoMapper
 {
@@ -48,6 +49,7 @@ export class TurnoMapper
 		turno.historialEstados = documentoMongo.historialEstados || [];
 		turno.costo = documentoMongo.costo || null;
 		turno.fechaHora = documentoMongo.fechaHora || null;
+		turno.propuestasFecha = documentoMongo.propuestasFecha.map(PropuestaMapper.toDomain) || null;
 
 		return turno;
 	}
@@ -59,15 +61,16 @@ export class TurnoMapper
 	static toPersistence(turno)
 	{
 		return {
-			medico: turno.medico,
-			paciente: turno.paciente,
+			medico: turno.medico?.id,
+			paciente: turno.paciente?.id,
 			fechaHora: turno.fechaHora,
-			sede: turno.sede,
-			practica: turno.practica,
-			especialidad: turno.especialidad,
+			sede: turno.sede.id,
+			practica: turno.practica.id,
+			especialidad: turno.especialidad.id,
 			estado: turno.estado,
 			historialEstados: turno.historialEstados,
-			costo: turno.costo
+			costo: turno.costo,
+			propuestasFecha: turno.propuestasFecha
 		};
 	}
 }

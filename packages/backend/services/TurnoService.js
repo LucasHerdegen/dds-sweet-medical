@@ -1,11 +1,12 @@
 import { Plan } from '../models/coberturas/Plan.js';
+import { Especialidad } from '../models/prestaciones/Especialidad.js';
 import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
 import { PropuestaFechaTurno } from '../models/turnos/PropuestaFechaTurno.js';
+import { Turno } from '../models/turnos/Turno.js';
 import { Paciente } from '../models/usuarios/Paciente.js';
 import { PacienteRepository } from '../repositories/PacienteRepository.js';
-import { Especialidad } from '../models/prestaciones/Especialidad.js';
-import { Turno } from '../models/turnos/Turno.js';
 import { TurnoRepository } from '../repositories/TurnoRepository.js';
+import { UsuarioRepository } from '../repositories/UsuarioRepository.js';
 
 export class TurnoService
 {
@@ -13,7 +14,7 @@ export class TurnoService
 	{
 		this.turnoRepository = turnoRepository;
 		this.pacienteRepository = pacienteRepository;
-		// this.usuarioRepository = new UsuarioRepository();
+		this.usuarioRepository = new UsuarioRepository();
 	}
 
 	crearCambioFecha = async (turnoId, datosCambio) =>
@@ -23,7 +24,7 @@ export class TurnoService
 		if (!turno)
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
-		const proupuestoPor = this.usuarioRepository.getUser(datosCambio.usuario);
+		const proupuestoPor = await this.usuarioRepository.getUser(datosCambio.usuario);
 
 		if (!proupuestoPor)
 			return {
@@ -38,7 +39,7 @@ export class TurnoService
 
 		turno.proponerFechaModificacion(cambioFecha);
 
-		const data = this.turnoRepository.save(turno);
+		const data = await this.turnoRepository.guardarTurno(turno);
 
 		return { success: true, data };
 	};
@@ -52,7 +53,7 @@ export class TurnoService
 
 		req.body.aceptado ? turno.aceptarFechaModificacion(propuestaId) : turno.rechazarFechaModificacion(propuestaId);
 
-		const data = this.turnoRepository.save(turno);
+		const data = this.turnoRepository.guardarTurno(turno);
 
 		return { success: true, data };
 	};
