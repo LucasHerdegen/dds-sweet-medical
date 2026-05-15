@@ -17,11 +17,11 @@ export class TurnoService
 		this.usuarioRepository = new UsuarioRepository();
 	}
 
-	crearCambioFecha = async (turnoId, datosCambio) =>
+	crearCambioFecha = async (pacienteId, turnoId, datosCambio) =>
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
 
-		if (!turno)
+		if (!turno || !await this.validarTurnoPertenecePaciente(turno, pacienteId))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
 		const proupuestoPor = await this.usuarioRepository.getUser(datosCambio.usuario);
@@ -44,11 +44,11 @@ export class TurnoService
 		return { success: true, data };
 	};
 
-	modificarCambioFecha = async (turnoId, propuestaId, datosCambio) =>
+	modificarCambioFecha = async (pacienteId, turnoId, propuestaId, datosCambio) =>
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
 
-		if (!turno)
+		if (!turno || !await this.validarTurnoPertenecePaciente(turno, pacienteId))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
 		req.body.aceptado ? turno.aceptarFechaModificacion(propuestaId) : turno.rechazarFechaModificacion(propuestaId);
@@ -58,11 +58,11 @@ export class TurnoService
 		return { success: true, data };
 	};
 
-	eliminarPropuestaFecha = async (turnoId, propuestaId) =>
+	eliminarPropuestaFecha = async (pacienteId, turnoId, propuestaId) =>
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
 
-		if (!turno)
+		if (!turno || !await this.validarTurnoPertenecePaciente(turno, pacienteId))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
 		turno.eliminarPropuestaModificacion(propuestaId);
@@ -108,7 +108,7 @@ export class TurnoService
 	{
 		const turno = await this.turnoRepository.getTurno(idTurno);
 
-		if (!turno)
+		if (!turno || !await this.validarTurnoPertenecePaciente(turno, idPaciente))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
 
 		const yaEstaCancelado = this.verificarEstadoParaCancelar(turno);
@@ -266,6 +266,12 @@ export class TurnoService
 		{
 			this.throwError('Debe especificar una practica.', 400);
 		}
+	}
+
+	async validarTurnoPertenecePaciente(turno, idPaciente)
+	{
+		console.log(turno.paciente?.id === idPaciente);
+		return turno.paciente?.id === idPaciente;
 	}
 
 	throwError(mensaje, codigoError)

@@ -1,4 +1,5 @@
 import { TurnoService } from '../services/TurnoService.js';
+import { errorStatusCodes } from '../utils/errorStatusCodes.js';
 
 export class TurnoController
 {
@@ -12,7 +13,11 @@ export class TurnoController
 		try
 		{
 			const turnoId = req.params.turnoId;
-			const serviceResponse = await this.service.crearCambioFecha(turnoId, req.body);
+			const pacienteId = req.params.id;
+			const serviceResponse = await this.service.crearCambioFecha(pacienteId, turnoId, req.body);
+
+			if (!serviceResponse.success)
+				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
 
 			return res.status(201).json({ stat: 'success', data: serviceResponse });
 		} catch (error)
@@ -27,7 +32,8 @@ export class TurnoController
 		{
 			const turnoId = req.params.turnoId;
 			const cambioId = req.params.propuestaId;
-			const serviceResponse = await this.service.modificarCambioFecha(turnoId, cambioId, req.body);
+			const pacienteId = req.params.propuestaId;
+			const serviceResponse = await this.service.modificarCambioFecha(pacienteId, turnoId, cambioId, req.body);
 
 			return res.status(200).json({ stat: 'success', data: serviceResponse });
 		} catch (error)
@@ -42,7 +48,11 @@ export class TurnoController
 		{
 			const turnoId = req.params.turnoId;
 			const propuestaId = req.params.propuestaId;
-			const serviceResponse = await this.service.eliminarPropuestaFecha(turnoId, propuestaId);
+			const pacienteId = req.params.id;
+			const serviceResponse = await this.service.eliminarPropuestaFecha(pacienteId, turnoId, propuestaId);
+
+			if (!serviceResponse.success)
+				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
 
 			return res.status(204).end();
 		} catch (error)
@@ -89,7 +99,7 @@ export class TurnoController
 	cancelarTurno = async (req, res, next) =>
 	{
 		const turnoId = req.params.turnoId;
-		const pacienteId = req.body.pacienteId;
+		const pacienteId = req.params.id;
 		const motivo = req.body.motivo;
 		try
 		{

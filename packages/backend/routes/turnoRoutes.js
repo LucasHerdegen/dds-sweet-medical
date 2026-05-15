@@ -20,7 +20,7 @@ router.route('/:turnoId/reservarTurno')
 	.post(validateSchema(turnoPostSchema), turnoController.reservarTurno);
 
 router.route('/:turnoId')
-	.delete(validateSchema(turnoPutSchema), turnoController.cancelarTurno);
+	.delete(/* validateSchema(turnoPutSchema), */ turnoController.cancelarTurno);
 
 router.route('/:turnoId')
 	.get(validateSchema(turnoGetSchema), turnoController.consultarTurno);
@@ -62,7 +62,6 @@ router.route('/:turnoId')
  *         description: Error de validación o parámetros faltantes
  */
 router.route('/')
-	.get(turnoController.getTurnos)
 	.post(validateSchema(turnoPostSchema), turnoController.crearTurno);
 
 /**
