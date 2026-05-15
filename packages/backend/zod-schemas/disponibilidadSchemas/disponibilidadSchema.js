@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { sedeSchema } from '../sedeSchema';
+import { sedeSchema } from '../sedeSchema.js';
 
 export const disponibilidadSchema = z.object(
 	{
