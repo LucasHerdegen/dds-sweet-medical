@@ -59,6 +59,8 @@ Turno -->"*" CambioEstadoTurno
 
 class Agenda
 {
+	- proximaFecha : Date
+	- ultimaFecha : Date
 	+ generarTurnosPara(medico: Medico) : Turno[]
 	+ refrescarTurnosSegunDisponibilidadDe(medico : Medico) : Turno[]
 }
@@ -86,6 +88,7 @@ class Medico
 	- usuario : Usuario
 	- matricula : String
 	- nombre : String
+	- agenda : Agenda
 	- especialidades : Especialidad[]
 	- practica : Practica[]
 	- sedes : Sede[]

@@ -1,15 +1,24 @@
 import { convertirAHoraMinutos, convertirAMinutos, convertirANumeroDeDiaSemana } from '../../utils/gestionHoraria.js';
 import { Medico } from '../usuarios/Medico.js';
+import { DisponibilidadHoraria } from './DisponibilidadHoraria.js';
 import { Turno } from './Turno.js';
 
 export class Agenda
 {
+	/** @type { Date } */ proximaFecha;
+	/** @type { Date } */ ultimaFecha;
+
+	constructor({ proximaFecha, ultimaFecha })
+	{
+		this.proximaFecha = proximaFecha;
+		this.ultimaFecha = ultimaFecha;
+	}
+
 	/**
 	 * @param { Especialidad | Practica } motivoTurno
 	 * @param { Medico } medico
 	 * @returns { Turno[]} turnos
 	 */
-
 	/*
 	generarTurnosPara(motivoTurno, medico)
 	{
@@ -51,32 +60,68 @@ export class Agenda
 	/**
 	 * @param { Medico } medico
 	 */
-	generarTurnosPara = medico =>
+
+	debeGenerarTurnos = () =>
+	{
+		return new Date().setHours(0, 0, 0, 0) >= this.proximaFecha.setHours(0, 0, 0, 0);
+	};
+
+	/**
+	 * @param { Medico } medico
+	 * @param { Date } desde
+	 * @param { Date } hasta
+	 */
+	generarTurnosHasta = (medico, desde, hasta) =>
 	{
 		const turnos = [];
 
+		const baseDate = new Date(desde);
+
+		baseDate.setDate(baseDate.getDate() - baseDate.getDay());
+		baseDate.setHours(0, 0, 0, 0);
+
 		medico.disponibilidades.forEach(disponibilidad =>
 		{
-			const minutoInicio = convertirAMinutos(disponibilidad.horaDesde);
-			const minutoFinal = convertirAMinutos(disponibilidad.horaHasta);
+			const date = new Date(baseDate);
+			const numeroDiaSemana = convertirANumeroDeDiaSemana(disponibilidad.diaSemana);
 
-			const base = new Date();
-			base.setDate(convertirANumeroDeDiaSemana(disponibilidad.diaSemana));
+			date.setDate(date.getDate() + numeroDiaSemana);
 
-			base.setHours(0, 0, 0, 0);
-
-			for (let minutoDesde = minutoInicio; minutoDesde < minutoFinal; minutoDesde += disponibilidad.obtenerDuracion())
+			for (; date <= hasta; date.setDate(date.getDate() + 7))
 			{
-				const [horas, minutos] = convertirAHoraMinutos(minutoDesde);
-
-				const fechaHora = new Date(base);
-				fechaHora.setHours(horas, minutos, 0, 0);
-
-				turnos.push(
-					new Turno({ medico: { ...medico }, fechaHora: fechaHora, sede: { ...disponibilidad.sede } })
-				);
+				if (date < new Date().setHours(0, 0, 0, 0)) continue;
+				turnos.push(...this.generarTurnoDelDia(new Date(date), disponibilidad));
 			}
 		});
+
+		return turnos;
+	};
+
+	/**
+	 * @param { Date } date
+	 * @param { DisponibilidadHoraria } disponibilidad
+	 */
+	generarTurnoDelDia = (date, disponibilidad, medico) =>
+	{
+		const turnos = [];
+
+		date.setHours(0, 0, 0, 0);
+
+		const minutoInicio = convertirAMinutos(disponibilidad.horaDesde);
+		const minutoFinal = convertirAMinutos(disponibilidad.horaHasta);
+
+		for (let minutoDesde = minutoInicio; minutoDesde < minutoFinal; minutoDesde += disponibilidad.obtenerDuracion())
+		{
+			const [horas, minutos] = convertirAHoraMinutos(minutoDesde);
+
+			const fechaHora = new Date(date);
+			fechaHora.setHours(horas, minutos, 0, 0);
+
+			const turno = new Turno({ medico: { ...medico }, fechaHora: fechaHora, sede: { ...disponibilidad.sede } });
+			turno.especialidad = disponibilidad.especialidad;
+			turno.practica = disponibilidad.practica;
+			turnos.push(turno);
+		}
 
 		return turnos;
 	};

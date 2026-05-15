@@ -25,6 +25,8 @@ export const convertirANumeroDeDiaSemana = dia =>
 {
 	switch (dia)
 	{
+		case 'domingo':
+			return 0;
 		case 'lunes':
 			return 1;
 		case 'martes':
@@ -37,8 +39,6 @@ export const convertirANumeroDeDiaSemana = dia =>
 			return 5;
 		case 'sabado':
 			return 6;
-		case 'domingo':
-			return 7;
 	}
 };
 
@@ -46,6 +46,8 @@ export const convertirADiaDeSemanaNumero = numero =>
 {
 	switch (numero)
 	{
+		case 0:
+			return 'domingo';
 		case 1:
 			return 'lunes';
 		case 2:
@@ -58,7 +60,5 @@ export const convertirADiaDeSemanaNumero = numero =>
 			return 'viernes';
 		case 6:
 			return 'sabado';
-		case 7:
-			return 'domingo';
 	}
 };

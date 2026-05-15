@@ -8,6 +8,7 @@ export class Medico
 	/** @type {string} */ nombre;
 	/** @type {Especialidad[]} */ especialidades;
 	/** @type {Practica[]} */ practicas;
+	/** @type { Agenda } */ agenda;
 	/** @type {DisponibilidadHoraria[]} */ disponibilidades;
 
 	/**
@@ -148,12 +149,6 @@ export class Medico
 		return undefined;
 	};
 
-	calcularMediaDuracionTurnos = () =>
-	{
-		const duracionServicios = [...this.practicas, ...this.especialidades].map(servicio => servicio.duracionEnMins);
-		return duracionServicios.reduce((acumulado, siguiente) => acumulado + siguiente, 0) / duracionServicios.length;
-	};
-
 	obtenerEspecialidadPorNombre = nombre =>
 	{
 		return this.especialidades.find(e => e.nombre == nombre);
@@ -162,5 +157,10 @@ export class Medico
 	obtenerPracticaPorNombre = nombre =>
 	{
 		return this.practicas.find(p => p.nombre == nombre);
+	};
+
+	tieneNuevasDisponibilidades = () =>
+	{
+		return this.disponibilidades.find(d => d.usado == false) != undefined;
 	};
 }

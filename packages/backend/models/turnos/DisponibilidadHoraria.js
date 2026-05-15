@@ -38,7 +38,7 @@ export class DisponibilidadHoraria
 	 * @param {Sede} sede
 	 */
 
-	constructor({ diaSemana, horaDesde, horaHasta, sede })
+	constructor({ diaSemana, horaDesde, horaHasta, sede, servicio })
 	{
 		if (!diaSemana || !horaDesde || !horaHasta || !sede)
 			throw new Error("Parametros faltantes a la hora de construir la clase 'DisponibilidadHoraria'");
@@ -46,7 +46,13 @@ export class DisponibilidadHoraria
 		const diasValidos = Object.values(DiaSemana);
 		if (!diasValidos.includes(diaSemana)) throw new Error(`Dia de semana invalido: ${diaSemana}`);
 
-		if (horaDesde >= horaHasta) throw new Error('La horaDesde debe ser anterior a la horaHasta');
+		// if (horaDesde >= horaHasta) throw new Error('La horaDesde debe ser anterior a la horaHasta');
+
+		if (servicio instanceof Especialidad)
+			this.especialidad = servicio;
+
+		if (servicio instanceof Practica)
+			this.practica = servicio;
 
 		this.diaSemana = diaSemana;
 		this.horaDesde = horaDesde;
