@@ -1,3 +1,4 @@
+import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
 import { Turno } from '../models/turnos/Turno.js';
 import { TurnoModel } from '../mongoose-schemas/turnos/turnoSchema.js';
 import { TurnoMapper } from './mappers/TurnoMapper.js';
@@ -216,5 +217,26 @@ export class TurnoRepository
 		).populate('medico sede especialidad practica paciente').lean();
 
 		return turnos.map(t => TurnoMapper.toDomain(t));
+	};
+
+	existenTurnosDeMedicoDisponibles = async medico =>
+	{
+		const turno = this.modelTurnos.findOne(
+			{
+				medico: medico.id,
+				estado: EstadoTurno.DISPONIBLE
+			}
+		);
+
+		return turno !== null;
+	};
+
+	eliminarTurnosConEstadoDisponible = async medico =>
+	{
+		const respuesta = this.modelTurnos.deleteMany({
+			medico: medico.id,
+			estado: EstadoTurno.DISPONIBLE
+		});
+		return respuesta;
 	};
 }

@@ -1,5 +1,10 @@
 import mongoose from 'mongoose';
 
+const agendaSchema = new mongoose.Schema({
+	proximaFecha: { type: Date, required: true, default: Date.now },
+	ultimaFecha: { type: Date, required: true, default: Date.now }
+});
+
 const disponibilidadesSchema = new mongoose.Schema({
 	horaDesde: { type: String, required: true },
 	horaHasta: { type: String, required: true },
@@ -30,7 +35,8 @@ const medicoSchema = new mongoose.Schema({
 	},
 	practicas: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Practica', required: true }],
 	sedes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Sede', required: true }],
-	disponibilidades: [disponibilidadesSchema]
+	disponibilidades: [disponibilidadesSchema],
+	agenda: agendaSchema
 }, { timestamps: true });
 
 export const Medico = mongoose.model('Medico', medicoSchema);

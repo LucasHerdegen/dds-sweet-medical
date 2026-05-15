@@ -11,6 +11,15 @@ export class MedicoRepository
 		this.medicoModel = model;
 	}
 
+	getAll = async () =>
+	{
+		const medicos = await this.medicoModel.find().populate(
+			'sedes disponibilidades.sede disponibilidad.especialidad disponibilidad.practica'
+		).lean();
+
+		return medicos.map(MedicoMapper.toDomain);
+	};
+
 	/**
 	 * @returns Medico[]
 	 */
