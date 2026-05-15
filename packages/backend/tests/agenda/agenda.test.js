@@ -66,8 +66,8 @@ describe('Generacion de turnos segun disponibilidad horaria', () =>
 			turnos.forEach(turno =>
 			{
 				expect(turno.fechaHora.getDay()).toBe(1);
-				expect(turno.fechaHora).toBeLessThan(date);
-				expect(turno.fechaHora).toBeGreaterThanOrEqual(new Date());
+				expect(turno.fechaHora.getTime()).toBeLessThan(date.getTime());
+				expect(turno.fechaHora.getTime()).toBeGreaterThanOrEqual(new Date().getTime());
 			});
 		}
 	);

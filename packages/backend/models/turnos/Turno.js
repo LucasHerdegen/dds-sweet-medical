@@ -54,8 +54,6 @@ export class Turno
 
 	proponerFechaModificacion(propuestaFecha)
 	{
-		console.log(propuestaFecha);
-		console.log(this.propuestasFecha);
 		if (
 			this.propuestasFecha?.some(p =>
 				p.propuestoPor._id.toString() !== propuestaFecha.propuestoPor._id.toString() && p.pendiente

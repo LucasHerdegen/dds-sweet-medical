@@ -270,7 +270,6 @@ export class TurnoService
 
 	async validarTurnoPertenecePaciente(turno, idPaciente)
 	{
-		console.log(turno.paciente?.id === idPaciente);
 		return turno.paciente?.id === idPaciente;
 	}
 

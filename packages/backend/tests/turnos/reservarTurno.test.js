@@ -1,9 +1,12 @@
 import { describe, expect, jest, test } from '@jest/globals';
+import { ObraSocial } from '../../models/coberturas/ObraSocial.js';
+import { Plan } from '../../models/coberturas/Plan.js';
 import { Especialidad } from '../../models/prestaciones/Especialidad.js';
 import { EstadoTurno } from '../../models/turnos/EstadoTurno.js';
 import { Turno } from '../../models/turnos/Turno.js';
 import { Medico } from '../../models/usuarios/Medico.js';
 import { Paciente } from '../../models/usuarios/Paciente.js';
+import { Usuario } from '../../models/usuarios/Usuario.js';
 import { PacienteRepository } from '../../repositories/PacienteRepository.js';
 import { TurnoService } from '../../services/TurnoService.js';
 
@@ -116,9 +119,18 @@ describe('El paciente quiere cancelar un turno', () =>
 {
 	test('Deberia retornar CONFLICT si el turno a cancelar ya fue cancelado', async () =>
 	{
+		const paciente = new Paciente({
+			id: '6a0134bf23bedb5191bdd418',
+			usuario: Object.create(Usuario.prototype),
+			dni: 'dijsoe',
+			nombre: 'Juan',
+			obraSocial: Object.create(ObraSocial.prototype),
+			plan: Object.create(Plan.prototype)
+		});
+
 		const turno = new Turno({
 			medico: Object.create(Medico.prototype),
-			paciente: Object.create(Paciente.prototype),
+			paciente: paciente.id,
 			fechaHora: new Date(),
 			sede: 'mock',
 			servicio: Object.create(Especialidad.prototype)
@@ -132,15 +144,24 @@ describe('El paciente quiere cancelar un turno', () =>
 
 		const turnoServices = new TurnoService({ turnoRepository: mockTurnoRepository });
 
-		const resultado = await turnoServices.cancelar(idValido, idValido, 'NO PUEDO, TENGO FULBO');
+		const resultado = await turnoServices.cancelar(turno.id, turno.paciente, 'NO PUEDO, TENGO FULBO');
 
 		expect(resultado.reason).toBe('CONFLICT');
 	});
 	test('Deberia retornar CONFLICT si el turno a cancelar fue sobre la hora', async () =>
 	{
+		const paciente = new Paciente({
+			id: '6a0134bf23bedb5191bdd418',
+			usuario: Object.create(Usuario.prototype),
+			dni: 'dijsoe',
+			nombre: 'Juan',
+			obraSocial: Object.create(ObraSocial.prototype),
+			plan: Object.create(Plan.prototype)
+		});
+
 		const turno = new Turno({
 			medico: Object.create(Medico.prototype),
-			paciente: Object.create(Paciente.prototype),
+			paciente: paciente.id,
 			fechaHora: new Date(),
 			sede: 'mock',
 			servicio: Object.create(Especialidad.prototype)
@@ -152,26 +173,31 @@ describe('El paciente quiere cancelar un turno', () =>
 
 		const turnoServices = new TurnoService({ turnoRepository: mockTurnoRepository });
 
-		const resultado = await turnoServices.cancelar(idValido, idValido, 'NO PUEDO, TENGO FULBO');
+		const resultado = await turnoServices.cancelar(turno.id, turno.paciente, 'NO PUEDO, TENGO FULBO');
 
 		expect(resultado.reason).toBe('LATE_CANCELLATION');
 	});
 
 	test('Deberia retornar SUCCESS si el paciente pudo cancelar de manera exitosa el tuurno', async () =>
 	{
+		const paciente = new Paciente({
+			id: '6a0134bf23bedb5191bdd418',
+			usuario: Object.create(Usuario.prototype),
+			dni: 'dijsoe',
+			nombre: 'Juan',
+			obraSocial: Object.create(ObraSocial.prototype),
+			plan: Object.create(Plan.prototype)
+		});
+
 		const turno = new Turno({
 			medico: Object.create(Medico.prototype),
-			paciente: Object.create(Paciente.prototype),
+			paciente: paciente.id,
 			fechaHora: new Date(),
 			sede: 'mock',
 			servicio: Object.create(Especialidad.prototype)
 		});
 
 		turno.fechaHora = new Date(Date.now() + 24 * 60 * 60 * 1000);
-
-		const mockPaciente = {
-			id: idValido
-		};
 
 		const mockTurnoRepository = {
 			getTurno: jest.fn().mockResolvedValue(turno),
@@ -180,7 +206,7 @@ describe('El paciente quiere cancelar un turno', () =>
 
 		const turnoServices = new TurnoService({ turnoRepository: mockTurnoRepository });
 
-		const resultado = await turnoServices.cancelar(idValido, mockPaciente.id, 'NO PUEDO, TENGO FULBO');
+		const resultado = await turnoServices.cancelar(turno.id, turno.paciente, 'NO PUEDO, TENGO FULBO');
 
 		expect(resultado.success).toBe(true);
 	});
