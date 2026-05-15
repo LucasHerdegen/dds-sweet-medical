@@ -110,6 +110,8 @@ class DisponibilidadHoraria
 	- diaSemana : DiaSemana
 	- horaDesde : String
 	- horaHasta : String
+	- especialidad : Especialidad
+	- practica : Practica
 	- sede : Sede
 }
 DisponibilidadHoraria -> Sede

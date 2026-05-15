@@ -11,6 +11,7 @@ import { TurnoRepository } from '../repositories/TurnoRepository.js';
  * @param { TurnoRepository } turnosRepository
  */
 
+// La generación se ejecutaria diariamente
 const generarTurnos = async (medicosRepository, turnosRepository) =>
 {
 	const medicos = await medicosRepository.getByNewDisponibilidades();

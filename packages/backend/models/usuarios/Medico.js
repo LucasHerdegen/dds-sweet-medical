@@ -153,4 +153,14 @@ export class Medico
 		const duracionServicios = [...this.practicas, ...this.especialidades].map(servicio => servicio.duracionEnMins);
 		return duracionServicios.reduce((acumulado, siguiente) => acumulado + siguiente, 0) / duracionServicios.length;
 	};
+
+	obtenerEspecialidadPorNombre = nombre =>
+	{
+		return this.especialidades.find(e => e.nombre == nombre);
+	};
+
+	obtenerPracticaPorNombre = nombre =>
+	{
+		return this.practicas.find(p => p.nombre == nombre);
+	};
 }

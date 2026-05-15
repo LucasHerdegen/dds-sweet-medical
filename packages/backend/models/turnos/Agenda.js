@@ -54,13 +54,6 @@ export class Agenda
 	generarTurnosPara = medico =>
 	{
 		const turnos = [];
-		// const duracionTurnos = medico.calcularMediaDuracionTurnos();
-		const duracionTurnos = 30; // TODO: CAMBIAR ESTO!
-		if (duracionTurnos <= 0)
-		{
-			console.log('LA DURACIÓN DE LOS TURNOS ES CERO O NEGATIVA!');
-			return;
-		}
 
 		medico.disponibilidades.forEach(disponibilidad =>
 		{
@@ -72,7 +65,7 @@ export class Agenda
 
 			base.setHours(0, 0, 0, 0);
 
-			for (let minutoDesde = minutoInicio; minutoDesde < minutoFinal; minutoDesde += duracionTurnos)
+			for (let minutoDesde = minutoInicio; minutoDesde < minutoFinal; minutoDesde += disponibilidad.obtenerDuracion())
 			{
 				const [horas, minutos] = convertirAHoraMinutos(minutoDesde);
 

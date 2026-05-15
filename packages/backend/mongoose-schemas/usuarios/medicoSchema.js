@@ -9,6 +9,8 @@ const disponibilidadesSchema = new mongoose.Schema({
 		required: true
 	},
 	usado: { type: Boolean, default: false },
+	especialidad: { type: mongoose.Schema.Types.ObjectId, ref: 'Especialidad', required: false },
+	practica: { type: mongoose.Schema.Types.ObjectId, ref: 'Practica', required: false },
 	sede: { type: mongoose.Schema.Types.ObjectId, ref: 'Sede', required: true }
 });
 

@@ -3,18 +3,23 @@
  */
 
 import { DisponibilidadHoraria } from '../models/turnos/DisponibilidadHoraria.js';
+import { EspecialidadRepository } from '../repositories/EspecialidadRepository.js';
 import { MedicoRepository } from '../repositories/MedicoRepository.js';
+import { PracticaRepository } from '../repositories/PracticaRepository.js';
 import { SedeRepository } from '../repositories/SedeRepository.js';
 
 export class DisponibilidadService
 {
 	/** @type { MedicoRepository }*/ medicoRepository;
 	/** @type { SedeRepository } */ sedeRepository;
-
-	constructor(medicoRepository, sedeRepository)
+	/** @type { EspecialidadRepository } */ especialidadRepository;
+	/** @type { PracticaRepository} */ practicaRepository;
+	constructor(medicoRepository, sedeRepository, especialidadRepository, practicaRepository)
 	{
 		this.medicoRepository = medicoRepository;
 		this.sedeRepository = sedeRepository;
+		this.especialidadRepository = especialidadRepository;
+		this.practicaRepository = practicaRepository;
 	}
 
 	definirDisponibilidadHoraria = async (id, disponibilidades) =>
@@ -29,11 +34,41 @@ export class DisponibilidadService
 			const sede = await this.sedeRepository.findOrCreate(disponibilidad.sede);
 
 			const disponibilidadHoraria = new DisponibilidadHoraria(
-				disponibilidad.dia,
-				disponibilidad.desde,
-				disponibilidad.hasta,
-				sede
+				{
+					diaSemana: disponibilidad.dia,
+					horaDesde: disponibilidad.desde,
+					horaHasta: disponibilidad.hasta,
+					sede
+				}
 			);
+
+			if (disponibilidad.especialidad !== undefined)
+			{
+				const especialidad = medico.obtenerEspecialidadPorNombre(disponibilidad.especialidad);
+
+				if (especialidad === undefined)
+					return {
+						success: false,
+						reason: 'NOT_FOUND',
+						message: 'No se encontró la disponibilidad con nombre' + disponibilidad.especialidad
+					};
+
+				disponibilidadHoraria.especialidad = especialidad;
+			}
+			if (disponibilidad.practica !== undefined)
+			{
+				const practica = medico.obtenerPracticaPorNombre(disponibilidad.practica);
+
+				if (practica === undefined)
+					return {
+						success: false,
+						reason: 'NOT_FOUND',
+						message: 'No se encontró la practia con nombre' + disponibilidad.practica
+					};
+
+				disponibilidadHoraria.practica = practica;
+			}
+
 			const disponibilidadAntigua = medico.seSuperponeAlgunaDisponiblidad(disponibilidadHoraria);
 			if (disponibilidadAntigua !== undefined)
 			{
@@ -75,10 +110,12 @@ export class DisponibilidadService
 		const sede = await this.sedeRepository.findOrCreate(nuevaDisponibilidad.sede);
 
 		const disponibilidadHoraria = new DisponibilidadHoraria(
-			nuevaDisponibilidad.dia,
-			nuevaDisponibilidad.desde,
-			nuevaDisponibilidad.hasta,
-			sede
+			{
+				diaSemana: nuevaDisponibilidad.dia,
+				horaDesde: nuevaDisponibilidad.desde,
+				horaHasta: nuevaDisponibilidad.hasta,
+				sede
+			}
 		);
 		disponibilidadHoraria.id = disponibilidadId;
 
@@ -88,6 +125,33 @@ export class DisponibilidadService
 				reason: 'NOT_FOUND',
 				message: 'No se encotró la disponibilidad horaria con ID' + disponibilidadId
 			};
+
+		if (disponibilidad.especialidad !== undefined)
+		{
+			const especialidad = medico.obtenerEspecialidadPorNombre(disponibilidad.especialidad);
+
+			if (especialidad === undefined)
+				return {
+					success: false,
+					reason: 'NOT_FOUND',
+					message: 'No se encontró la disponibilidad con nombre' + disponibilidad.especialidad
+				};
+
+			disponibilidadHoraria.especialidad = especialidad;
+		}
+		if (disponibilidad.practica !== undefined)
+		{
+			const practica = medico.obtenerPracticaPorNombre(disponibilidad.practica);
+
+			if (practica === undefined)
+				return {
+					success: false,
+					reason: 'NOT_FOUND',
+					message: 'No se encontró la practia con nombre' + disponibilidad.practica
+				};
+
+			disponibilidadHoraria.practica = practica;
+		}
 
 		const disponibilidadSuperpuesta = medico.seSuperponeAlgunaDisponiblidad(disponibilidadHoraria);
 

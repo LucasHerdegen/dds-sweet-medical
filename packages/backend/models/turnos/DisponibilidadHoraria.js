@@ -3,6 +3,8 @@
  */
 
 import { Sede } from '../establecimientos/Sede.js';
+import { Especialidad } from '../prestaciones/Especialidad.js';
+import { Practica } from '../prestaciones/Practica.js';
 import { DiaSemana } from './DiaSemana.js';
 
 function toMinutes(horaString)
@@ -26,6 +28,8 @@ export class DisponibilidadHoraria
 	/** @type {string} */ horaHasta;
 	/** @type {Sede} */ sede;
 	/** @type {boolean} */ usado;
+	/** @type {Especialidad} */ especialidad;
+	/** @type {Practica} */ practica;
 
 	/**
 	 * @param {DiaSemana} diaSemana
@@ -34,7 +38,7 @@ export class DisponibilidadHoraria
 	 * @param {Sede} sede
 	 */
 
-	constructor(diaSemana, horaDesde, horaHasta, sede)
+	constructor({ diaSemana, horaDesde, horaHasta, sede })
 	{
 		if (!diaSemana || !horaDesde || !horaHasta || !sede)
 			throw new Error("Parametros faltantes a la hora de construir la clase 'DisponibilidadHoraria'");
@@ -78,4 +82,12 @@ export class DisponibilidadHoraria
 				&& hastaA > desdeB;
 		}
 	}
+
+	obtenerDuracion = () =>
+	{
+		if (this.especialidad instanceof Especialidad)
+			return this.especialidad.duracionEnMins;
+		if (this.practica instanceof Practica)
+			return this.especialidad.duracionEnMins;
+	};
 }
