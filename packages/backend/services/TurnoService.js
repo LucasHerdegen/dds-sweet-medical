@@ -1,3 +1,4 @@
+import { success } from 'zod';
 import { Plan } from '../models/coberturas/Plan.js';
 import { Especialidad } from '../models/prestaciones/Especialidad.js';
 import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
@@ -166,17 +167,15 @@ export class TurnoService
 		return { success: true, data: turnos };
 	}
 
-	async obtenerPorCriterio({ numeroDePagina = 1, cantidadPorPagina = 10, criterio })
+	async obtenerPorCriterio({ numeroDePagina = 1, cantidadPorPagina = 10, criterio, pacienteId })
 	{
 		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
-		if (criterio == undefined)
-		{
-			this.throwError('Debe especificar un criterio', 400);
-		}
+
 		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorCriterio(
 			criterio,
 			numeroDePagina,
-			cantidadPorPagina
+			cantidadPorPagina,
+			pacienteId
 		);
 		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
 		if (totalTurnos == 0)
@@ -192,7 +191,7 @@ export class TurnoService
 		};
 	}
 
-	async obtenerPorRangoDeFechas({ numeroDePagina = 1, cantidadPorPagina = 10, inicio, fin })
+	async obtenerPorRangoDeFechas({ numeroDePagina = 1, cantidadPorPagina = 10, inicio, fin, pacienteId })
 	{
 		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
 
@@ -208,7 +207,8 @@ export class TurnoService
 			inicio,
 			fin,
 			numeroDePagina,
-			cantidadPorPagina
+			cantidadPorPagina,
+			pacienteId
 		);
 
 		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
@@ -300,5 +300,17 @@ export class TurnoService
 	verificarEstadoParaCancelar(turno)
 	{
 		return turno.estado === EstadoTurno.CANCELADO;
+	}
+
+	async getTurnosPaciente(pacienteId)
+	{
+		const paciente = await this.pacienteRepository.getById(pacienteId);
+
+		if (!paciente)
+			return { success: false, reason: 'NOT_FOUND', message: `El paciente con id ${pacienteId} no fue encontrado` };
+
+		const data = await this.turnoRepository.obtenerPorCriterio({ paciente: paciente.id });
+
+		return { success: true, data };
 	}
 }

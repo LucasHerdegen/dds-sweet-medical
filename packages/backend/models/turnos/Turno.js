@@ -19,7 +19,6 @@ export class Turno
 	/** @type {Especialidad} */ especialidad;
 	/** @type {number} */ costo;
 	/** @type {PropuestaFechaTurno[]} */ propuestasFecha;
-	// un turno puede ser por una practica o una especialidad (excluyente) : Realizado
 
 	constructor({ medico, fechaHora, sede })
 	{
@@ -34,8 +33,7 @@ export class Turno
 
 		this.propuestasFecha = [];
 	}
-	// puede guardar ya un estado inicial cuando se crea y setear de default el estado como disponible : Realizado
-	// Crear una notificación a la hora de actualizar el estado
+
 	/**
 	 * @param {EstadoTurno} nuevoEstado
 	 * @param {Usuario} quien
@@ -54,7 +52,6 @@ export class Turno
 
 	proponerFechaModificacion(propuestaFecha)
 	{
-		console.log(propuestaFecha);
 		if (
 			this.propuestasFecha?.some(p =>
 				p.propuestoPor._id.toString() !== propuestaFecha.propuestoPor._id.toString() && p.pendiente
@@ -96,5 +93,16 @@ export class Turno
 		const diferencia = this.fechaHora.getTime() - ahora.getTime();
 
 		return diferencia < unaHoraEnMs;
+	}
+
+	calcularCosto(cobertura)
+	{
+		if (cobertura == 'total')
+		{
+			this.costo = 0;
+		} else if (cobertura == 'parcial')
+		{
+			this.costo = this.practica.costo * 0.5;
+		}
 	}
 }

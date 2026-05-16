@@ -3,7 +3,6 @@ import { Paciente } from '../../models/usuarios/Paciente.js';
 export class PacienteMapper
 {
 	/**
-	 * Transforma documento de MongoDB a Entidad de Dominio, una cagada
 	 * @param {Object} documentoMongo
 	 * @returns {Paciente}
 	 */

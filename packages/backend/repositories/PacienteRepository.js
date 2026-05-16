@@ -1,10 +1,21 @@
+import { PacienteMapper } from './mappers/PacienteMapper.js';
+
 export class PacienteRepository
 {
-	constructor()
+	/** @type {import('mongoose').Model} */
+	pacienteModel;
+
+	constructor(pacienteModel)
 	{
+		this.pacienteModel = pacienteModel;
 	}
 
-	async obtenerPaciente(idPaciente)
+	getById = async id =>
 	{
-	}
+		const documentoMongo = await this.pacienteModel.findById(id)
+			.populate('plan obraSocial')
+			.lean();
+
+		return PacienteMapper.toDomain(documentoMongo);
+	};
 }

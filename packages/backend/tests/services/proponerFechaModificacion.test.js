@@ -134,8 +134,6 @@ describe('Proponer fecha modificacion - Service', () =>
 
 			turno.paciente = paciente;
 
-			console.log('Integracion 1');
-
 			mockTurnoRepository.getTurno.mockResolvedValue(turno);
 			mockTurnoRepository.guardarTurno.mockResolvedValue(null);
 			mockUserRepository.getUser.mockResolvedValue(paciente.usuario);
@@ -345,7 +343,9 @@ describe('Proponer fecha modificacion - Service', () =>
 				usuario: user.id
 			});
 
-			const result = await service.modificarCambioFecha(paciente.id, turno.id, turno.propuestasFecha[0]._id, {aceptado: true});
+			const result = await service.modificarCambioFecha(paciente.id, turno.id, turno.propuestasFecha[0]._id, {
+				aceptado: true
+			});
 
 			expect(result.success).toBe(true);
 			expect(turno.propuestasFecha[0].aceptado).toBe(true);
@@ -400,7 +400,9 @@ describe('Proponer fecha modificacion - Service', () =>
 				usuario: user.id
 			});
 
-			const result = await service.modificarCambioFecha(paciente.id, turno.id, turno.propuestasFecha[0]._id, {aceptado: false});
+			const result = await service.modificarCambioFecha(paciente.id, turno.id, turno.propuestasFecha[0]._id, {
+				aceptado: false
+			});
 
 			expect(result.success).toBe(true);
 			expect(turno.propuestasFecha[0].aceptado).toBe(false);

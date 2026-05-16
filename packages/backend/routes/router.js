@@ -7,7 +7,9 @@ import turnoRouter from './turnoRoutes.js';
 const router = express.Router();
 
 router.use('/api/medicos/:id/services', serviceRouter);
+
 router.use('/api/medicos/:id/disponibilidad', disponibilidadRoute);
+
 router.use('/api/medicos/:id/sedes', sedeRouter);
 
 router.use('/api/pacientes/:id/turnos', turnoRouter);

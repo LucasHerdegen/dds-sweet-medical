@@ -1,16 +1,22 @@
 import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
 import { Turno } from '../models/turnos/Turno.js';
 import { TurnoModel } from '../mongoose-schemas/turnos/turnoSchema.js';
+import { Paciente } from '../mongoose-schemas/usuarios/pacienteSchema.js';
 import { TurnoMapper } from './mappers/TurnoMapper.js';
+import { PacienteRepository } from './PacienteRepository.js';
 
 export class TurnoRepository
 {
 	/** @type {import('mongoose').Model} */
 	turnoModel;
 
+	/** @type {PacienteRepository} */
+	pacienteRepository;
+
 	constructor({ model = TurnoModel } = {})
 	{
 		this.turnoModel = model;
+		this.pacienteRepository = new PacienteRepository(Paciente);
 	}
 
 	getTurno = async id =>
@@ -40,69 +46,8 @@ export class TurnoRepository
 			])
 		);
 	};
-	/*
-	obtenerPorMedico = async (medico, numeroDePagina, cantidadPorPagina) =>
-	{
-		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 
-		const turnosMongo = await this.turnoModel.find({ medico: medico })
-			.skip(skip)
-			.limit(cantidadPorPagina)
-			.lean();
-		const totalTurnos = await this.turnoModel.countDocuments({ medico: medico });
-		return {
-			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
-			totalTurnos
-		};
-	};
-
-	obtenerPorEspecialidad = async (especialidad, numeroDePagina, cantidadPorPagina) =>
-	{
-		const skip = (numeroDePagina - 1) * cantidadPorPagina;
-
-		const turnosMongo = await this.turnoModel.find({ especialidad: especialidad })
-			.skip(skip)
-			.limit(cantidadPorPagina)
-			.lean();
-		const totalTurnos = await this.turnoModel.countDocuments({ especialidad: especialidad });
-		return {
-			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
-			totalTurnos
-		};
-	};
-
-	obtenerPorPractica = async (practica, numeroDePagina, cantidadPorPagina) =>
-	{
-		const skip = (numeroDePagina - 1) * cantidadPorPagina;
-
-		const turnosMongo = await this.turnoModel.find({ practica: practica })
-			.skip(skip)
-			.limit(cantidadPorPagina)
-			.lean();
-		const totalTurnos = await this.turnoModel.countDocuments({ practica: practica });
-		return {
-			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
-			totalTurnos
-		};
-	};
-
-	obtenerPorSede = async (sede, numeroDePagina, cantidadPorPagina) =>
-	{
-		const skip = (numeroDePagina - 1) * cantidadPorPagina;
-
-		const turnosMongo = await this.turnoModel.find({ sede: sede })
-			.skip(skip)
-			.limit(cantidadPorPagina)
-			.lean();
-		const totalTurnos = await this.turnoModel.countDocuments({ sede: sede });
-		return {
-			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
-			totalTurnos
-		};
-	};
-	*/
-
-	obtenerPorCriterio = async (criterio, numeroDePagina, cantidadPorPagina) =>
+	obtenerPorCriterio = async (criterio, numeroDePagina = 1, cantidadPorPagina = 10, pacienteId) =>
 	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 		const fechaActual = new Date();
@@ -121,6 +66,16 @@ export class TurnoRepository
 			.skip(skip)
 			.limit(cantidadPorPagina)
 			.lean();
+
+		const paciente = await this.pacienteRepository.obtenerPorId(pacienteId);
+		if (paciente.obraSocial.planes[0].coberturaEspecialidad == undefined)
+		{
+			var cobertura = paciente.obraSocial.planes[0].coberturaPractica;
+		} else
+			cobertura = paciente.obraSocial.planes[0].coberturaEspecialidad;
+
+		turnosMongo.map(t => t.calcularCosto(cobertura));
+
 		const totalTurnos = await this.turnoModel.countDocuments(criterio);
 		return {
 			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
@@ -128,7 +83,7 @@ export class TurnoRepository
 		};
 	};
 
-	obtenerPorRangoDeFechas = async (inicio, fin, numeroDePagina, cantidadPorPagina) =>
+	obtenerPorRangoDeFechas = async (inicio, fin, numeroDePagina = 1, cantidadPorPagina = 10, pacienteId) =>
 	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 
@@ -145,7 +100,18 @@ export class TurnoRepository
 			.skip(skip)
 			.limit(cantidadPorPagina)
 			.lean();
+
+		const paciente = await this.pacienteRepository.obtenerPorId(pacienteId);
+		if (paciente.obraSocial.planes[0].coberturaEspecialidad == undefined)
+		{
+			var cobertura = paciente.obraSocial.planes[0].coberturaPractica;
+		} else
+			cobertura = paciente.obraSocial.planes[0].coberturaEspecialidad;
+
+		turnosMongo.map(t => t.calcularCosto(cobertura));
+
 		const totalTurnos = await this.turnoModel.countDocuments({ fechaHora: { $gte: inicio, $lte: fin } });
+
 		return {
 			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
 			totalTurnos
@@ -155,8 +121,6 @@ export class TurnoRepository
 	guardarTurno = async turno =>
 	{
 		this.validarTurno(turno);
-
-		console.log(typeof turno);
 
 		if (!turno.id)
 		{

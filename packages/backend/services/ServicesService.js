@@ -27,7 +27,7 @@ export class ServicesService
 		const medico = await this.medicoRepository.getById(medicoId);
 
 		if (!medico)
-			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medico} no fue encontrado` };
+			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medicoId} no fue encontrado` };
 
 		if (medico.tieneServicio(postServiceSchema))
 			return {
@@ -50,7 +50,7 @@ export class ServicesService
 		const medico = await this.medicoRepository.getById(medicoId);
 
 		if (!medico)
-			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medico} no fue encontrado` };
+			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medicoId} no fue encontrado` };
 
 		const result = tipo == 'especialidad'
 			? medico.eliminarEspecialidad(serviceId) && this.especialidadRepository.delete(serviceId)
@@ -73,7 +73,7 @@ export class ServicesService
 		const medico = await this.medicoRepository.getById(medicoId);
 
 		if (!medico)
-			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medico} no fue encontrado` };
+			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medicoId} no fue encontrado` };
 
 		let updatedService;
 

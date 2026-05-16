@@ -2,7 +2,7 @@ import { describe, expect, test } from '@jest/globals';
 import { ObraSocial } from '../../models/coberturas/ObraSocial.js';
 import { Plan } from '../../models/coberturas/Plan.js';
 import { Especialidad } from '../../models/prestaciones/Especialidad.js';
-import { EstadoTurno } from '../../models/turnos/EstadoTurno';
+import { EstadoTurno } from '../../models/turnos/EstadoTurno.js';
 import { PropuestaFechaTurno } from '../../models/turnos/PropuestaFechaTurno.js';
 import { Turno } from '../../models/turnos/Turno.js';
 import { Medico } from '../../models/usuarios/Medico.js';
@@ -81,7 +81,7 @@ describe('Turno', () =>
 			const u1 = new Usuario({ id: '1', nombreUsuario: 'Gervasio', password: 'pass' });
 			const u2 = new Usuario({ id: '2', nombreUsuario: 'Roberto', password: 'pass' });
 			const propuesta = new PropuestaFechaTurno(new Date('2026-05-11'), u1, u2);
-			propuesta.id = '1'
+			propuesta.id = '1';
 			const turno = crearTurno();
 			turno.proponerFechaModificacion(propuesta);
 
@@ -100,7 +100,7 @@ describe('Turno', () =>
 			const u1 = new Usuario({ id: '1', nombreUsuario: 'Gervasio', password: 'pass' });
 			const u2 = new Usuario({ id: '2', nombreUsuario: 'Roberto', password: 'pass' });
 			const propuesta = new PropuestaFechaTurno(new Date('2026-05-11'), u1, u2);
-			propuesta.id = '1'
+			propuesta.id = '1';
 			const turno = crearTurno();
 			turno.proponerFechaModificacion(propuesta);
 

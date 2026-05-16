@@ -86,7 +86,7 @@ export class TurnoController
 	reservarTurno = async (req, res, next) =>
 	{
 		const turnoId = req.params.turnoId;
-		const pacienteId = req.params.pacienteId;
+		const pacienteId = req.params.id;
 		try
 		{
 			const turnoServiceResponse = await this.service.reservarElTurno(turnoId, pacienteId);
@@ -100,7 +100,7 @@ export class TurnoController
 	cancelarTurno = async (req, res, next) =>
 	{
 		const turnoId = req.params.turnoId;
-		const pacienteId = req.params.idPaciente;
+		const pacienteId = req.params.id;
 		const motivo = req.body.motivo;
 		try
 		{
@@ -115,7 +115,7 @@ export class TurnoController
 	consultarTurno = async (req, res, next) =>
 	{
 		const turnoId = req.params.turnoId;
-		const pacienteId = req.params.pacienteId;
+		const pacienteId = req.params.id;
 		try
 		{
 			const turnoServiceResponse = await this.service.consultarElTurno(pacienteId, turnoId);
@@ -140,71 +140,27 @@ export class TurnoController
 		}
 	};
 
-	buscarTurnosPorMedico = async (req, res, next) =>
+	buscarTurnosPorCriterio = async (req, res, next) =>
 	{
 		try
 		{
 			const paginacion = this.extraerPaginacion(req.query);
-			const medico = req.params.medicoId;
-			const resultado = await this.service.obtenerPorCriterio({
-				numeroDePagina: paginacion.numeroPagina,
-				cantidadPorPagina: paginacion.cantidadPorPagina,
-				criterio: { medico: medico }
-			});
-			return res.status(200).json(resultado);
-		} catch (error)
-		{
-			return next(error);
-		}
-	};
+			const pacienteId = req.params.pacienteId;
+			const criterio = req.query.criterio;
+			if (!criterio)
+				return res.status(400).json({
+					success: false,
+					reason: 'BAD_REQUEST',
+					message: 'El criterio de búsqueda es requerido'
+				});
 
-	buscarTurnosPorEspecialidad = async (req, res, next) =>
-	{
-		try
-		{
-			const paginacion = this.extraerPaginacion(req.query);
-			const especialidad = req.params.especialidadId;
 			const resultado = await this.service.obtenerPorCriterio({
 				numeroDePagina: paginacion.numeroPagina,
 				cantidadPorPagina: paginacion.cantidadPorPagina,
-				criterio: { especialidad: especialidad }
+				criterio: criterio,
+				pacienteId: pacienteId
 			});
-			return res.status(200).json(resultado);
-		} catch (error)
-		{
-			return next(error);
-		}
-	};
 
-	buscarTurnosPorPractica = async (req, res, next) =>
-	{
-		try
-		{
-			const paginacion = this.extraerPaginacion(req.query);
-			const practica = req.params.practicaId;
-			const resultado = await this.service.obtenerPorCriterio({
-				numeroDePagina: paginacion.numeroPagina,
-				cantidadPorPagina: paginacion.cantidadPorPagina,
-				criterio: { practica: practica }
-			});
-			return res.status(200).json(resultado);
-		} catch (error)
-		{
-			return next(error);
-		}
-	};
-
-	buscarTurnosPorSede = async (req, res, next) =>
-	{
-		try
-		{
-			const paginacion = this.extraerPaginacion(req.query);
-			const sede = req.params.sedeId;
-			const resultado = await this.service.obtenerPorCriterio({
-				numeroDePagina: paginacion.numeroPagina,
-				cantidadPorPagina: paginacion.cantidadPorPagina,
-				criterio: { sede: sede }
-			});
 			return res.status(200).json(resultado);
 		} catch (error)
 		{
@@ -217,13 +173,15 @@ export class TurnoController
 		try
 		{
 			const paginacion = this.extraerPaginacion(req.query);
-			const inicio = req.params.inicio;
-			const fin = req.params.fin;
+			const pacienteId = req.params.pacienteId;
+			const inicio = req.query.inicio;
+			const fin = req.query.fin;
 			const resultado = await this.service.obtenerPorRangoDeFechas({
 				numeroDePagina: paginacion.numeroPagina,
 				cantidadPorPagina: paginacion.cantidadPorPagina,
 				inicio: inicio,
-				fin: fin
+				fin: fin,
+				pacienteId: pacienteId
 			});
 			return res.status(200).json(resultado);
 		} catch (error)
@@ -292,4 +250,8 @@ export class TurnoController
 		}
 		return res.status(200).json({ stat: 'success', data: turnoServiceResponse.data });
 	}
+
+	getTurnosPaciente = async (res, req, next) =>
+	{
+	};
 }
