@@ -2,13 +2,14 @@ import { CambioEstadoTurno } from '../../models/turnos/CambioEstadoTurno.js';
 
 export class CambioEstadoTurnoMapper
 {
-	static toDomain(documentHistorial, turno)
+	static toDomain = turno => documentHistorial =>
 	{
 		const cambioEstado = new CambioEstadoTurno(documentHistorial);
 		cambioEstado.turno = turno;
 
 		return cambioEstado;
-	}
+	};
+
 	/**
 	 * @param {CambioEstadoTurno} estadoTurno
 	 */
@@ -17,8 +18,7 @@ export class CambioEstadoTurnoMapper
 		return {
 			fechaHoraIngreso: estadoTurno.fechaHoraIngreso,
 			estado: estadoTurno.estado,
-			turno: estadoTurno.turno.id,
-			usuario: estadoTurno.usuario.id,
+			usuario: estadoTurno.usuario?.id,
 			motivo: estadoTurno.motivo
 		};
 	}

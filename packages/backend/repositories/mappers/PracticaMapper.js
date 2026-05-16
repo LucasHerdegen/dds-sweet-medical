@@ -19,6 +19,8 @@ export class PracticaMapper
 			costoConsulta: documentoMongo.costoConsulta
 		});
 
+		practica.id = documentoMongo._id;
+
 		return practica;
 	}
 

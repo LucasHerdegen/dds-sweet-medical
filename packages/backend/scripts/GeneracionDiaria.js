@@ -11,12 +11,12 @@ export const generarTurnosDiarios = async (medicosRepository, turnosRepository) 
 {
 	const medicos = await medicosRepository.getAll();
 
-	medicos.forEach(/** @param { Medico } */ medico =>
+	for (const medico of medicos)
 	{
 		if (medico.tieneNuevasDisponibilidades())
 		{
-			if (turnosRepository.existenTurnosDeMedicoDisponibles(medico))
-				turnosRepository.eliminarTurnosConEstadoDisponible(medico);
+			if (await turnosRepository.existenTurnosDeMedicoDisponibles(medico))
+				await turnosRepository.eliminarTurnosConEstadoDisponible(medico);
 
 			const desde = new Date();
 			const hasta = new Date(desde);
@@ -29,7 +29,7 @@ export const generarTurnosDiarios = async (medicosRepository, turnosRepository) 
 			medico.agenda.proximaFecha = desde;
 			medico.agenda.ultimaFecha = hasta;
 
-			turnos.forEach(turnosRepository.guardarTurno);
+			await turnosRepository.guardarTurnos(turnos);
 		} else if (medico.agenda.debeGenerarTurnos())
 		{
 			const desde = medico.agenda.ultimaFecha;
@@ -43,7 +43,8 @@ export const generarTurnosDiarios = async (medicosRepository, turnosRepository) 
 
 			medico.agenda.ultimaFecha = hasta;
 			medico.agenda.proximaFecha = proximaFecha;
-			turnos.forEach(turnosRepository.guardarTurno);
+			await turnosRepository.guardarTurnos(turnos);
 		}
-	});
+		await medicosRepository.save(medico);
+	}
 };

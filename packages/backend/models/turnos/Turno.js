@@ -20,7 +20,7 @@ export class Turno
 	/** @type {number} */ costo;
 	/** @type {PropuestaFechaTurno[]} */ propuestasFecha;
 
-	constructor({ medico, fechaHora, sede })
+	constructor({ medico, fechaHora, sede, servicio })
 	{
 		this.medico = medico;
 		this.fechaHora = fechaHora;
@@ -31,6 +31,12 @@ export class Turno
 			new CambioEstadoTurno({ fechaHoraIngreso: new Date(), estado: EstadoTurno.DISPONIBLE, turno: this })
 		];
 
+		if (servicio instanceof Especialidad)
+			this.especialidad = servicio;
+		if (servicio instanceof Practica)
+			this.practica = servicio;
+
+		this.costo = servicio.costo;
 		this.propuestasFecha = [];
 	}
 
