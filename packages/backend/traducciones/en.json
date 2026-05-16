@@ -1,0 +1,16 @@
+{
+  "paciente": {
+    "reservado": "Your appointment has been booked for {fechaHora}, at {sede} with Dr. {medico}, appointment ID: {id}",
+    "confirmado": "Your appointment is confirmed for {fechaHora}, at {sede} with Dr. {medico}, appointment ID: {id}",
+    "cancelado": "Your appointment for {fechaHora} has been cancelled, appointment ID: {id}",
+    "realizado": "Your appointment for {fechaHora} has been completed, appointment ID: {id}",
+    "pendiente": "Your appointment for {fechaHora} is pending, appointment ID: {id}"
+  },
+  "medico": {
+    "reservado": "New appointment with {paciente}, at {sede} on {fechaHora}, appointment ID: {id}",
+    "confirmado": "Appointment confirmed with {paciente}, at {sede} on {fechaHora}, appointment ID: {id}",
+    "cancelado": "Appointment for {fechaHora} has been cancelled, appointment ID: {id}",
+    "realizado": "Appointment for {fechaHora} has been completed, appointment ID: {id}",
+    "pendiente": "Appointment for {fechaHora} is pending, appointment ID: {id}"
+  }
+}

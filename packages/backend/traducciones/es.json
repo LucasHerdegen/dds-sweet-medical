@@ -1,0 +1,16 @@
+{
+  "paciente": {
+    "reservado": "Tu turno ha sido reservado para {fechaHora}, en la sede {sede} con el medico {medico}, id del turno: {id}",
+    "confirmado": "Tu turno está confirmado para {fechaHora}, en la sede {sede} con el medico {medico}, id del turno: {id}",
+    "cancelado": "Tu turno para la fecha {fechaHora} ha sido cancelado, id del turno: {id}",
+    "realizado": "Tu consulta para la fecha {fechaHora} ha sido completada, id del turno: {id}",
+    "pendiente": "Tu consulta para la fecha {fechaHora} está pendiente, id del turno: {id}"
+  },
+  "medico": {
+    "reservado": "Nuevo turno con {paciente}, en la sede {sede} para la fecha {fechaHora}, id del turno: {id}",
+    "confirmado": "Turno confirmado con {paciente}, en la sede {sede} para la fecha {fechaHora}, id del turno: {id}",
+    "cancelado": "Turno para la fecha {fechaHora} ha sido cancelado, id del turno: {id}",
+    "realizado": "Consulta de la fecha {fechaHora} ha sido realizada, id del turno: {id}",
+    "pendiente": "Consulta de la fecha {fechaHora} está pendiente, id del turno: {id}"
+  }
+}
