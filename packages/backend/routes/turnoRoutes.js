@@ -283,7 +283,6 @@ router.route('/:turnoId/propuesta-fecha/:propuestaId')
  *         description: Turno no encontrado
  *       409:
  *         description: No existe una propuesta pendiente o el estado no permite responderla
-
  */
 router.route('/:turnoId')
 	.post(validateSchema(turnoPostSchema), turnoController.reservarTurno)
@@ -357,11 +356,10 @@ router.route('/:turnoId')
  *         description: Lista de turnos obtenida
  *       404:
  *         description: Paciente no encontrado
- *   
  */
 router.route('/')
 	.post(validateSchema(turnoPostSchema), turnoController.crearTurno)
-	.get(turnoController.getTurnosPaciente);
+	.get(validateId('id'), turnoController.getTurnosPaciente);
 
 /**
  * @swagger
