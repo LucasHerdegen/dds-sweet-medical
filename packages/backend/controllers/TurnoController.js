@@ -90,7 +90,7 @@ export class TurnoController
 		try
 		{
 			const turnoServiceResponse = await this.service.reservarElTurno(turnoId, pacienteId);
-			return this.retonarStatusCode(res, turnoServiceResponse);
+			return this.retornarStatusCode(res, turnoServiceResponse);
 		} catch (error)
 		{
 			next(error);
@@ -100,12 +100,12 @@ export class TurnoController
 	cancelarTurno = async (req, res, next) =>
 	{
 		const turnoId = req.params.turnoId;
-		const pacienteId = req.params.id;
+		const pacienteId = req.params.idPaciente;
 		const motivo = req.body.motivo;
 		try
 		{
 			const turnoServiceResponse = await this.service.cancelarElTurno(turnoId, pacienteId, motivo);
-			return this.retonarStatusCode(res, turnoServiceResponse);
+			return this.retornarStatusCode(res, turnoServiceResponse);
 		} catch (error)
 		{
 			next(error);
@@ -118,8 +118,8 @@ export class TurnoController
 		const pacienteId = req.params.pacienteId;
 		try
 		{
-			const turnoServiceResponse = await this.service.consultarElTurno(turnoId, pacienteId);
-			return this.retonarStatusCode(res, turnoServiceResponse);
+			const turnoServiceResponse = await this.service.consultarElTurno(pacienteId, turnoId);
+			return this.retornarStatusCode(res, turnoServiceResponse);
 		} catch (error)
 		{
 			next(error);
@@ -284,7 +284,7 @@ export class TurnoController
 		};
 	}
 
-	retonarStatusCode(res, turnoServiceResponse)
+	retornarStatusCode(res, turnoServiceResponse)
 	{
 		if (!turnoServiceResponse.success)
 		{
