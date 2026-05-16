@@ -58,10 +58,11 @@ export class Turno
 			)
 		)
 		{
-			throw new Error('Hay propuestas de modificación hechas por el otro usuario que aún no han sido resueltas');
+			return false;
 		}
 		this.actualizarEstado(EstadoTurno.PENDIENTE, propuestaFecha.propuestoPor, 'Solicitud de cambio de fecha');
 		this.propuestasFecha.push(propuestaFecha);
+		return true;
 	}
 
 	eliminarPropuestaModificacion(id)

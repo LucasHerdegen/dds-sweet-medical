@@ -44,7 +44,12 @@ export class TurnoService
 
 		const cambioFecha = new PropuestaFechaTurno(datosCambio.fechaPropuesta, proupuestoPor, confirmador);
 
-		turno.proponerFechaModificacion(cambioFecha);
+		if(!turno.proponerFechaModificacion(cambioFecha))
+			return {
+				success: false,
+				reason: 'BAD_REQUEST',
+				message: 'Existen propuestas abiertas por el otro usuario'
+			}
 
 		const data = await this.turnoRepository.guardarTurno(turno);
 
@@ -81,6 +86,29 @@ export class TurnoService
 		turno.eliminarPropuestaModificacion(propuestaId);
 
 		const data = this.turnoRepository.guardarTurno(turno);
+
+		return { success: true, data };
+	};
+
+	marcarRealizadoTurno = async (pacienteId, turnoId, medicoId) =>
+	{
+		const turnoExistente = await this.turnoRepository.getTurno(turnoId);
+
+		if (
+			!turnoExistente || !this.validarTurnoPertenecePaciente(turnoExistente, pacienteId)
+			|| turnoExistente.medico.id !== medicoId
+		)
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
+
+		turnoExistente.actualizarEstado(
+			EstadoTurno.REALIZADO,
+			turnoExistente.medico.usuario,
+			'El turno fue realizado con éxito'
+		);
+
+		const data = await this.turnoRepository.guardarTurno(turnoExistente);
+
+		console.log(data);
 
 		return { success: true, data };
 	};

@@ -1,14 +1,17 @@
 import { Router } from 'express';
 import { turnoController } from '../config/turnoDependencies.js';
 import { validateSchema } from '../middlewares/schemaValidator.js';
+import { validateId } from '../middlewares/validateId.js';
 import { propuestaFechaPatchSchema } from '../zod-schemas/turnosSchemas/propuestaFechaPatchSchema.js';
 import { propuestaFechaPostSchema } from '../zod-schemas/turnosSchemas/propuestaFechaPostSchema.js';
 import { turnoGetSchema } from '../zod-schemas/turnosSchemas/turnoGetSchema.js';
+import { turnoPatchSchema } from '../zod-schemas/turnosSchemas/turnoPatchSchema.js';
 import { turnoPostSchema } from '../zod-schemas/turnosSchemas/turnoPostSchema.js';
 import { turnoPutSchema } from '../zod-schemas/turnosSchemas/turnoPutSchema.js';
 
 const router = Router({ mergeParams: true });
 
+router.use(validateId('id'));
 /**
  * @swagger
  * /api/pacientes/{id}/turnos/{turnoId}/propuesta-fecha:
@@ -241,11 +244,52 @@ router.route('/:turnoId/propuesta-fecha/:propuestaId')
  *         description: Error de validación
  *       409:
  *         description: Turno ya cancelado o muy tarde
+ *   patch:
+ *     summary: Marcar como realizado un turno
+ *     description: Marcar como realizado un turno
+ *     tags:
+ *       - Turnos - Modificaciones
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del paciente
+ *       - in: path
+ *         name: turnoId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del turno
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - idMedico
+ *             properties:
+ *               idMedico:
+ *                 type: string
+ *                 description: Indica el id del medico
+ *     responses:
+ *       200:
+ *         description: Turno modificado exitosamente
+ *       400:
+ *         description: Error de validación
+ *       404:
+ *         description: Turno no encontrado
+ *       409:
+ *         description: No existe una propuesta pendiente o el estado no permite responderla
+
  */
 router.route('/:turnoId')
 	.post(validateSchema(turnoPostSchema), turnoController.reservarTurno)
 	.delete(validateSchema(turnoPutSchema), turnoController.cancelarTurno)
-	.get(validateSchema(turnoGetSchema), turnoController.consultarTurno);
+	.get(validateSchema(turnoGetSchema), turnoController.consultarTurno)
+	.patch(validateSchema(turnoPatchSchema), turnoController.marcarRealizadoTurno);
 
 /**
  * @swagger
@@ -313,6 +357,7 @@ router.route('/:turnoId')
  *         description: Lista de turnos obtenida
  *       404:
  *         description: Paciente no encontrado
+ *   
  */
 router.route('/')
 	.post(validateSchema(turnoPostSchema), turnoController.crearTurno)

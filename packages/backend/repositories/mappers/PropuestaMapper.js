@@ -17,6 +17,7 @@ export class PropuestaMapper
 
 		propuesta.aceptado = documentoMongo.aceptado;
 		propuesta.pendiente = documentoMongo.pendiente;
+		propuesta.id = documentoMongo.id;
 
 		return propuesta;
 	}
