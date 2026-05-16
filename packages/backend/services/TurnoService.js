@@ -10,15 +10,17 @@ import { UsuarioRepository } from '../repositories/UsuarioRepository.js';
 
 export class TurnoService
 {
-	constructor({ turnoRepository = new TurnoRepository(), pacienteRepository = new PacienteRepository() } = {})
+	constructor({ turnoRepository = new TurnoRepository(), pacienteRepository = new PacienteRepository(), usuarioRepository = new UsuarioRepository() } = {})
 	{
 		this.turnoRepository = turnoRepository;
 		this.pacienteRepository = pacienteRepository;
-		this.usuarioRepository = new UsuarioRepository();
+		this.usuarioRepository = usuarioRepository;
 	}
 
 	crearCambioFecha = async (pacienteId, turnoId, datosCambio) =>
 	{
+		console.log(turnoId)
+		console.log(pacienteId)
 		const turno = await this.turnoRepository.getTurno(turnoId);
 
 		if (!turno || !await this.validarTurnoPertenecePaciente(turno, pacienteId))
