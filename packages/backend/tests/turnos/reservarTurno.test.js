@@ -21,7 +21,7 @@ describe('El paciente quiere reservar un turno', () =>
 
 		const turnoServices = new TurnoService({ turnoRepository: mockTurnoRepository });
 
-		const resultado = await turnoServices.reservar(idValido, idValido);
+		const resultado = await turnoServices.reservarElTurno(idValido, idValido);
 
 		expect(resultado.reason).toBe('NOT_FOUND');
 	});
@@ -43,7 +43,7 @@ describe('El paciente quiere reservar un turno', () =>
 			pacienteRepository: mockPacienteRepository
 		});
 
-		const resultado = await turnoServices.reservar(idValido, idValido);
+		const resultado = await turnoServices.reservarElTurno(idValido, idValido);
 
 		expect(resultado.reason).toBe('NOT_FOUND');
 	});
@@ -73,7 +73,7 @@ describe('El paciente quiere reservar un turno', () =>
 			pacienteRepository: mockPacienteRepository
 		});
 
-		const resultado = await turnoServices.reservar(idValido, idValido);
+		const resultado = await turnoServices.reservarElTurno(idValido, idValido);
 
 		expect(resultado.reason).toBe('CONFLICT');
 	});
@@ -100,7 +100,7 @@ describe('El paciente quiere reservar un turno', () =>
 
 		const mockTurnoRepository = {
 			getTurno: jest.fn().mockResolvedValue(turno),
-			save: jest.fn().mockResolvedValue({ ...turno, id: idValido })
+			guardarTurno: jest.fn().mockResolvedValue({ ...turno, id: idValido })
 		};
 
 		const turnoServices = new TurnoService({
@@ -108,10 +108,10 @@ describe('El paciente quiere reservar un turno', () =>
 			pacienteRepository: mockPacienteRepository
 		});
 
-		const resultado = await turnoServices.reservar(idValido, idValido);
+		const resultado = await turnoServices.reservarElTurno(idValido, idValido);
 
 		expect(resultado.success).toBe(true);
-		expect(mockTurnoRepository.save).toHaveBeenCalledTimes(1);
+		expect(mockTurnoRepository.guardarTurno).toHaveBeenCalledTimes(1);
 	});
 });
 
@@ -144,7 +144,7 @@ describe('El paciente quiere cancelar un turno', () =>
 
 		const turnoServices = new TurnoService({ turnoRepository: mockTurnoRepository });
 
-		const resultado = await turnoServices.cancelar(turno.id, turno.paciente, 'NO PUEDO, TENGO FULBO');
+		const resultado = await turnoServices.cancelarElTurno(turno.id, turno.paciente, 'NO PUEDO, TENGO FULBO');
 
 		expect(resultado.reason).toBe('CONFLICT');
 	});
@@ -173,7 +173,7 @@ describe('El paciente quiere cancelar un turno', () =>
 
 		const turnoServices = new TurnoService({ turnoRepository: mockTurnoRepository });
 
-		const resultado = await turnoServices.cancelar(turno.id, turno.paciente, 'NO PUEDO, TENGO FULBO');
+		const resultado = await turnoServices.cancelarElTurno(turno.id, turno.paciente, 'NO PUEDO, TENGO FULBO');
 
 		expect(resultado.reason).toBe('LATE_CANCELLATION');
 	});
@@ -201,12 +201,12 @@ describe('El paciente quiere cancelar un turno', () =>
 
 		const mockTurnoRepository = {
 			getTurno: jest.fn().mockResolvedValue(turno),
-			save: jest.fn().mockResolvedValue({ ...turno, id: idValido })
+			guardarTurno: jest.fn().mockResolvedValue({ ...turno, id: idValido })
 		};
 
 		const turnoServices = new TurnoService({ turnoRepository: mockTurnoRepository });
 
-		const resultado = await turnoServices.cancelar(turno.id, turno.paciente, 'NO PUEDO, TENGO FULBO');
+		const resultado = await turnoServices.cancelarElTurno(turno.id, turno.paciente, 'NO PUEDO, TENGO FULBO');
 
 		expect(resultado.success).toBe(true);
 	});
@@ -224,6 +224,15 @@ describe('EL paciente quiere consultar por el historial de un turno', () =>
 			servicio: Object.create(Especialidad.prototype)
 		});
 
+		const paciente = new Paciente({
+			id: '6a0134bf23bedb5191bdd418',
+			usuario: Object.create(Usuario.prototype),
+			dni: 'dijsoe',
+			nombre: 'Juan',
+			obraSocial: Object.create(ObraSocial.prototype),
+			plan: Object.create(Plan.prototype)
+		});
+
 		turno.actualizarEstado(EstadoTurno.RESERVADO, idValido, 'Reserva de prueba');
 
 		const mockTurnoRepository = {
@@ -232,7 +241,7 @@ describe('EL paciente quiere consultar por el historial de un turno', () =>
 
 		const turnoServices = new TurnoService({ turnoRepository: mockTurnoRepository });
 
-		const resultado = await turnoServices.consultar(turno.id);
+		const resultado = await turnoServices.consultarElTurno(turno.paciente, turno.id);
 
 		expect(resultado.success).toBe(true);
 		expect(resultado.data).toHaveLength(2);

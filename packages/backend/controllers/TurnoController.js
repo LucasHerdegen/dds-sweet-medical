@@ -86,10 +86,11 @@ export class TurnoController
 	reservarTurno = async (req, res, next) =>
 	{
 		const turnoId = req.params.turnoId;
-		const pacienteId = req.body.pacienteId;
+		const pacienteId = req.params.pacienteId;
 		try
 		{
-			const turno = await this.service.reservar(turnoId, pacienteId);
+			const turnoServiceResponse = await this.service.reservarElTurno(turnoId, pacienteId);
+			return this.retonarStatusCode(res, turnoServiceResponse);
 		} catch (error)
 		{
 			next(error);
@@ -103,7 +104,8 @@ export class TurnoController
 		const motivo = req.body.motivo;
 		try
 		{
-			const turnoCancelado = await this.service.cancelar(turnoId, pacienteId, motivo);
+			const turnoServiceResponse = await this.service.cancelarElTurno(turnoId, pacienteId, motivo);
+			return this.retonarStatusCode(res, turnoServiceResponse);
 		} catch (error)
 		{
 			next(error);
@@ -113,9 +115,11 @@ export class TurnoController
 	consultarTurno = async (req, res, next) =>
 	{
 		const turnoId = req.params.turnoId;
+		const pacienteId = req.params.pacienteId;
 		try
 		{
-			const listaObtenida = await this.service.consultar(turnoId);
+			const turnoServiceResponse = await this.service.consultarElTurno(turnoId, pacienteId);
+			return this.retonarStatusCode(res, turnoServiceResponse);
 		} catch (error)
 		{
 			next(error);
@@ -278,5 +282,14 @@ export class TurnoController
 			practica: body.practica,
 			fechaHora: body.fechaHora
 		};
+	}
+
+	retonarStatusCode(res, turnoServiceResponse)
+	{
+		if (!turnoServiceResponse.success)
+		{
+			return res.status(errorStatusCodes[turnoServiceResponse.reason] || 400).json(turnoServiceResponse);
+		}
+		return res.status(200).json({ stat: 'success', data: turnoServiceResponse.data });
 	}
 }

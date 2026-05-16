@@ -21,7 +21,7 @@ export class TurnoService
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
 
-		if (!turno || !await this.validarTurnoPertenecePaciente(turno, pacienteId))
+		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
 		const proupuestoPor = await this.usuarioRepository.getUser(datosCambio.usuario);
@@ -48,7 +48,7 @@ export class TurnoService
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
 
-		if (!turno || !await this.validarTurnoPertenecePaciente(turno, pacienteId))
+		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
 		req.body.aceptado ? turno.aceptarFechaModificacion(propuestaId) : turno.rechazarFechaModificacion(propuestaId);
@@ -62,17 +62,17 @@ export class TurnoService
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
 
-		if (!turno || !await this.validarTurnoPertenecePaciente(turno, pacienteId))
+		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
 		turno.eliminarPropuestaModificacion(propuestaId);
 
-		const data = this.turnoRepository.save(turno);
+		const data = this.turnoRepository.guardarTurno(turno);
 
 		return { success: true, data };
 	};
 
-	async reservar(idTurno, idPaciente)
+	async reservarElTurno(idTurno, idPaciente)
 	{
 		const turno = await this.turnoRepository.getTurno(idTurno);
 
@@ -84,10 +84,10 @@ export class TurnoService
 		if (!paciente)
 			return { success: false, reason: 'NOT_FOUND', message: `El paciente con id ${idPaciente} no fue encontrado` };
 
-		return this.guardarReserva(turno, paciente);
+		return await this.guardarReserva(turno, paciente);
 	}
 
-	guardarReserva(turno, paciente)
+	async guardarReserva(turno, paciente)
 	{
 		const estaDisponible = this.verificarDisponibilidadTurno(turno);
 		if (!estaDisponible)
@@ -99,16 +99,16 @@ export class TurnoService
 
 		turno.actualizarEstado(EstadoTurno.RESERVADO, paciente.id, 'Reserva confirmada');
 
-		this.turnoRepository.save(turno);
+		await this.turnoRepository.guardarTurno(turno);
 
 		return { success: true, data: turno };
 	}
 
-	async cancelar(idTurno, idPaciente, motivo)
+	async cancelarElTurno(idTurno, idPaciente, motivo)
 	{
 		const turno = await this.turnoRepository.getTurno(idTurno);
 
-		if (!turno || !await this.validarTurnoPertenecePaciente(turno, idPaciente))
+		if (!turno || !this.validarTurnoPertenecePaciente(turno, idPaciente))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
 
 		const yaEstaCancelado = this.verificarEstadoParaCancelar(turno);
@@ -132,16 +132,16 @@ export class TurnoService
 
 		turno.actualizarEstado(EstadoTurno.CANCELADO, idPaciente, motivo);
 
-		this.turnoRepository.save(turno);
+		await this.turnoRepository.guardarTurno(turno);
 
 		return { success: true, data: turno };
 	}
 
-	async consultar(idTurno)
+	async consultarElTurno(idPaciente, idTurno)
 	{
 		const turno = await this.turnoRepository.getTurno(idTurno);
 
-		if (!turno)
+		if (!turno || !this.validarTurnoPertenecePaciente(turno, idPaciente))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
 
 		return { success: true, data: turno.historialEstados };
@@ -215,7 +215,7 @@ export class TurnoService
 		};
 	}
 
-	crearTurno(datosTurno)
+	async crearTurno(datosTurno)
 	{
 		this.validarDatosTurno(datosTurno);
 
@@ -228,7 +228,7 @@ export class TurnoService
 			fechaHora: new Date(datosTurno.fechaHora)
 		});
 
-		this.turnoRepository.guardarTurno(turno);
+		await this.turnoRepository.guardarTurno(turno);
 		return turno;
 	}
 
@@ -268,7 +268,7 @@ export class TurnoService
 		}
 	}
 
-	async validarTurnoPertenecePaciente(turno, idPaciente)
+	validarTurnoPertenecePaciente(turno, idPaciente)
 	{
 		return turno.paciente?.id === idPaciente;
 	}

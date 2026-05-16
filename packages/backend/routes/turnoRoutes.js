@@ -16,13 +16,9 @@ router.route('/:turnoId/propuesta-fecha/:propuestaId')
 	.patch(validateSchema(propuestaFechaPatchSchema), turnoController.modificarCambioFecha)
 	.delete(turnoController.eliminarPropuestaFecha);
 
-router.route('/:turnoId/reservarTurno')
-	.post(validateSchema(turnoPostSchema), turnoController.reservarTurno);
-
-router.route('/:turnoId')
-	.delete(/* validateSchema(turnoPutSchema), */ turnoController.cancelarTurno);
-
-router.route('/:turnoId')
+router.route('/:turnoId/paciente/:pacienteId')
+	.post(validateSchema(turnoPostSchema), turnoController.reservarTurno)
+	.delete(validateSchema(turnoPutSchema), turnoController.cancelarTurno)
 	.get(validateSchema(turnoGetSchema), turnoController.consultarTurno);
 
 /**
