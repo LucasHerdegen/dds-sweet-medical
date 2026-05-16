@@ -10,7 +10,13 @@ import { UsuarioRepository } from '../repositories/UsuarioRepository.js';
 
 export class TurnoService
 {
-	constructor({ turnoRepository = new TurnoRepository(), pacienteRepository = new PacienteRepository(), usuarioRepository = new UsuarioRepository() } = {})
+	constructor(
+		{
+			turnoRepository = new TurnoRepository(),
+			pacienteRepository = new PacienteRepository(),
+			usuarioRepository = new UsuarioRepository()
+		} = {}
+	)
 	{
 		this.turnoRepository = turnoRepository;
 		this.pacienteRepository = pacienteRepository;
@@ -19,8 +25,6 @@ export class TurnoService
 
 	crearCambioFecha = async (pacienteId, turnoId, datosCambio) =>
 	{
-		console.log(turnoId)
-		console.log(pacienteId)
 		const turno = await this.turnoRepository.getTurno(turnoId);
 
 		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
@@ -53,9 +57,15 @@ export class TurnoService
 		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
-		req.body.aceptado ? turno.aceptarFechaModificacion(propuestaId) : turno.rechazarFechaModificacion(propuestaId);
+		if (datosCambio.aceptado)
+		{
+			turno.aceptarFechaModificacion(propuestaId);
+		} else
+		{
+			turno.rechazarFechaModificacion(propuestaId);
+		}
 
-		const data = this.turnoRepository.guardarTurno(turno);
+		const data = await this.turnoRepository.guardarTurno(turno);
 
 		return { success: true, data };
 	};

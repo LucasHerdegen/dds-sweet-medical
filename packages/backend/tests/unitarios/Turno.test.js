@@ -64,10 +64,11 @@ describe('Turno', () =>
 			const u1 = new Usuario({ id: '1', nombreUsuario: 'Gervasio', password: 'pass' });
 			const u2 = new Usuario({ id: '2', nombreUsuario: 'Roberto', password: 'pass' });
 			const propuesta = new PropuestaFechaTurno(new Date('2026-05-11'), u1, u2);
+			propuesta.id = '1';
 			const turno = crearTurno();
 			turno.proponerFechaModificacion(propuesta);
 
-			turno.eliminarPropuestaModificacion(0);
+			turno.eliminarPropuestaModificacion('1');
 
 			expect(turno.propuestasFecha).toHaveLength(0);
 			expect(turno.estado).toBe(EstadoTurno.CONFIRMADO);
@@ -80,10 +81,11 @@ describe('Turno', () =>
 			const u1 = new Usuario({ id: '1', nombreUsuario: 'Gervasio', password: 'pass' });
 			const u2 = new Usuario({ id: '2', nombreUsuario: 'Roberto', password: 'pass' });
 			const propuesta = new PropuestaFechaTurno(new Date('2026-05-11'), u1, u2);
+			propuesta.id = '1'
 			const turno = crearTurno();
 			turno.proponerFechaModificacion(propuesta);
 
-			turno.aceptarFechaModificacion(0);
+			turno.aceptarFechaModificacion('1');
 
 			expect(propuesta.aceptado).toBe(true);
 			expect(turno.propuestasFecha.filter(p => p.pendiente)).toHaveLength(0);
@@ -98,10 +100,11 @@ describe('Turno', () =>
 			const u1 = new Usuario({ id: '1', nombreUsuario: 'Gervasio', password: 'pass' });
 			const u2 = new Usuario({ id: '2', nombreUsuario: 'Roberto', password: 'pass' });
 			const propuesta = new PropuestaFechaTurno(new Date('2026-05-11'), u1, u2);
+			propuesta.id = '1'
 			const turno = crearTurno();
 			turno.proponerFechaModificacion(propuesta);
 
-			turno.rechazarFechaModificacion(0);
+			turno.rechazarFechaModificacion('1');
 
 			expect(propuesta.aceptado).toBe(false);
 		});

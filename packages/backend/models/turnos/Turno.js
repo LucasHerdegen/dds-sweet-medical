@@ -54,6 +54,7 @@ export class Turno
 
 	proponerFechaModificacion(propuestaFecha)
 	{
+		console.log(propuestaFecha);
 		if (
 			this.propuestasFecha?.some(p =>
 				p.propuestoPor._id.toString() !== propuestaFecha.propuestoPor._id.toString() && p.pendiente
@@ -66,26 +67,26 @@ export class Turno
 		this.propuestasFecha.push(propuestaFecha);
 	}
 
-	eliminarPropuestaModificacion(index)
+	eliminarPropuestaModificacion(id)
 	{
-		const user = this.propuestasFecha[index].propuestoPor;
-		this.propuestasFecha.splice(index, 1);
+		const user = this.propuestasFecha.find(p => p.id == id).propuestoPor;
+		this.propuestasFecha = this.propuestasFecha.filter(p => p.id != id);
 		if (this.propuestasFecha.length == 0)
 			this.actualizarEstado(EstadoTurno.CONFIRMADO, user, 'Eliminacion de solicitudes de cambio de fecha');
 	}
 
-	aceptarFechaModificacion(index)
+	aceptarFechaModificacion(id)
 	{
-		const propuesta = this.propuestasFecha[index];
+		const propuesta = this.propuestasFecha.find(p => p.id == id);
 		propuesta.cerrar(true);
 		this.fechaHora = propuesta.fechaPropuesta;
 		this.actualizarEstado(EstadoTurno.CONFIRMADO, propuesta.confirmador, 'Solicitud de cambio de fecha aceptado');
 		this.propuestasFecha.filter(p => p.pendiente).forEach(p => p.cerrar(false));
 	}
 
-	rechazarFechaModificacion(index)
+	rechazarFechaModificacion(id)
 	{
-		this.propuestasFecha[index].cerrar(false);
+		this.propuestasFecha.find(p => p.id == id).cerrar(false);
 	}
 
 	verificarCondicionParaCancelar(ahora)
