@@ -5,8 +5,7 @@ const estadosTurno = ['disponible', 'reservado', 'confirmado', 'cancelado', 'rea
 export const cambioEstadoTurnoSchema = new mongoose.Schema({
 	fechaHoraIngreso: { type: Date, required: true },
 	estado: { type: String, required: true, enum: estadosTurno },
-	turno: { type: mongoose.Schema.Types.ObjectId, required: true, ref: 'Turno' },
-	usuario: { type: mongoose.Schema.Types.ObjectId, required: true, ref: 'Usuario' },
+	usuario: { type: mongoose.Schema.Types.ObjectId, required: false, ref: 'Usuario' },
 	motivo: { type: String }
 });
 

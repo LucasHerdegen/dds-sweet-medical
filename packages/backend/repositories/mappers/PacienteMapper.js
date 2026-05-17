@@ -14,13 +14,25 @@ export class PacienteMapper
 		if (!documentoMongo)
 			return null;
 
+		const usuarioInstanciado = documentoMongo.usuario
+			? UsuarioMapper.toDomain(documentoMongo.usuario)
+			: null;
+
+		const obraSocialInstanciada = documentoMongo.obraSocial
+			? ObraSocialMapper.toDomain(documentoMongo.obraSocial)
+			: null;
+
+		const planInstanciado = documentoMongo.plan
+			? PlanMapper.toDomain(documentoMongo.plan)
+			: null;
+
 		const paciente = new Paciente({
-			id: documentoMongo._id.toString() || documentoMongo.id,
-			usuario: UsuarioMapper.toDomain(documentoMongo.usuario),
+			id: documentoMongo._id?.toString() || documentoMongo._id,
+			usuario: usuarioInstanciado,
 			nombre: documentoMongo.nombre,
 			dni: documentoMongo.dni,
-			obraSocial: ObraSocialMapper.toDomain(documentoMongo.obraSocial),
-			plan: PlanMapper.toDomain(documentoMongo.plan)
+			obraSocial: obraSocialInstanciada,
+			plan: planInstanciado
 		});
 
 		return paciente;
@@ -33,11 +45,11 @@ export class PacienteMapper
 	static toPersistence(paciente)
 	{
 		return {
-			usuario: paciente.usuario,
+			usuario: paciente.usuario?.id,
 			nombre: paciente.nombre,
 			dni: paciente.dni,
-			obraSocial: paciente.obraSocial,
-			plan: paciente.plan
+			obraSocial: paciente.obraSocial?.id,
+			plan: paciente.plan?.id
 		};
 	}
 }

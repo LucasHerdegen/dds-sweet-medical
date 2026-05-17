@@ -213,6 +213,21 @@ export class TurnoController
 		}
 	};
 
+	cancelarTurnoMedico = async (req, res, next) =>
+	{
+		const idMedico = req.params.id;
+		const idTurno = req.params.idTurno;
+		const motivo = req.body.motivo;
+		try
+		{
+			const turnoServiceResponse = await this.service.cancelarTurnoMedico(idMedico, idTurno, motivo);
+			return this.retornarStatusCode(res, turnoServiceResponse);
+		} catch (error)
+		{
+			return next(error);
+		}
+	};
+
 	extraerFiltros(query)
 	{
 		const filtros = {};
@@ -276,5 +291,11 @@ export class TurnoController
 
 	getTurnosPaciente = async (res, req, next) =>
 	{
+		const serviceResponse = await this.service.getTurnosPaciente(req.params.id);
+
+		if (!serviceResponse.success)
+			return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
+
+		return res.status(200).json(serviceResponse);
 	};
 }

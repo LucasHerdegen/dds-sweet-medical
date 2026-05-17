@@ -20,7 +20,7 @@ export class Turno
 	/** @type {number} */ costo;
 	/** @type {PropuestaFechaTurno[]} */ propuestasFecha;
 
-	constructor({ medico, fechaHora, sede })
+	constructor({ medico, fechaHora, sede, servicio })
 	{
 		this.medico = medico;
 		this.fechaHora = fechaHora;
@@ -30,6 +30,17 @@ export class Turno
 		this.historialEstados = [
 			new CambioEstadoTurno({ fechaHoraIngreso: new Date(), estado: EstadoTurno.DISPONIBLE, turno: this })
 		];
+
+		if (servicio instanceof Especialidad)
+		{
+			this.especialidad = servicio;
+			this.costo = servicio.costo;
+		}
+		if (servicio instanceof Practica)
+		{
+			this.practica = servicio;
+			this.costo = servicio.costo;
+		}
 
 		this.propuestasFecha = [];
 	}
@@ -43,9 +54,13 @@ export class Turno
 	{
 		this.estado = nuevoEstado;
 
-		const cambioDeEstado = new CambioEstadoTurno(
-			{ fechaHoraIngreso: new Date(), estado: nuevoEstado, turno: this, usuario: quien, motivo }
-		);
+		const cambioDeEstado = new CambioEstadoTurno({
+			fechaHoraIngreso: new Date(),
+			estado: nuevoEstado,
+			turno: this,
+			usuario: quien,
+			motivo
+		});
 
 		this.historialEstados.push(cambioDeEstado);
 	}

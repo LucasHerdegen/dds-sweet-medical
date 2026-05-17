@@ -19,6 +19,8 @@ export class EspecialidadMapper
 			costoConsulta: documentoMongo.costoConsulta
 		});
 
+		especialidad.id = documentoMongo._id;
+
 		return especialidad;
 	}
 

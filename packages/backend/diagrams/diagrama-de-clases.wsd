@@ -91,12 +91,11 @@ class Medico
 	- agenda : Agenda
 	- especialidades : Especialidad[]
 	- practica : Practica[]
-	- sedes : Sede[]
 	- disponibilidades : DisponibilidadHoraria[]
 	+ definirDisponibilidad(disponbilidad : DisponibilidadHoraria) : void
+	+ obtenerSedes() : Sede[]
 }
-Medico -->"*" Sede
-Medico --> DisponibilidadHoraria
+Medico -->"*" DisponibilidadHoraria
 Medico --> Usuario
 Medico -->"*" Practica
 Medico --> "*" Especialidad
@@ -116,6 +115,7 @@ class DisponibilidadHoraria
 	- especialidad : Especialidad
 	- practica : Practica
 	- sede : Sede
+	- usado : bool
 }
 DisponibilidadHoraria -> Sede
 

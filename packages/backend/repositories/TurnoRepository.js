@@ -123,6 +123,13 @@ export class TurnoRepository
 			totalTurnos
 		};
 	};
+
+	guardarTurnos = async turnosDom =>
+	{
+		const turnos = await this.turnoModel.insertMany(turnosDom.map(TurnoMapper.toPersistence));
+		return turnos;
+	};
+
 	// en guardarTurno falta tambien mappear los objetos que estan asociados al turno como medico, etc
 	guardarTurno = async turno =>
 	{
@@ -134,7 +141,8 @@ export class TurnoRepository
 				TurnoMapper.toPersistence(turno)
 			);
 
-			return TurnoMapper.toDomain(nuevoDoc.toObject());
+			// return TurnoMapper.toDomain(nuevoDoc.toObject());
+			return await this.getTurno(nuevoDoc._id);
 		}
 
 		const actualizado = await this.turnoModel.findByIdAndUpdate(

@@ -1,4 +1,5 @@
 import { Turno } from '../../models/turnos/Turno.js';
+import { CambioEstadoTurnoMapper } from './CambioEstadoTurnoMapper.js';
 import { EspecialidadMapper } from './EspecialidadMapper.js';
 import { MedicoMapper } from './MedicoMapper.js';
 import { PacienteMapper } from './PacienteMapper.js';
@@ -34,20 +35,17 @@ export class TurnoMapper
 
 		const turno = new Turno({
 			medico: medicoInstanciado,
-			paciente: pacienteInstanciado,
 			fechaHora: documentoMongo.fechaHora,
-			sede: documentoMongo.sede,
-			practica: practicaInstanciada,
-			especialidad: especialidadInstanciada
+			sede: documentoMongo.sede
 		});
 		turno.id = documentoMongo._id?.toString() || documentoMongo._id;
 		turno.medico = medicoInstanciado || null;
 		turno.paciente = pacienteInstanciado || null;
-		turno.sede = documentoMongo.sede || null;
+		turno.sede = SedeMapper.toDomain(documentoMongo.sede);
 		turno.practica = practicaInstanciada || null;
 		turno.especialidad = especialidadInstanciada || null;
 		turno.estado = documentoMongo.estado || null;
-		turno.historialEstados = documentoMongo.historialEstados || [];
+		turno.historialEstados = (documentoMongo.historialEstados || []).map(CambioEstadoTurnoMapper.toDomain(turno));
 		turno.costo = documentoMongo.costo || null;
 		turno.fechaHora = documentoMongo.fechaHora || null;
 		turno.propuestasFecha = documentoMongo.propuestasFecha.map(PropuestaMapper.toDomain) || null;
@@ -62,14 +60,14 @@ export class TurnoMapper
 	static toPersistence(turno)
 	{
 		return {
-			medico: turno.medico?.id,
+			medico: turno.medico.id,
 			paciente: turno.paciente?.id,
 			fechaHora: turno.fechaHora,
 			sede: turno.sede.id,
-			practica: turno.practica.id,
-			especialidad: turno.especialidad.id,
+			practica: turno.practica?.id,
+			especialidad: turno.especialidad?.id,
 			estado: turno.estado,
-			historialEstados: turno.historialEstados,
+			historialEstados: turno.historialEstados.map(CambioEstadoTurnoMapper.toPersist),
 			costo: turno.costo,
 			propuestasFecha: turno.propuestasFecha
 		};

@@ -90,8 +90,10 @@ export class Agenda
 			for (; date <= hasta; date.setDate(date.getDate() + 7))
 			{
 				if (date < new Date().setHours(0, 0, 0, 0)) continue;
-				turnos.push(...this.generarTurnoDelDia(new Date(date), disponibilidad));
+				const turnosDia = this.generarTurnoDelDia(new Date(date), disponibilidad, medico);
+				turnos.push(...turnosDia);
 			}
+			disponibilidad.usado = true;
 		});
 
 		return turnos;
@@ -117,9 +119,12 @@ export class Agenda
 			const fechaHora = new Date(date);
 			fechaHora.setHours(horas, minutos, 0, 0);
 
-			const turno = new Turno({ medico: { ...medico }, fechaHora: fechaHora, sede: { ...disponibilidad.sede } });
-			turno.especialidad = disponibilidad.especialidad;
-			turno.practica = disponibilidad.practica;
+			const turno = new Turno({
+				medico: { ...medico },
+				fechaHora: fechaHora,
+				sede: { ...disponibilidad.sede },
+				servicio: disponibilidad.practica || disponibilidad.especialidad
+			});
 			turnos.push(turno);
 		}
 

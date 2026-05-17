@@ -27,7 +27,7 @@ export class Especialidad
 		this.validate(nombre, duracionEnMins, costoConsulta);
 
 		this.nombre = nombre;
-		this.duracionTurnoEnMins = duracionEnMins;
+		this.duracionEnMins = duracionEnMins;
 		this.costo = costoConsulta;
 	}
 

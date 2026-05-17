@@ -29,7 +29,7 @@ const swaggerOptions = {
 		},
 		servers: [{ url: `http://localhost:${process.env.SERVER_PORT}` }]
 	},
-	apis: ['./controllers/**/*.js', './routes/**/*.js']
+	apis: ['./controllers/**/*.js', './routes/**/*.js', './zod-schemas/**/*.js']
 };
 
 const swaggerDocs = swaggerJSDoc(swaggerOptions);

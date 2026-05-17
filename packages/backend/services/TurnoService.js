@@ -108,7 +108,7 @@ export class TurnoService
 
 		const data = await this.turnoRepository.guardarTurno(turnoExistente);
 
-		console.log(data);
+		// console.log(data);
 
 		return { success: true, data };
 	};
@@ -272,6 +272,39 @@ export class TurnoService
 		return turno;
 	}
 
+	async cancelarTurnoMedico(idMedico, idTurno, motivo)
+	{
+		const turno = await this.turnoRepository.getTurno(idTurno);
+
+		if (!turno || !this.validarTurnoPerteneceMedico(turno, idMedico))
+		{
+			return {
+				success: false,
+				reason: 'NOT_FOUND',
+				message: `El turno con id ${idTurno} no fue encontrado para el medico`
+			};
+		}
+		const yaEstaCancelado = this.verificarEstadoParaCancelar(turno);
+		if (yaEstaCancelado)
+			return { success: false, reason: 'CONFLICT', message: `El turno con id ${idTurno} ya fue cancelado` };
+
+		const ahora = new Date();
+		const sobreLaHora = turno.verificarCondicionParaCancelar(ahora);
+
+		if (sobreLaHora)
+			return {
+				success: false,
+				reason: 'LATE_CANCELLATION',
+				message: `El turno con id ${idTurno} no se puede cancelar con menos de 1 hora de anticipacion`
+			};
+
+		turno.actualizarEstado(EstadoTurno.CANCELADO, idMedico, motivo);
+
+		await this.turnoRepository.guardarTurno(turno);
+		// ver lo de notificar a la contraparte
+		return { success: true, data: turno };
+	}
+
 	validarPaginacion(numeroDePagina, cantidadPorPagina)
 	{
 		if (numeroDePagina <= 0 || !Number.isInteger(numeroDePagina))
@@ -311,6 +344,11 @@ export class TurnoService
 	validarTurnoPertenecePaciente(turno, idPaciente)
 	{
 		return turno.paciente?.id === idPaciente;
+	}
+
+	validarTurnoPerteneceMedico(turno, idMedico)
+	{
+		return turno.medico?.id?.toString() === idMedico.toString();
 	}
 
 	throwError(mensaje, codigoError)

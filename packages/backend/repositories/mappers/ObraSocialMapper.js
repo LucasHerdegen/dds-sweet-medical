@@ -5,14 +5,14 @@ export class ObraSocialMapper
 	static toDomain(documentoMongo)
 	{
 		if (!documentoMongo)
-		{
 			return null;
-		}
 
 		const obraSocial = new ObraSocial({
-			nombre: documentoMongo.nombre,
-			id: documentoMongo.id
+			nombre: documentoMongo.nombre
 		});
+
+		obraSocial.id = documentoMongo._id?.toString() || documentoMongo._id;
+		obraSocial.planes = documentoMongo.planes || [];
 
 		return obraSocial;
 	}
@@ -20,7 +20,8 @@ export class ObraSocialMapper
 	static toPersistence(obraSocial)
 	{
 		return {
-			...obraSocial
+			nombre: obraSocial.nombre,
+			planes: obraSocial.planes
 		};
 	}
 }

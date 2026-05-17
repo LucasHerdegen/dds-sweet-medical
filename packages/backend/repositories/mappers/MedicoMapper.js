@@ -18,7 +18,6 @@ export class MedicoMapper
 	{
 		if (!documentoMongo)
 			return null;
-
 		const medico = new Medico({
 			usuario: UsuarioMapper.toDomain(documentoMongo.usuario),
 			matricula: documentoMongo.matricula,
@@ -46,8 +45,8 @@ export class MedicoMapper
 			usuario: medico.usuario,
 			matricula: medico.matricula,
 			nombre: medico.nombre,
-			especialidades: medico.especialidades,
-			practicas: medico.practicas,
+			especialidades: medico.especialidades.map(e => e.id),
+			practicas: medico.practicas.map(p => p.id),
 			sedes: medico.sedes.map(sede => sede.id),
 			disponibilidades: medico.disponibilidades.map(disponibilidad =>
 				DisponibilidadHorariaMapper.toPersist(disponibilidad)

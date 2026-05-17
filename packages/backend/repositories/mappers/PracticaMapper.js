@@ -20,6 +20,8 @@ export class PracticaMapper
 		});
 		practica.id = documentoMongo._id;
 
+		practica.id = documentoMongo._id;
+
 		return practica;
 	}
 
