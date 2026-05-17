@@ -121,7 +121,7 @@ export class DisponibilidadService
 			}
 		);
 
-		Horaria.id = disponibilidadId;
+		disponibilidadHoraria.id = disponibilidadId;
 
 		if (!medico.tieneDisponiblidadHoraria(disponibilidadId))
 			return {

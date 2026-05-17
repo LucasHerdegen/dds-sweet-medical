@@ -32,11 +32,16 @@ export class Turno
 		];
 
 		if (servicio instanceof Especialidad)
+		{
 			this.especialidad = servicio;
+			this.costo = servicio.costo;
+		}
 		if (servicio instanceof Practica)
+		{
 			this.practica = servicio;
+			this.costo = servicio.costo;
+		}
 
-		this.costo = servicio.costo;
 		this.propuestasFecha = [];
 	}
 

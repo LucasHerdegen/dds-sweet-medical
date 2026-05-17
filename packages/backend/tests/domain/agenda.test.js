@@ -24,6 +24,9 @@ describe('Generacion de turnos segun disponibilidad horaria', () =>
 		const disponibilidadMock = {
 			horaDesde: horaDesde,
 			horaHasta: '23:00',
+			especialidad: {
+				costo: 20
+			},
 			obtenerDuracion: jest.fn().mockResolvedValue(duracion)
 		};
 
@@ -53,6 +56,9 @@ describe('Generacion de turnos segun disponibilidad horaria', () =>
 					diaSemana: DiaSemana.LUNES,
 					horaDesde: '01:00',
 					horaHasta: '02:00',
+					especialidad: {
+						costo: 20
+					},
 					obtenerDuracion: jest.fn().mockResolvedValue(60)
 				}
 			];
