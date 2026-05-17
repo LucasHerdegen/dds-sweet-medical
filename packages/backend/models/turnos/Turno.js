@@ -62,8 +62,6 @@ export class Turno
 			motivo
 		});
 
-		cambioDeEstado.turno = undefined;
-
 		this.historialEstados.push(cambioDeEstado);
 	}
 

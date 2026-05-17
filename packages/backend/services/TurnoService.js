@@ -108,7 +108,7 @@ export class TurnoService
 
 		const data = await this.turnoRepository.guardarTurno(turnoExistente);
 
-		console.log(data);
+		// console.log(data);
 
 		return { success: true, data };
 	};
