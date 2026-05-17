@@ -140,132 +140,128 @@ router.route('/:turnoId/propuesta-fecha/:propuestaId')
 /**
  * @swagger
  * /api/pacientes/{id}/turnos/{turnoId}:
- * post:
- * summary: Reservar un turno disponible
- * description: Permite a un paciente reservar un turno disponible
- * tags:
- * - Turnos - Reservas
- * parameters:
- * - in: path
- * name: id
- * required: true
- * schema:
- * type: string
- * description: ID del paciente
- * - in: path
- * name: turnoId
- * required: true
- * schema:
- * type: string
- * description: ID del turno a reservar
- * responses:
- * 201:
- * description: Turno reservado exitosamente
- * 400:
- * description: Error de validación
- * 404:
- * description: Turno no encontrado
- * 409:
- * description: Turno ya reservado
- * get:
- * summary: Consultar estado de un turno
- * description: Obtiene el historial de cambios de un turno
- * tags:
- * - Turnos - Consultas
- * parameters:
- * - in: path
- * name: id
- * required: true
- * schema:
- * type: string
- * description: ID del paciente
- * - in: path
- * name: turnoId
- * required: true
- * schema:
- * type: string
- * description: ID del turno
- * responses:
- * 200:
- * description: Detalles del turno obtenidos
- * 404:
- * description: Turno no encontrado
- * delete:
- * summary: Cancelar un turno
- * description: Permite cancelar un turno con 1 hora de anticipación
- * tags:
- * - Turnos - Reservas
- * parameters:
- * - in: path
- * name: id
- * required: true
- * schema:
- * type: string
- * description: ID del paciente
- * - in: path
- * name: turnoId
- * required: true
- * schema:
- * type: string
- * description: ID del turno
- * requestBody:
- * required: true
- * content:
- * application/json:
- * schema:
- * type: object
- * required:
- * - motivo
- * properties:
- * motivo:
- * type: string
- * example: "No puedo, tengo fulbo"
- * responses:
- * 204:
- * description: Turno cancelado exitosamente
- * 400:
- * description: Error de validación
- * 409:
- * description: Turno ya cancelado o muy tarde
- * patch:
- * summary: Marcar como realizado un turno
- * description: Marcar como realizado un turno
- * tags:
- * - Turnos - Modificaciones
- * parameters:
- * - in: path
- * name: id
- * required: true
- * schema:
- * type: string
- * description: ID del paciente
- * - in: path
- * name: turnoId
- * required: true
- * schema:
- * type: string
- * description: ID del turno
- * requestBody:
- * required: true
- * content:
- * application/json:
- * schema:
- * type: object
- * required:
- * - idMedico
- * properties:
- * idMedico:
- * type: string
- * description: Indica el id del medico
- * responses:
- * 200:
- * description: Turno modificado exitosamente
- * 400:
- * description: Error de validación
- * 404:
- * description: Turno no encontrado
- * 409:
- * description: No existe una propuesta pendiente o el estado no permite responderla
+ *   post:
+ *     summary: Reservar un turno disponible
+ *     description: Permite a un paciente reservar un turno que se encuentre en estado DISPONIBLE. Se calcula el costo según el plan del paciente.
+ *     tags:
+ *       - Turnos - Acciones Paciente
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del paciente que realiza la reserva.
+ *       - in: path
+ *         name: turnoId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del turno a reservar.
+ *     responses:
+ *       201:
+ *         description: Turno reservado exitosamente.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 stat:
+ *                   type: string
+ *                   example: success
+ *                 data:
+ *                   $ref: '#/components/schemas/Turno'
+ *       404:
+ *         description: El turno o el paciente no existen.
+ *       409:
+ *         description: El turno ya no está disponible (CONFLICT).
+ *
+ *   get:
+ *     summary: Consultar historial de un turno
+ *     description: Devuelve el historial de cambios de estado de un turno específico, siempre que pertenezca al paciente.
+ *     tags:
+ *       - Turnos - Acciones Paciente
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del paciente.
+ *       - in: path
+ *         name: turnoId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del turno a consultar.
+ *     responses:
+ *       200:
+ *         description: Historial de estados obtenido.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 stat:
+ *                   type: string
+ *                   example: success
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       estado:
+ *                         type: string
+ *                       fechaHoraIngreso:
+ *                         type: string
+ *                         format: date-time
+ *                       usuario:
+ *                         type: string
+ *                       motivo:
+ *                         type: string
+ *       404:
+ *         description: Turno no encontrado o no pertenece al paciente.
+ *
+ *   delete:
+ *     summary: Cancelar un turno reservado
+ *     description: Permite al paciente cancelar un turno. La cancelación debe ser con al menos 1 hora de anticipación respecto a la fecha del turno.
+ *     tags:
+ *       - Turnos - Acciones Paciente
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del paciente.
+ *       - in: path
+ *         name: turnoId
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del turno a cancelar.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - motivo
+ *             properties:
+ *               motivo:
+ *                 type: string
+ *                 description: Razón de la cancelación.
+ *                 example: "No puedo asistir por motivos personales"
+ *     responses:
+ *       204:
+ *         description: Turno cancelado exitosamente (No Content).
+ *       400:
+ *         description: El turno no puede cancelarse (LATE_CANCELLATION - menos de 1 hora).
+ *       404:
+ *         description: Turno no encontrado.
+ *       409:
+ *         description: El turno ya se encuentra en estado CANCELADO.
  */
 router.route('/:turnoId')
 	.all(validateId('turnoId'))
