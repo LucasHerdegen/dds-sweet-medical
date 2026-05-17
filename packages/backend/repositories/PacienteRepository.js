@@ -1,3 +1,4 @@
+import { Paciente } from '../mongoose-schemas/usuarios/pacienteSchema.js';
 import { PacienteMapper } from './mappers/PacienteMapper.js';
 
 export class PacienteRepository
@@ -7,13 +8,13 @@ export class PacienteRepository
 
 	constructor(pacienteModel)
 	{
-		this.pacienteModel = pacienteModel;
+		this.pacienteModel = Paciente;
 	}
 
 	getById = async id =>
 	{
 		const documentoMongo = await this.pacienteModel.findById(id)
-			.populate('plan obraSocial')
+			.populate('usuario plan obraSocial')
 			.lean();
 
 		return PacienteMapper.toDomain(documentoMongo);

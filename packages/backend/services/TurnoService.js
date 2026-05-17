@@ -44,12 +44,12 @@ export class TurnoService
 
 		const cambioFecha = new PropuestaFechaTurno(datosCambio.fechaPropuesta, proupuestoPor, confirmador);
 
-		if(!turno.proponerFechaModificacion(cambioFecha))
+		if (!turno.proponerFechaModificacion(cambioFecha))
 			return {
 				success: false,
 				reason: 'BAD_REQUEST',
 				message: 'Existen propuestas abiertas por el otro usuario'
-			}
+			};
 
 		const data = await this.turnoRepository.guardarTurno(turno);
 
@@ -120,7 +120,7 @@ export class TurnoService
 		if (!turno)
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
 
-		const paciente = await this.pacienteRepository.obtenerPaciente(idPaciente);
+		const paciente = await this.pacienteRepository.getById(idPaciente);
 
 		if (!paciente)
 			return { success: false, reason: 'NOT_FOUND', message: `El paciente con id ${idPaciente} no fue encontrado` };

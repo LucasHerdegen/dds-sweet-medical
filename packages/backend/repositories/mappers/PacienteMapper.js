@@ -1,4 +1,7 @@
 import { Paciente } from '../../models/usuarios/Paciente.js';
+import { ObraSocialMapper } from './ObraSocialMapper.js';
+import { PlanMapper } from './PlanMapper.js';
+import { UsuarioMapper } from './UsuarioMapper.js';
 
 export class PacienteMapper
 {
@@ -12,19 +15,13 @@ export class PacienteMapper
 			return null;
 
 		const paciente = new Paciente({
-			usuario: documentoMongo.usuario,
+			id: documentoMongo._id.toString() || documentoMongo.id,
+			usuario: UsuarioMapper.toDomain(documentoMongo.usuario),
 			nombre: documentoMongo.nombre,
 			dni: documentoMongo.dni,
-			obraSocial: documentoMongo.obraSocial,
-			plan: documentoMongo.plan
+			obraSocial: ObraSocialMapper.toDomain(documentoMongo.obraSocial),
+			plan: PlanMapper.toDomain(documentoMongo.plan)
 		});
-
-		paciente.id = documentoMongo._id?.toString() || documentoMongo._id;
-		paciente.dni = documentoMongo.dni || null;
-		paciente.obraSocial = documentoMongo.obraSocial || null;
-		paciente.plan = documentoMongo.plan || null;
-		paciente.usuario = documentoMongo.usuario || null;
-		paciente.plan = documentoMongo.plan || null;
 
 		return paciente;
 	}

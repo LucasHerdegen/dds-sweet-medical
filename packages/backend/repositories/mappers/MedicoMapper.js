@@ -5,6 +5,7 @@ import { DisponibilidadHorariaMapper } from './disponibilidadHorariaMapper.js';
 import { EspecialidadMapper } from './EspecialidadMapper.js';
 import { PracticaMapper } from './PracticaMapper.js';
 import { SedeMapper } from './SedeMapper.js';
+import { UsuarioMapper } from './UsuarioMapper.js';
 
 export class MedicoMapper
 {
@@ -19,13 +20,13 @@ export class MedicoMapper
 			return null;
 
 		const medico = new Medico({
-			usuario: documentoMongo.usuario,
+			usuario: UsuarioMapper.toDomain(documentoMongo.usuario),
 			matricula: documentoMongo.matricula,
 			nombre: documentoMongo.nombre
 		});
 
 		medico.id = documentoMongo._id?.toString() || documentoMongo._id;
-		medico.sedes = documentoMongo.sedes.map(SedeMapper.toDomain);
+		medico.sedes = documentoMongo.sedes.map(sede => SedeMapper.toDomain(sede));
 		medico.disponibilidades = documentoMongo.disponibilidades.map(DisponibilidadHorariaMapper.toDomain);
 		medico.especialidades = (documentoMongo.especialidades || []).map(EspecialidadMapper.toDomain);
 		medico.practicas = (documentoMongo.practicas || []).map(PracticaMapper.toDomain);

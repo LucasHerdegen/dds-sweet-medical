@@ -15,7 +15,7 @@ export class DisponibilidadHorariaMapper
 				sede: SedeMapper.toDomain(disponibilidad.sede)
 			}
 		);
-		domainDisponibildad.id = disponibilidad._id.toString();
+		domainDisponibildad.id = disponibilidad._id?.toString() || disponibilidad.id;
 		domainDisponibildad.usado = disponibilidad.usado;
 
 		if (disponibilidad.practica != undefined)

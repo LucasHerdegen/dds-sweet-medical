@@ -1,5 +1,7 @@
 import { CoberturaEspecialidad } from '../coberturas/CoberturaEspecialidad.js';
 import { CoberturaPractica } from '../coberturas/CoberturaPractica.js';
+import { Especialidad } from '../prestaciones/Especialidad.js';
+import { Practica } from '../prestaciones/Practica.js';
 import { NivelCobertura } from './NivelCobertura.js';
 
 export class Plan
@@ -15,8 +17,8 @@ export class Plan
 
 	obtenerCobertura(cobertura)
 	{
-		if (!(cobertura instanceof CoberturaEspecialidad) || !(cobertura instanceof CoberturaPractica))
-			throw new Error('Se esperaba una instancia de CoberturaEspecialidad o CoberturaPractica');
+		if (!(cobertura instanceof Practica) || (cobertura instanceof Especialidad))
+			throw new Error('Se esperaba una instancia de Practica o Especialidad');
 
 		let laCobertura;
 		if (cobertura instanceof CoberturaEspecialidad)
@@ -42,8 +44,7 @@ export class Plan
 
 	calcularCostoFinal(turno)
 	{
-		const servicio = turno.servicio;
-		const nivelCobertura = this.obtenerCobertura(servicio);
+		const nivelCobertura = this.obtenerCobertura(turno.practica);
 		const costoBase = turno.costo;
 		return this.criterioDeCobertura(nivelCobertura, costoBase);
 	}

@@ -4,6 +4,7 @@ import { MedicoMapper } from './MedicoMapper.js';
 import { PacienteMapper } from './PacienteMapper.js';
 import { PracticaMapper } from './PracticaMapper.js';
 import { PropuestaMapper } from './PropuestaMapper.js';
+import { SedeMapper } from './SedeMapper.js';
 
 export class TurnoMapper
 {

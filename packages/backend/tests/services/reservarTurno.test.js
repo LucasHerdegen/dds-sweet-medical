@@ -29,7 +29,7 @@ describe('El paciente quiere reservar un turno', () =>
 	test('Deberia retornar NOT_FOUND como razon si el paciente no se encuentra', async () =>
 	{
 		const mockPacienteRepository = {
-			obtenerPaciente: jest.fn()
+			getById: jest.fn()
 		};
 
 		const mockTurnoRepository = {
@@ -37,7 +37,7 @@ describe('El paciente quiere reservar un turno', () =>
 		};
 
 		mockTurnoRepository.getTurno.mockResolvedValue(idValido);
-		mockPacienteRepository.obtenerPaciente.mockResolvedValue(null);
+		mockPacienteRepository.getById.mockResolvedValue(null);
 		const turnoServices = new TurnoService({
 			turnoRepository: mockTurnoRepository,
 			pacienteRepository: mockPacienteRepository
@@ -59,7 +59,7 @@ describe('El paciente quiere reservar un turno', () =>
 		});
 
 		const mockPacienteRepository = {
-			obtenerPaciente: jest.fn().mockResolvedValue(idValido)
+			getById: jest.fn().mockResolvedValue(idValido)
 		};
 
 		const mockTurnoRepository = {
@@ -95,7 +95,7 @@ describe('El paciente quiere reservar un turno', () =>
 			}
 		};
 		const mockPacienteRepository = {
-			obtenerPaciente: jest.fn().mockResolvedValue(mockPaciente)
+			getById: jest.fn().mockResolvedValue(mockPaciente)
 		};
 
 		const mockTurnoRepository = {

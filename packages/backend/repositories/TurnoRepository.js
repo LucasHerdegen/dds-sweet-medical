@@ -1,5 +1,7 @@
 import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
 import { Turno } from '../models/turnos/Turno.js';
+import { ObraSocial } from '../mongoose-schemas/coberturas/obraSocialSchema.js';
+import { Plan } from '../mongoose-schemas/coberturas/planSchema.js';
 import { TurnoModel } from '../mongoose-schemas/turnos/turnoSchema.js';
 import { Paciente } from '../mongoose-schemas/usuarios/pacienteSchema.js';
 import { TurnoMapper } from './mappers/TurnoMapper.js';
@@ -29,14 +31,18 @@ export class TurnoRepository
 						{ path: 'usuario' },
 						{ path: 'sedes' },
 						{ path: 'especialidades' },
-						{ path: 'practicas' }
+						{ path: 'practicas' },
+						{ path: 'disponibilidades.sede' },
+						{ path: 'disponibilidades.practica' }
 					]
 				},
 				{
 					path: 'paciente',
-					populate: {
-						path: 'usuario'
-					}
+					populate: [
+						{ path: 'usuario' },
+						{ path: 'obraSocial' },
+						{ path: 'plan' }
+					]
 				},
 				'sede',
 				'practica',
@@ -142,14 +148,18 @@ export class TurnoRepository
 					{ path: 'usuario' },
 					{ path: 'sedes' },
 					{ path: 'especialidades' },
-					{ path: 'practicas' }
+					{ path: 'practicas' },
+					{ path: 'disponibilidades.sede' },
+					{ path: 'disponibilidades.practica' }
 				]
 			},
 			{
 				path: 'paciente',
-				populate: {
-					path: 'usuario'
-				}
+				populate: [
+					{ path: 'usuario' },
+					{ path: 'obraSocial' },
+					{ path: 'plan' }
+				]
 			},
 			'sede',
 			'practica',

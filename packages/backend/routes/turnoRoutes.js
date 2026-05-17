@@ -4,10 +4,9 @@ import { validateSchema } from '../middlewares/schemaValidator.js';
 import { validateId } from '../middlewares/validateId.js';
 import { propuestaFechaPatchSchema } from '../zod-schemas/turnosSchemas/propuestaFechaPatchSchema.js';
 import { propuestaFechaPostSchema } from '../zod-schemas/turnosSchemas/propuestaFechaPostSchema.js';
-import { turnoGetSchema } from '../zod-schemas/turnosSchemas/turnoGetSchema.js';
+import { turnoDeleteSchema } from '../zod-schemas/turnosSchemas/turnoDeleteSchema.js';
 import { turnoPatchSchema } from '../zod-schemas/turnosSchemas/turnoPatchSchema.js';
 import { turnoPostSchema } from '../zod-schemas/turnosSchemas/turnoPostSchema.js';
-import { turnoPutSchema } from '../zod-schemas/turnosSchemas/turnoPutSchema.js';
 
 const router = Router({ mergeParams: true });
 
@@ -140,155 +139,138 @@ router.route('/:turnoId/propuesta-fecha/:propuestaId')
 /**
  * @swagger
  * /api/pacientes/{id}/turnos/{turnoId}:
- *   post:
- *     summary: Reservar un turno disponible
- *     description: Permite a un paciente reservar un turno disponible
- *     tags:
- *       - Turnos - Reservas
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del paciente
- *       - in: path
- *         name: turnoId
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del turno a reservar
- *       - in: path
- *         name: pacienteId
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del paciente
- *     responses:
- *       200:
- *         description: Turno reservado exitosamente
- *       400:
- *         description: Error de validación
- *       404:
- *         description: Turno no encontrado
- *       409:
- *         description: Turno ya reservado
- *   get:
- *     summary: Consultar estado de un turno
- *     description: Obtiene el historial de cambios de un turno
- *     tags:
- *       - Turnos - Consultas
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del paciente
- *       - in: path
- *         name: turnoId
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del turno
- *       - in: path
- *         name: pacienteId
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del paciente
- *     responses:
- *       200:
- *         description: Detalles del turno obtenidos
- *       404:
- *         description: Turno no encontrado
- *   delete:
- *     summary: Cancelar un turno
- *     description: Permite cancelar un turno con 1 hora de anticipación
- *     tags:
- *       - Turnos - Reservas
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del paciente
- *       - in: path
- *         name: turnoId
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del turno
- *       - in: path
- *         name: pacienteId
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del paciente
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - motivo
- *             properties:
- *               motivo:
- *                 type: string
- *     responses:
- *       200:
- *         description: Turno cancelado exitosamente
- *       400:
- *         description: Error de validación
- *       409:
- *         description: Turno ya cancelado o muy tarde
- *   patch:
- *     summary: Marcar como realizado un turno
- *     description: Marcar como realizado un turno
- *     tags:
- *       - Turnos - Modificaciones
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del paciente
- *       - in: path
- *         name: turnoId
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del turno
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - idMedico
- *             properties:
- *               idMedico:
- *                 type: string
- *                 description: Indica el id del medico
- *     responses:
- *       200:
- *         description: Turno modificado exitosamente
- *       400:
- *         description: Error de validación
- *       404:
- *         description: Turno no encontrado
- *       409:
- *         description: No existe una propuesta pendiente o el estado no permite responderla
-
+ * post:
+ * summary: Reservar un turno disponible
+ * description: Permite a un paciente reservar un turno disponible
+ * tags:
+ * - Turnos - Reservas
+ * parameters:
+ * - in: path
+ * name: id
+ * required: true
+ * schema:
+ * type: string
+ * description: ID del paciente
+ * - in: path
+ * name: turnoId
+ * required: true
+ * schema:
+ * type: string
+ * description: ID del turno a reservar
+ * responses:
+ * 201:
+ * description: Turno reservado exitosamente
+ * 400:
+ * description: Error de validación
+ * 404:
+ * description: Turno no encontrado
+ * 409:
+ * description: Turno ya reservado
+ * get:
+ * summary: Consultar estado de un turno
+ * description: Obtiene el historial de cambios de un turno
+ * tags:
+ * - Turnos - Consultas
+ * parameters:
+ * - in: path
+ * name: id
+ * required: true
+ * schema:
+ * type: string
+ * description: ID del paciente
+ * - in: path
+ * name: turnoId
+ * required: true
+ * schema:
+ * type: string
+ * description: ID del turno
+ * responses:
+ * 200:
+ * description: Detalles del turno obtenidos
+ * 404:
+ * description: Turno no encontrado
+ * delete:
+ * summary: Cancelar un turno
+ * description: Permite cancelar un turno con 1 hora de anticipación
+ * tags:
+ * - Turnos - Reservas
+ * parameters:
+ * - in: path
+ * name: id
+ * required: true
+ * schema:
+ * type: string
+ * description: ID del paciente
+ * - in: path
+ * name: turnoId
+ * required: true
+ * schema:
+ * type: string
+ * description: ID del turno
+ * requestBody:
+ * required: true
+ * content:
+ * application/json:
+ * schema:
+ * type: object
+ * required:
+ * - motivo
+ * properties:
+ * motivo:
+ * type: string
+ * example: "No puedo, tengo fulbo"
+ * responses:
+ * 204:
+ * description: Turno cancelado exitosamente
+ * 400:
+ * description: Error de validación
+ * 409:
+ * description: Turno ya cancelado o muy tarde
+ * patch:
+ * summary: Marcar como realizado un turno
+ * description: Marcar como realizado un turno
+ * tags:
+ * - Turnos - Modificaciones
+ * parameters:
+ * - in: path
+ * name: id
+ * required: true
+ * schema:
+ * type: string
+ * description: ID del paciente
+ * - in: path
+ * name: turnoId
+ * required: true
+ * schema:
+ * type: string
+ * description: ID del turno
+ * requestBody:
+ * required: true
+ * content:
+ * application/json:
+ * schema:
+ * type: object
+ * required:
+ * - idMedico
+ * properties:
+ * idMedico:
+ * type: string
+ * description: Indica el id del medico
+ * responses:
+ * 200:
+ * description: Turno modificado exitosamente
+ * 400:
+ * description: Error de validación
+ * 404:
+ * description: Turno no encontrado
+ * 409:
+ * description: No existe una propuesta pendiente o el estado no permite responderla
  */
 router.route('/:turnoId')
-	.post(validateSchema(turnoPostSchema), turnoController.reservarTurno)
-	.delete(validateSchema(turnoPutSchema), turnoController.cancelarTurno)
-	.get(validateSchema(turnoGetSchema), turnoController.consultarTurno)
+	.all(validateId('turnoId'))
+	.post(turnoController.reservarTurno)
+	.delete(validateSchema(turnoDeleteSchema), turnoController.cancelarTurno)
+	.get(turnoController.consultarTurno)
 	.patch(validateSchema(turnoPatchSchema), turnoController.marcarRealizadoTurno);
 
 /**
@@ -357,7 +339,6 @@ router.route('/:turnoId')
  *         description: Lista de turnos obtenida
  *       404:
  *         description: Paciente no encontrado
- *   
  */
 router.route('/')
 	.post(validateSchema(turnoPostSchema), turnoController.crearTurno)

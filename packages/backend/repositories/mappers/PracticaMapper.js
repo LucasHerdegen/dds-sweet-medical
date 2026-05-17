@@ -18,6 +18,7 @@ export class PracticaMapper
 			duracionEnMins: documentoMongo.duracionEnMins,
 			costoConsulta: documentoMongo.costoConsulta
 		});
+		practica.id = documentoMongo._id;
 
 		return practica;
 	}

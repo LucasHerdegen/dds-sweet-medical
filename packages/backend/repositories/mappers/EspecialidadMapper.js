@@ -13,6 +13,7 @@ export class EspecialidadMapper
 			return null;
 
 		const especialidad = new Especialidad({
+			id: documentoMongo.id,
 			nombre: documentoMongo.nombre,
 			duracionEnMins: documentoMongo.duracionEnMins,
 			costoConsulta: documentoMongo.costoConsulta
