@@ -14,4 +14,6 @@ router.use('/api/medicos/:id/sedes', sedeRouter);
 
 router.use('/api/pacientes/:id/turnos', turnoRouter);
 
+router.use('/api/medicos/:id/turnos', turnoRouter);
+
 export default router;

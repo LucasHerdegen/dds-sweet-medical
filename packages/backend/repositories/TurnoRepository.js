@@ -1,5 +1,7 @@
 import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
 import { Turno } from '../models/turnos/Turno.js';
+import { ObraSocial } from '../mongoose-schemas/coberturas/obraSocialSchema.js';
+import { Plan } from '../mongoose-schemas/coberturas/planSchema.js';
 import { TurnoModel } from '../mongoose-schemas/turnos/turnoSchema.js';
 import { Paciente } from '../mongoose-schemas/usuarios/pacienteSchema.js';
 import { TurnoMapper } from './mappers/TurnoMapper.js';
@@ -34,9 +36,11 @@ export class TurnoRepository
 				},
 				{
 					path: 'paciente',
-					populate: {
-						path: 'usuario'
-					}
+					populate: [
+						{ path: 'usuario' },
+						{ path: 'obraSocial' },
+						{ path: 'plan' }
+					]
 				},
 				'sede',
 				'practica',
@@ -131,13 +135,12 @@ export class TurnoRepository
 
 		if (!turno.id)
 		{
-			const turnoId = await this.turnoModel.create(
+			const nuevoDoc = await this.turnoModel.create(
 				TurnoMapper.toPersistence(turno)
-			)._id;
+			);
 
-			const nuevoTurno = await this.getTurno(turnoId);
-
-			return TurnoMapper.toDomain(nuevoTurno);
+			// return TurnoMapper.toDomain(nuevoDoc.toObject());
+			return await this.getTurno(nuevoDoc._id);
 		}
 
 		const actualizado = await this.turnoModel.findByIdAndUpdate(
@@ -156,9 +159,11 @@ export class TurnoRepository
 			},
 			{
 				path: 'paciente',
-				populate: {
-					path: 'usuario'
-				}
+				populate: [
+					{ path: 'usuario' },
+					{ path: 'obraSocial' },
+					{ path: 'plan' }
+				]
 			},
 			'sede',
 			'practica',

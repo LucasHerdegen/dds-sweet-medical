@@ -54,9 +54,15 @@ export class Turno
 	{
 		this.estado = nuevoEstado;
 
-		const cambioDeEstado = new CambioEstadoTurno(
-			{ fechaHoraIngreso: new Date(), estado: nuevoEstado, turno: this, usuario: quien, motivo }
-		);
+		const cambioDeEstado = new CambioEstadoTurno({
+			fechaHoraIngreso: new Date(),
+			estado: nuevoEstado,
+			turno: this,
+			usuario: quien,
+			motivo
+		});
+
+		cambioDeEstado.turno = undefined;
 
 		this.historialEstados.push(cambioDeEstado);
 	}

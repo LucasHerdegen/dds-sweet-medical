@@ -4,10 +4,13 @@ export class CambioEstadoTurnoMapper
 {
 	static toDomain = turno => documentHistorial =>
 	{
-		const cambioEstado = new CambioEstadoTurno(documentHistorial);
-		cambioEstado.turno = turno;
-
-		return cambioEstado;
+		return new CambioEstadoTurno({
+			fechaHoraIngreso: documentHistorial.fechaHoraIngreso,
+			estado: documentHistorial.estado,
+			turno: turno,
+			usuario: documentHistorial.usuario || null,
+			motivo: documentHistorial.motivo || ''
+		});
 	};
 
 	/**
@@ -18,7 +21,7 @@ export class CambioEstadoTurnoMapper
 		return {
 			fechaHoraIngreso: estadoTurno.fechaHoraIngreso,
 			estado: estadoTurno.estado,
-			usuario: estadoTurno.usuario?.id,
+			usuario: estadoTurno.usuario?.id || estadoTurno.usuario,
 			motivo: estadoTurno.motivo
 		};
 	}
