@@ -78,9 +78,9 @@ export class DisponibilidadService
 		return { success: true, disponibilidades: nuevoMedico.disponibilidades };
 	};
 
-	obtenerDisponibilidadHoraria = async id =>
+	obtenerDisponibilidadHoraria = async (id, filtros = {}) =>
 	{
-		const medico = await this.medicoRepository.getById(id);
+		const medico = await this.medicoRepository.getById(id, filtros);
 
 		if (!medico)
 			return { success: false, reason: 'NOT_FOUND', message: 'No se encontró el medico con ID ' + id };

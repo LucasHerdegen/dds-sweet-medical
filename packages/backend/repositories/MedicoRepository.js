@@ -42,7 +42,7 @@ export class MedicoRepository
 	 * @param {string} id
 	 * @returns {Promise<Medico | null>}
 	 */
-	getById = async id =>
+	getById = async (id, filtros = {}) =>
 	{
 		const documentoMongo = await this.medicoModel.findById(id).populate(
 			'sedes disponibilidades.sede especialidades practicas disponibilidades.practica disponibilidades.especialidad'
@@ -51,7 +51,14 @@ export class MedicoRepository
 		if (!documentoMongo)
 			return null;
 
-		return MedicoMapper.toDomain(documentoMongo);
+		let medico = MedicoMapper.toDomain(documentoMongo)
+
+		if (filtros.nombreEspecialidad !== undefined)
+			medico.disponibilidades = medico.disponibilidades.filter(d => d.especialidad?.nombre === filtros.nombreEspecialidad);
+		if (filtros.nombrePractica !== undefined)
+			medico.disponibilidades = medico.disponibilidades.filter(d => d.practica?.nombre === filtros.nombrePractica);
+
+		return medico;
 	};
 
 	/**
