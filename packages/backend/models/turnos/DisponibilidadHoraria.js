@@ -2,6 +2,9 @@
  * @author FM
  */
 
+import { Sede } from '../establecimientos/Sede.js';
+import { Especialidad } from '../prestaciones/Especialidad.js';
+import { Practica } from '../prestaciones/Practica.js';
 import { DiaSemana } from './DiaSemana.js';
 
 function toMinutes(horaString)
@@ -19,29 +22,43 @@ function minutesToString(minutosTotales)
 
 export class DisponibilidadHoraria
 {
+	/** @type {string} */ id;
 	/** @type {DiaSemana} */ diaSemana;
 	/** @type {string} */ horaDesde;
 	/** @type {string} */ horaHasta;
+	/** @type {Sede} */ sede;
+	/** @type {boolean} */ usado;
+	/** @type {Especialidad} */ especialidad;
+	/** @type {Practica} */ practica;
 
 	/**
 	 * @param {DiaSemana} diaSemana
 	 * @param {string} horaDesde
 	 * @param {string} horaHasta
+	 * @param {Sede} sede
 	 */
 
-	constructor(diaSemana, horaDesde, horaHasta)
+	constructor({ diaSemana, horaDesde, horaHasta, sede, servicio })
 	{
-		if (!diaSemana || !horaDesde || !horaHasta)
+		if (!diaSemana || !horaDesde || !horaHasta || !sede)
 			throw new Error("Parametros faltantes a la hora de construir la clase 'DisponibilidadHoraria'");
 
 		const diasValidos = Object.values(DiaSemana);
 		if (!diasValidos.includes(diaSemana)) throw new Error(`Dia de semana invalido: ${diaSemana}`);
 
-		if (horaDesde >= horaHasta) throw new Error('La horaDesde debe ser anterior a la horaHasta');
+		// if (horaDesde >= horaHasta) throw new Error('La horaDesde debe ser anterior a la horaHasta');
+
+		if (servicio instanceof Especialidad)
+			this.especialidad = servicio;
+
+		if (servicio instanceof Practica)
+			this.practica = servicio;
 
 		this.diaSemana = diaSemana;
 		this.horaDesde = horaDesde;
 		this.horaHasta = horaHasta;
+		this.sede = sede;
+		this.usado = false;
 	}
 
 	mergearCon(otraDisponibilidad)
@@ -58,12 +75,25 @@ export class DisponibilidadHoraria
 
 	seSuperponeCone(otraDisponibilidad)
 	{
-		return this.diaSemana === otraDisponibilidad.diaSemana
-			&& ((toMinutes(this.horaDesde) <= toMinutes(otraDisponibilidad.horaDesde)
-				&& toMinutes(this.horaHasta) >= toMinutes(otraDisponibilidad.horaDesde))
-				|| (toMinutes(this.horaHasta) >= toMinutes(otraDisponibilidad.horaHasta)
-					&& toMinutes(this.horaDesde) <= toMinutes(otraDisponibilidad.horaHasta))
-				|| (toMinutes(this.horaDesde) <= toMinutes(otraDisponibilidad.horaDesde)
-					&& toMinutes(this.horaHasta) >= toMinutes(otraDisponibilidad.horaHasta)));
+		if (this.diaSemana === otraDisponibilidad.diaSemana)
+		{
+			const desdeA = toMinutes(this.horaDesde);
+			const hastaA = toMinutes(this.horaHasta);
+
+			const desdeB = toMinutes(otraDisponibilidad.horaDesde);
+			const hastaB = toMinutes(otraDisponibilidad.horaHasta);
+
+			return this.diaSemana === otraDisponibilidad.diaSemana
+				&& desdeA < hastaB
+				&& hastaA > desdeB;
+		}
 	}
+
+	obtenerDuracion = () =>
+	{
+		if (this.especialidad instanceof Especialidad)
+			return this.especialidad.duracionEnMins;
+		if (this.practica instanceof Practica)
+			return this.especialidad.duracionEnMins;
+	};
 }

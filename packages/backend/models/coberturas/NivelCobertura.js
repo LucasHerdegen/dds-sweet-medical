@@ -1,5 +1,5 @@
 export const NivelCobertura = Object.freeze({
-    TOTAL: 'total',
-    PARCIAL: 'parcial',
-    NO_CUBIERTA: 'no_cubierta'
+	TOTAL: 'total',
+	PARCIAL: 'parcial',
+	NO_CUBIERTA: 'no_cubierta'
 });

@@ -2,6 +2,7 @@
  * @author FM
  */
 
+import { Usuario } from '../usuarios/Usuario.js';
 import { EstadoTurno } from './EstadoTurno.js';
 
 export class CambioEstadoTurno
@@ -20,18 +21,30 @@ export class CambioEstadoTurno
 	 * @param {string} motivo
 	 */
 
-	constructor(fechaHoraIngreso, estado, turno, usuario = null, motivo = '')
+	constructor({ fechaHoraIngreso, estado, turno, usuario = null, motivo = '' })
 	{
 		if (!fechaHoraIngreso || !estado || !turno)
 			throw new Error("Parametros faltantes a la hora de construir la clase 'CambioEstadoTurno'");
 
 		const estadosValidos = Object.values(EstadoTurno);
-		if (!estadosValidos.includes(estado)) throw new Error(`Estado turno invalido: ${estado}`);
+
+		if (!estadosValidos.includes(estado))
+			throw new Error(`Estado turno invalido: ${estado}`);
 
 		this.fechaHoraIngreso = fechaHoraIngreso;
 		this.estado = estado;
 		this.turno = turno;
 		this.usuario = usuario;
 		this.motivo = motivo;
+	}
+
+	toJSON()
+	{
+		return {
+			fechaHoraIngreso: this.fechaHoraIngreso,
+			estado: this.estado,
+			usuario: this.usuario,
+			motivo: this.motivo
+		};
 	}
 }

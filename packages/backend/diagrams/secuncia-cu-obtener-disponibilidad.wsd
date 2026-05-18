@@ -1,0 +1,29 @@
+@startuml "Caso de uso obtener disponibilidad"
+
+participant User
+
+User -> ControllerDisponibilidad : GET /medico/:id/disponibilidad
+activate ControllerDisponibilidad
+ControllerDisponibilidad -> ServiceDisponibilidad : obtenerDisponibilidad(id : string)
+
+activate ServiceDisponibilidad
+ServiceDisponibilidad -> RepositoryMedico : findById(id : string)
+
+activate RepositoryMedico
+RepositoryMedico --> ServiceDisponibilidad : Medico
+destroy RepositoryMedico
+
+
+ServiceDisponibilidad -> Medico : getDiponibilidades()
+activate Medico 
+Medico --> ServiceDisponibilidad : DisponibilidadHoraria[]
+destroy Medico
+
+ServiceDisponibilidad --> ControllerDisponibilidad : DisponibilidadHorariaOutput[]
+destroy ServiceDisponibilidad 
+
+ControllerDisponibilidad --> User : Disponibilidades
+
+
+
+@enduml

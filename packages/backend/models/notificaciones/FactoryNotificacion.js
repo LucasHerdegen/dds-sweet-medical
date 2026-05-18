@@ -1,8 +1,9 @@
 /**
  * @author TGI
  */
+import { Paciente } from '../usuarios/Paciente.js';
 import { Notificacion } from './Notificacion.js';
-import { Paciente } from './Paciente.js';
+import { TraductorFacade } from './TraductorFacade.js';
 
 export class FactoryNotificacion
 {
@@ -10,9 +11,13 @@ export class FactoryNotificacion
 	 * @param {Turno} turno
 	 * @param {Usuario} destinatario
 	 * @param {Usuario} remitente
+	 * @param {import('./TraductorFacade.js').TraductorFacade}
 	 */
-	// poder cambiar el mensaje segun el estado --> listo
-	// que pasaria si despues quiero cambiar el idioma de la notificacion?
+
+	constructor(traductor)
+	{
+		this.traductor = traductor;
+	}
 
 	crearSegunEstadoTurno(turno, destinatario, remitente)
 	{
@@ -36,23 +41,65 @@ export class FactoryNotificacion
 
 	mensajesPaciente = {
 		reservado: turno =>
-			`Tu turno ha sido reservado para ${turno.fechaHora.toLocaleString()}, en la sede ${turno.sede.nombre} con el medico ${turno.medico.nombreUsuario}, id del turno: ${turno.id}`,
+			this.traductor.traducir('paciente.reservado', {
+				fechaHora: turno.fechaHora.toLocaleString(),
+				sede: turno.sede.nombre,
+				medico: turno.medico.nombreUsuario,
+				id: turno.id
+			}),
 		confirmado: turno =>
-			`Tu turno está confirmado para ${turno.fechaHora.toLocaleString()}, en la sede ${turno.sede.nombre} con el medico ${turno.medico.nombreUsuario}, id del turno: ${turno.id}`,
+			this.traductor.traducir('paciente.confirmado', {
+				fechaHora: turno.fechaHora.toLocaleString(),
+				sede: turno.sede.nombre,
+				medico: turno.medico.nombreUsuario,
+				id: turno.id
+			}),
 		cancelado: turno =>
-			`Tu turno para la fecha ${turno.fechaHora.toLocaleString()} ha sido cancelado, id del turno: ${turno.id}`,
+			this.traductor.traducir('paciente.cancelado', {
+				fechaHora: turno.fechaHora.toLocaleString(),
+				id: turno.id
+			}),
 		realizado: turno =>
-			`Tu consulta para la fecha ${turno.fechaHora.toLocaleString()} ha sido completada, id del turno: ${turno.id}`
+			this.traductor.traducir('paciente.realizado', {
+				fechaHora: turno.fechaHora.toLocaleString(),
+				id: turno.id
+			}),
+		pendiente: turno =>
+			this.traductor.traducir('paciente.pendiente', {
+				fechaHora: turno.fechaHora.toLocaleString(),
+				id: turno.id
+			})
 	};
 
 	mensajesMedico = {
 		reservado: turno =>
-			`Nuevo turno con ${turno.paciente.nombreUsuario}, en la sede ${turno.sede.nombre} para la fecha ${turno.fechaHora.toLocaleString()}, id del turno: ${turno.id}`,
+			this.traductor.traducir('medico.reservado', {
+				fechaHora: turno.fechaHora.toLocaleString(),
+				sede: turno.sede.nombre,
+				paciente: turno.paciente.nombreUsuario,
+				id: turno.id
+			}),
 		confirmado: turno =>
-			`Turno confirmado con ${turno.paciente.nombreUsuario}, en la sede ${turno.sede.nombre} para la fecha ${turno.fechaHora.toLocaleString()}, id del turno: ${turno.id}`,
+			this.traductor.traducir('medico.confirmado', {
+				fechaHora: turno.fechaHora.toLocaleString(),
+				sede: turno.sede.nombre,
+				paciente: turno.paciente.nombreUsuario,
+				id: turno.id
+			}),
 		cancelado: turno =>
-			`Turno para la fecha ${turno.fechaHora.toLocaleString()} ha sido cancelado, id del turno: ${turno.id}`,
+			this.traductor.traducir('medico.cancelado', {
+				fechaHora: turno.fechaHora.toLocaleString(),
+				id: turno.id
+			}),
 		realizado: turno =>
-			`Consulta de la fecha ${turno.fechaHora.toLocaleString()} ha sido realizada, id del turno: ${turno.id}`
+			this.traductor.traducir('medico.realizado', {
+				fechaHora: turno.fechaHora.toLocaleString(),
+				id: turno.id
+			}),
+		pendiente: turno =>
+			this.traductor.traducir('medico.pendiente', {
+				fechaHora: turno.fechaHora.toLocaleString(),
+				id: turno.id
+			})
 	};
 }

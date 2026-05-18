@@ -1,0 +1,6 @@
+@startuml "Caso de uso modificar disponibilidad horaria"
+
+participant User
+
+
+@enduml

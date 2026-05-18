@@ -3,7 +3,7 @@
  * @author LH
  */
 
-import { Especialidad } from './Especialidad';
+import { Especialidad } from '../prestaciones/Especialidad.js';
 
 export class CoberturaEspecialidad
 {

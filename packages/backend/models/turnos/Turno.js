@@ -1,9 +1,10 @@
-import { Especialidad } from '../Especialidad.js';
+import { Especialidad } from '../prestaciones/Especialidad.js';
+import { Practica } from '../prestaciones/Practica.js';
+import { Medico } from '../usuarios/Medico.js';
+import { Paciente } from '../usuarios/Paciente.js';
 import { CambioEstadoTurno } from './CambioEstadoTurno.js';
 import { EstadoTurno } from './EstadoTurno.js';
-import { Medico } from './Medico.js';
-import { Paciente } from './Paciente.js';
-import { Practica } from './Practica.js';
+import { PropuestaFechaTurno } from './PropuestaFechaTurno.js';
 
 export class Turno
 {
@@ -17,28 +18,11 @@ export class Turno
 	/** @type {CambioEstadoTurno[]} */ historialEstados;
 	/** @type {Especialidad} */ especialidad;
 	/** @type {number} */ costo;
-	// un turno puede ser por una practica o una especialidad (excluyente) : Realizado
+	/** @type {PropuestaFechaTurno[]} */ propuestasFecha;
 
-	constructor({ medico, paciente, fechaHora, sede, practica, especialidad })
+	constructor({ medico, fechaHora, sede, servicio })
 	{
-		if (!(medico instanceof Medico) || !(paciente instanceof Paciente) || !(fechaHora instanceof Date))
-			throw new Error('Parámetros faltantes a la hora de construir Turno');
-		if (practica instanceof Practica)
-		{
-			this.practica = practica;
-			this.costo = practica.costo;
-		}
-		if (especialidad instanceof Especialidad)
-		{
-			this.especialidad = especialidad;
-			this.costo = especialidad.costoConsulta;
-		} else
-		{
-			throw new Error('No se asigno ni una practica ni una especialidad al turno');
-		}
-
 		this.medico = medico;
-		this.paciente = paciente;
 		this.fechaHora = fechaHora;
 		this.sede = sede;
 
@@ -46,9 +30,21 @@ export class Turno
 		this.historialEstados = [
 			new CambioEstadoTurno({ fechaHoraIngreso: new Date(), estado: EstadoTurno.DISPONIBLE, turno: this })
 		];
+
+		if (servicio instanceof Especialidad)
+		{
+			this.especialidad = servicio;
+			this.costo = servicio.costo;
+		}
+		if (servicio instanceof Practica)
+		{
+			this.practica = servicio;
+			this.costo = servicio.costo;
+		}
+
+		this.propuestasFecha = [];
 	}
-	// puede guardar ya un estado inicial cuando se crea y setear de default el estado como disponible : Realizado
-	// Crear una notificación a la hora de actualizar el estado
+
 	/**
 	 * @param {EstadoTurno} nuevoEstado
 	 * @param {Usuario} quien
@@ -60,12 +56,69 @@ export class Turno
 
 		const cambioDeEstado = new CambioEstadoTurno({
 			fechaHoraIngreso: new Date(),
-			estado: EstadoTurno.DISPONIBLE,
+			estado: nuevoEstado,
 			turno: this,
 			usuario: quien,
-			motivo: motivo
+			motivo
 		});
 
 		this.historialEstados.push(cambioDeEstado);
+	}
+
+	proponerFechaModificacion(propuestaFecha)
+	{
+		if (
+			this.propuestasFecha?.some(p =>
+				p.propuestoPor._id.toString() !== propuestaFecha.propuestoPor._id.toString() && p.pendiente
+			)
+		)
+		{
+			return false;
+		}
+		this.actualizarEstado(EstadoTurno.PENDIENTE, propuestaFecha.propuestoPor, 'Solicitud de cambio de fecha');
+		this.propuestasFecha.push(propuestaFecha);
+		return true;
+	}
+
+	eliminarPropuestaModificacion(id)
+	{
+		const user = this.propuestasFecha.find(p => p.id == id).propuestoPor;
+		this.propuestasFecha = this.propuestasFecha.filter(p => p.id != id);
+		if (this.propuestasFecha.length == 0)
+			this.actualizarEstado(EstadoTurno.CONFIRMADO, user, 'Eliminacion de solicitudes de cambio de fecha');
+	}
+
+	aceptarFechaModificacion(id)
+	{
+		const propuesta = this.propuestasFecha.find(p => p.id == id);
+		propuesta.cerrar(true);
+		this.fechaHora = propuesta.fechaPropuesta;
+		this.actualizarEstado(EstadoTurno.CONFIRMADO, propuesta.confirmador, 'Solicitud de cambio de fecha aceptado');
+		this.propuestasFecha.filter(p => p.pendiente).forEach(p => p.cerrar(false));
+	}
+
+	rechazarFechaModificacion(id)
+	{
+		this.propuestasFecha.find(p => p.id == id).cerrar(false);
+	}
+
+	verificarCondicionParaCancelar(ahora)
+	{
+		const unaHoraEnMs = 60 * 60 * 1000;
+
+		const diferencia = this.fechaHora.getTime() - ahora.getTime();
+
+		return diferencia < unaHoraEnMs;
+	}
+
+	calcularCosto(cobertura)
+	{
+		if (cobertura == 'total')
+		{
+			this.costo = 0;
+		} else if (cobertura == 'parcial')
+		{
+			this.costo = this.practica.costo * 0.5;
+		}
 	}
 }

@@ -12,29 +12,29 @@ export class Especialidad
 	nombre;
 
 	/** @type {number} */
-	duracionTurnoEnMins;
+	duracionEnMins;
 
 	/** @type {number} */
-	costoConsulta;
+	costo;
 
 	/**
 	 * @param {string} nombre
-	 * @param {number} duracionTurnoEnMins
+	 * @param {number} duracionEnMins
 	 * @param {number} costoConsulta
 	 */
-	constructor(nombre, duracionTurnoEnMins, costoConsulta)
+	constructor({ nombre, duracionEnMins, costoConsulta })
 	{
-		this.validate(nombre, duracionTurnoEnMins, costoConsulta);
+		this.validate(nombre, duracionEnMins, costoConsulta);
 
 		this.nombre = nombre;
-		this.duracionTurnoEnMins = duracionTurnoEnMins;
-		this.costoConsulta = costoConsulta;
+		this.duracionEnMins = duracionEnMins;
+		this.costo = costoConsulta;
 	}
 
-	validate(nombre, duracionTurnoEnMins, costoConsulta)
+	validate(nombre, duracionEnMins, costoConsulta)
 	{
 		if (
-			typeof nombre != 'string' || typeof duracionTurnoEnMins != 'number'
+			typeof nombre != 'string' || typeof duracionEnMins != 'number'
 			|| typeof costoConsulta != 'number'
 		)
 			throw new Error('Parametros invalidos a la hora de construir una instacia de Especialidad');

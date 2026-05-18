@@ -1,0 +1,382 @@
+import { success } from 'zod';
+import { Plan } from '../models/coberturas/Plan.js';
+import { Especialidad } from '../models/prestaciones/Especialidad.js';
+import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
+import { PropuestaFechaTurno } from '../models/turnos/PropuestaFechaTurno.js';
+import { Turno } from '../models/turnos/Turno.js';
+import { Paciente } from '../models/usuarios/Paciente.js';
+import { PacienteRepository } from '../repositories/PacienteRepository.js';
+import { TurnoRepository } from '../repositories/TurnoRepository.js';
+import { UsuarioRepository } from '../repositories/UsuarioRepository.js';
+
+export class TurnoService
+{
+	constructor(
+		{
+			turnoRepository = new TurnoRepository(),
+			pacienteRepository = new PacienteRepository(),
+			usuarioRepository = new UsuarioRepository()
+		} = {}
+	)
+	{
+		this.turnoRepository = turnoRepository;
+		this.pacienteRepository = pacienteRepository;
+		this.usuarioRepository = usuarioRepository;
+	}
+
+	crearCambioFecha = async (pacienteId, turnoId, datosCambio) =>
+	{
+		const turno = await this.turnoRepository.getTurno(turnoId);
+
+		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
+
+		const proupuestoPor = await this.usuarioRepository.getUser(datosCambio.usuario);
+
+		if (!proupuestoPor)
+			return {
+				success: false,
+				reason: 'NOT_FOUND',
+				message: `El usuario con id ${datosCambio.usuario} no fue encontrado.`
+			};
+
+		const confirmador = proupuestoPor == turno.medico.usuario ? turno.paciente.usuario : turno.medico.usuario;
+
+		const cambioFecha = new PropuestaFechaTurno(datosCambio.fechaPropuesta, proupuestoPor, confirmador);
+
+		if (!turno.proponerFechaModificacion(cambioFecha))
+			return {
+				success: false,
+				reason: 'BAD_REQUEST',
+				message: 'Existen propuestas abiertas por el otro usuario'
+			};
+
+		const data = await this.turnoRepository.guardarTurno(turno);
+
+		return { success: true, data };
+	};
+
+	modificarCambioFecha = async (pacienteId, turnoId, propuestaId, datosCambio) =>
+	{
+		const turno = await this.turnoRepository.getTurno(turnoId);
+
+		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
+
+		if (datosCambio.aceptado)
+		{
+			turno.aceptarFechaModificacion(propuestaId);
+		} else
+		{
+			turno.rechazarFechaModificacion(propuestaId);
+		}
+
+		const data = await this.turnoRepository.guardarTurno(turno);
+
+		return { success: true, data };
+	};
+
+	eliminarPropuestaFecha = async (pacienteId, turnoId, propuestaId) =>
+	{
+		const turno = await this.turnoRepository.getTurno(turnoId);
+
+		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
+
+		turno.eliminarPropuestaModificacion(propuestaId);
+
+		const data = this.turnoRepository.guardarTurno(turno);
+
+		return { success: true, data };
+	};
+
+	marcarRealizadoTurno = async (pacienteId, turnoId, medicoId) =>
+	{
+		const turnoExistente = await this.turnoRepository.getTurno(turnoId);
+
+		if (
+			!turnoExistente || !this.validarTurnoPertenecePaciente(turnoExistente, pacienteId)
+			|| turnoExistente.medico.id !== medicoId
+		)
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
+
+		turnoExistente.actualizarEstado(
+			EstadoTurno.REALIZADO,
+			turnoExistente.medico.usuario,
+			'El turno fue realizado con éxito'
+		);
+
+		const data = await this.turnoRepository.guardarTurno(turnoExistente);
+
+		// console.log(data);
+
+		return { success: true, data };
+	};
+
+	async reservarElTurno(idTurno, idPaciente)
+	{
+		const turno = await this.turnoRepository.getTurno(idTurno);
+
+		if (!turno)
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
+
+		const paciente = await this.pacienteRepository.getById(idPaciente);
+
+		if (!paciente)
+			return { success: false, reason: 'NOT_FOUND', message: `El paciente con id ${idPaciente} no fue encontrado` };
+
+		return await this.guardarReserva(turno, paciente);
+	}
+
+	async guardarReserva(turno, paciente)
+	{
+		const estaDisponible = this.verificarDisponibilidadTurno(turno);
+		if (!estaDisponible)
+		{
+			return { success: false, reason: 'CONFLICT', message: `El turno con id ${turno.id} ya fue reservado` };
+		}
+
+		turno.costo = paciente.plan.calcularCostoFinal(turno);
+
+		turno.actualizarEstado(EstadoTurno.RESERVADO, paciente.id, 'Reserva confirmada');
+
+		await this.turnoRepository.guardarTurno(turno);
+
+		return { success: true, data: turno };
+	}
+
+	async cancelarElTurno(idTurno, idPaciente, motivo)
+	{
+		const turno = await this.turnoRepository.getTurno(idTurno);
+
+		if (!turno || !this.validarTurnoPertenecePaciente(turno, idPaciente))
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
+
+		const yaEstaCancelado = this.verificarEstadoParaCancelar(turno);
+
+		if (yaEstaCancelado)
+		{
+			return { success: false, reason: 'CONFLICT', message: `El turno con id ${idTurno} ya fue cancelado` };
+		}
+
+		const ahora = new Date();
+		const sobreLaHora = turno.verificarCondicionParaCancelar(ahora);
+
+		if (sobreLaHora)
+		{
+			return {
+				success: false,
+				reason: 'LATE_CANCELLATION',
+				message: `El turno con id ${idTurno} no se puede cancelar con menos de 1 hora de anticipacion`
+			};
+		}
+
+		turno.actualizarEstado(EstadoTurno.CANCELADO, idPaciente, motivo);
+
+		await this.turnoRepository.guardarTurno(turno);
+
+		return { success: true, data: turno };
+	}
+
+	async consultarElTurno(idPaciente, idTurno)
+	{
+		const turno = await this.turnoRepository.getTurno(idTurno);
+
+		if (!turno || !this.validarTurnoPertenecePaciente(turno, idPaciente))
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
+
+		return { success: true, data: turno.historialEstados };
+	}
+
+	async obtenerTodos(filtros = {})
+	{
+		const turnos = await this.turnoRepository.getTurnos(filtros);
+
+		return { success: true, data: turnos };
+	}
+
+	async obtenerPorCriterio({ numeroDePagina = 1, cantidadPorPagina = 10, criterio, pacienteId })
+	{
+		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
+
+		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorCriterio(
+			criterio,
+			numeroDePagina,
+			cantidadPorPagina,
+			pacienteId
+		);
+		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
+		if (totalTurnos == 0)
+		{
+			this.throwError(`No se han encontrado turnos para el criterio ${criterio}`, 404);
+		}
+		return {
+			turnos,
+			numeroDePagina,
+			cantidadPorPagina,
+			totalPaginas,
+			totalTurnos
+		};
+	}
+
+	async obtenerPorRangoDeFechas({ numeroDePagina = 1, cantidadPorPagina = 10, inicio, fin, pacienteId })
+	{
+		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
+
+		if (inicio === undefined || fin === undefined)
+		{
+			this.throwError('Debe especificar un rango de fechas.', 400);
+		} else if (new Date(inicio) > new Date(fin))
+		{
+			this.throwError('La fecha de inicio debe ser anterior a la fecha de fin.', 400);
+		}
+
+		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorRangoDeFechas(
+			inicio,
+			fin,
+			numeroDePagina,
+			cantidadPorPagina,
+			pacienteId
+		);
+
+		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
+
+		if (totalTurnos === 0)
+		{
+			this.throwError(`No se han encontrado turnos en el rango de fechas ${inicio} a ${fin}.`, 404);
+		}
+
+		return {
+			turnos,
+			numeroDePagina,
+			cantidadPorPagina,
+			totalPaginas,
+			totalTurnos
+		};
+	}
+
+	async crearTurno(datosTurno)
+	{
+		this.validarDatosTurno(datosTurno);
+
+		const turno = new Turno({
+			medico: datosTurno.medico,
+			paciente: datosTurno.paciente,
+			sede: datosTurno.sede,
+			practica: datosTurno.practica,
+			especialidad: datosTurno.especialidad,
+			fechaHora: new Date(datosTurno.fechaHora)
+		});
+
+		await this.turnoRepository.guardarTurno(turno);
+		return turno;
+	}
+
+	async cancelarTurnoMedico(idMedico, idTurno, motivo)
+	{
+		const turno = await this.turnoRepository.getTurno(idTurno);
+
+		if (!turno || !this.validarTurnoPerteneceMedico(turno, idMedico))
+		{
+			return {
+				success: false,
+				reason: 'NOT_FOUND',
+				message: `El turno con id ${idTurno} no fue encontrado para el medico`
+			};
+		}
+		const yaEstaCancelado = this.verificarEstadoParaCancelar(turno);
+		if (yaEstaCancelado)
+			return { success: false, reason: 'CONFLICT', message: `El turno con id ${idTurno} ya fue cancelado` };
+
+		const ahora = new Date();
+		const sobreLaHora = turno.verificarCondicionParaCancelar(ahora);
+
+		if (sobreLaHora)
+			return {
+				success: false,
+				reason: 'LATE_CANCELLATION',
+				message: `El turno con id ${idTurno} no se puede cancelar con menos de 1 hora de anticipacion`
+			};
+
+		turno.actualizarEstado(EstadoTurno.CANCELADO, idMedico, motivo);
+
+		await this.turnoRepository.guardarTurno(turno);
+		// ver lo de notificar a la contraparte
+		return { success: true, data: turno };
+	}
+
+	validarPaginacion(numeroDePagina, cantidadPorPagina)
+	{
+		if (numeroDePagina <= 0 || !Number.isInteger(numeroDePagina))
+		{
+			this.throwError('El numero de página debe ser mayor a 0.', 400);
+		}
+		if (cantidadPorPagina <= 0 || !Number.isInteger(cantidadPorPagina))
+		{
+			this.throwError('La cantidad por página debe ser mayor a 0.', 400);
+		}
+	}
+
+	validarDatosTurno({ medico, paciente, sede, practica, especialidad })
+	{
+		if (medico === undefined)
+		{
+			this.throwError('Debe especificar un medico.', 400);
+		}
+		if (paciente === undefined)
+		{
+			this.throwError('Debe especificar un paciente.', 400);
+		}
+		if (sede === undefined)
+		{
+			this.throwError('Debe especificar una sede.', 400);
+		}
+		if (practica === undefined)
+		{
+			this.throwError('Debe especificar una practica.', 400);
+		}
+		if (especialidad == undefined)
+		{
+			this.throwError('Debe especificar una practica.', 400);
+		}
+	}
+
+	validarTurnoPertenecePaciente(turno, idPaciente)
+	{
+		return turno.paciente?.id === idPaciente;
+	}
+
+	validarTurnoPerteneceMedico(turno, idMedico)
+	{
+		return turno.medico?.id?.toString() === idMedico.toString();
+	}
+
+	throwError(mensaje, codigoError)
+	{
+		const error = new Error(mensaje);
+		error.status = codigoError;
+		throw error;
+	}
+
+	verificarDisponibilidadTurno(turno)
+	{
+		return turno.estado === EstadoTurno.DISPONIBLE;
+	}
+
+	verificarEstadoParaCancelar(turno)
+	{
+		return turno.estado === EstadoTurno.CANCELADO;
+	}
+
+	async getTurnosPaciente(pacienteId)
+	{
+		const paciente = await this.pacienteRepository.getById(pacienteId);
+
+		if (!paciente)
+			return { success: false, reason: 'NOT_FOUND', message: `El paciente con id ${pacienteId} no fue encontrado` };
+
+		const data = await this.turnoRepository.obtenerPorCriterio({ paciente: paciente.id });
+
+		return { success: true, data };
+	}
+}
