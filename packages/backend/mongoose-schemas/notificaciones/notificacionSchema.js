@@ -7,6 +7,8 @@ const notificacionSchema = new mongoose.Schema({
 	fechaHoraCreacion: { type: Date, default: Date.now },
 	fechaHoraLeida: { type: Date },
 	leida: { type: Boolean, default: false }
+}, {
+	collection: 'notificaciones'
 });
 
 export const Notificacion = mongoose.model('Notificacion', notificacionSchema);
