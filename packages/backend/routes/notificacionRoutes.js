@@ -17,6 +17,7 @@ const router = Router({ mergeParams: true });
  *         description: ID del usuario
  *         schema:
  *           type: string
+ *
  *       - in: query
  *         name: page
  *         required: false
@@ -24,6 +25,7 @@ const router = Router({ mergeParams: true });
  *         schema:
  *           type: integer
  *           default: 1
+ *
  *       - in: query
  *         name: limit
  *         required: false
@@ -31,9 +33,20 @@ const router = Router({ mergeParams: true });
  *         schema:
  *           type: integer
  *           default: 10
+ *
+ *       - in: query
+ *         name: sort
+ *         required: false
+ *         description: Ordenar notificaciones por fecha
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *           default: desc
+ *
  *     responses:
  *       200:
  *         description: Lista de notificaciones pendientes con metadata de paginacion
+ *
  *       404:
  *         description: No hay notificaciones nuevas
  */
@@ -52,6 +65,7 @@ router.route('/unread').get(validateId('id'), notificacionController.getUnreadNo
  *         description: ID del usuario
  *         schema:
  *           type: string
+ *
  *       - in: query
  *         name: page
  *         required: false
@@ -59,6 +73,7 @@ router.route('/unread').get(validateId('id'), notificacionController.getUnreadNo
  *         schema:
  *           type: integer
  *           default: 1
+ *
  *       - in: query
  *         name: limit
  *         required: false
@@ -66,6 +81,16 @@ router.route('/unread').get(validateId('id'), notificacionController.getUnreadNo
  *         schema:
  *           type: integer
  *           default: 10
+ *
+ *       - in: query
+ *         name: sort
+ *         required: false
+ *         description: Ordenar notificaciones por fecha
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *           default: desc
+ *
  *     responses:
  *       200:
  *         description: Lista de notificaciones leidas con metadata de paginacion

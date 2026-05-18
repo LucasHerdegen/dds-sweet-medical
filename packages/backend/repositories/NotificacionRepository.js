@@ -17,9 +17,11 @@ export class NotificacionRepository
 	 * @returns {Promise<Notificacion[] | null>}
 	 */
 
-	getUnreadByUserId = async (id, page, limit) =>
+	getUnreadByUserId = async (id, page, limit, sort = 'desc') =>
 	{
 		const skip = (page - 1) * limit;
+
+		const order = sort === 'asc' ? 1 : -1;
 
 		const notificacionesMongo = await this.notificacionModel.find({
 			destinatario: id,
@@ -28,7 +30,7 @@ export class NotificacionRepository
 			.populate('remitente', 'nombreUsuario')
 			.skip(skip)
 			.limit(limit)
-			.sort({ fechaHoraCreacion: -1 })
+			.sort({ fechaHoraCreacion: order })
 			.lean();
 
 		// if (!notificacionesMongo || notificacionesMongo.length === 0) return null;
@@ -44,9 +46,11 @@ export class NotificacionRepository
 	 * @returns {Promise<Notificacion[] | null>}
 	 */
 
-	getReadByUserId = async (id, page, limit) =>
+	getReadByUserId = async (id, page, limit, sort = 'desc') =>
 	{
 		const skip = (page - 1) * limit;
+
+		const order = sort === 'asc' ? 1 : -1;
 
 		const notificacionesMongo = await this.notificacionModel.find({
 			destinatario: id,
@@ -55,7 +59,7 @@ export class NotificacionRepository
 			.populate('remitente', 'nombreUsuario')
 			.skip(skip)
 			.limit(limit)
-			.sort({ fechaHoraCreacion: -1 })
+			.sort({ fechaHoraCreacion: order })
 			.lean();
 
 		// if (!notificacionesMongo || notificacionesMongo.length === 0) return null;

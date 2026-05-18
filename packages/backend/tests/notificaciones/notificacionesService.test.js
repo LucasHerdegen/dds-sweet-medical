@@ -40,6 +40,7 @@ describe('Capa de Service: Notificacion', () =>
 					totalNotificaciones: 2
 				})
 			};
+
 			const service = new NotificacionService(mockRepo);
 
 			const resultado = await service.getUnreadNotifications(idDestinatario, 1, 10);
@@ -53,7 +54,7 @@ describe('Capa de Service: Notificacion', () =>
 			expect(resultado.paginacion.totalPaginas).toBe(1);
 			expect(resultado.paginacion.paginaActual).toBe(1);
 			expect(resultado.paginacion.limitePorPagina).toBe(10);
-			expect(mockRepo.getUnreadByUserId).toHaveBeenCalledWith(idDestinatario, 1, 10);
+			expect(mockRepo.getUnreadByUserId).toHaveBeenCalledWith(idDestinatario, 1, 10, 'desc');
 		});
 
 		test('Debe devolver NOT_FOUND si no hay notificaciones no leidas', async () =>
@@ -64,6 +65,7 @@ describe('Capa de Service: Notificacion', () =>
 					totalNotificaciones: 0
 				})
 			};
+
 			const service = new NotificacionService(mockRepo);
 
 			const resultado = await service.getUnreadNotifications(idDestinatario, 1, 10);
@@ -96,8 +98,8 @@ describe('Capa de Service: Notificacion', () =>
 					totalNotificaciones: 1
 				})
 			};
-			const service = new NotificacionService(mockRepo);
 
+			const service = new NotificacionService(mockRepo);
 			const resultado = await service.getReadNotifications(idDestinatario, 1, 10);
 
 			expect(resultado.success).toBe(true);
@@ -108,7 +110,7 @@ describe('Capa de Service: Notificacion', () =>
 			expect(resultado.paginacion.totalPaginas).toBe(1);
 			expect(resultado.paginacion.paginaActual).toBe(1);
 			expect(resultado.paginacion.limitePorPagina).toBe(10);
-			expect(mockRepo.getReadByUserId).toHaveBeenCalledWith(idDestinatario, 1, 10);
+			expect(mockRepo.getReadByUserId).toHaveBeenCalledWith(idDestinatario, 1, 10, 'desc');
 		});
 
 		test('Debe devolver NOT_FOUND si no hay notificaciones leidas', async () =>
@@ -119,6 +121,7 @@ describe('Capa de Service: Notificacion', () =>
 					totalNotificaciones: 0
 				})
 			};
+
 			const service = new NotificacionService(mockRepo);
 
 			const resultado = await service.getReadNotifications(idDestinatario, 1, 10);
@@ -146,6 +149,7 @@ describe('Capa de Service: Notificacion', () =>
 			const mockRepo = {
 				markAsReadIt: jest.fn().mockResolvedValue(mockNotificacionModificada)
 			};
+
 			const service = new NotificacionService(mockRepo);
 
 			const resultado = await service.markNotificationAsRead(idNotificacionUno);
@@ -161,6 +165,7 @@ describe('Capa de Service: Notificacion', () =>
 			const mockRepo = {
 				markAsReadIt: jest.fn().mockResolvedValue(null)
 			};
+
 			const service = new NotificacionService(mockRepo);
 
 			const resultado = await service.markNotificationAsRead(idNotificacionUno);

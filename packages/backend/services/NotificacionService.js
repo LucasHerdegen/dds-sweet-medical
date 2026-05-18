@@ -9,9 +9,9 @@ export class NotificacionService
 		this.notificacionRepository = notificacionRepository;
 	}
 
-	getUnreadNotifications = async (userId, page = 1, limit = 10) =>
+	getUnreadNotifications = async (userId, page = 1, limit = 10, sort = 'desc') =>
 	{
-		const resultado = await this.notificacionRepository.getUnreadByUserId(userId, page, limit);
+		const resultado = await this.notificacionRepository.getUnreadByUserId(userId, page, limit, sort);
 
 		if (!resultado || resultado.notificaciones.length === 0)
 			return {
@@ -34,9 +34,9 @@ export class NotificacionService
 		};
 	};
 
-	getReadNotifications = async (userId, page = 1, limit = 10) =>
+	getReadNotifications = async (userId, page = 1, limit = 10, sort = 'desc') =>
 	{
-		const resultado = await this.notificacionRepository.getReadByUserId(userId, page, limit);
+		const resultado = await this.notificacionRepository.getReadByUserId(userId, page, limit, sort);
 
 		if (!resultado || resultado.notificaciones.length === 0)
 			return {

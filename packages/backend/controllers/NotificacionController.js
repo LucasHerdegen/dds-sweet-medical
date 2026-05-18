@@ -14,27 +14,40 @@ export class NotificacionController
 		const numeroPagina = query?.page === undefined ? 1 : Number(query.page);
 		const limitePorPagina = query?.limit === undefined ? 10 : Number(query.limit);
 
+		const sort = query?.sort === undefined ? 'desc' : query.sort.toLowerCase();
+
 		if (numeroPagina <= 0 || !Number.isInteger(numeroPagina))
 		{
 			throw new Error('El campo page debe ser un entero positivo');
 		}
+
 		if (limitePorPagina <= 0 || !Number.isInteger(limitePorPagina))
 		{
 			throw new Error('El campo limit debe ser un entero positivo');
 		}
 
-		return { numeroPagina, limitePorPagina };
+		if (sort !== 'asc' && sort !== 'desc')
+		{
+			throw new Error('El campo sort debe ser asc o desc');
+		}
+
+		return {
+			numeroPagina,
+			limitePorPagina,
+			sort
+		};
 	}
 
 	getUnreadNotifications = async (req, res, next) =>
 	{
 		try
 		{
-			const { numeroPagina, limitePorPagina } = this.extraerPaginacion(req.query);
+			const { numeroPagina, limitePorPagina, sort } = this.extraerPaginacion(req.query);
 			const notificationResponse = await this.service.getUnreadNotifications(
 				req.params.id,
 				numeroPagina,
-				limitePorPagina
+				limitePorPagina,
+				sort
 			);
 
 			if (!notificationResponse.success)
@@ -51,11 +64,12 @@ export class NotificacionController
 	{
 		try
 		{
-			const { numeroPagina, limitePorPagina } = this.extraerPaginacion(req.query);
+			const { numeroPagina, limitePorPagina, sort } = this.extraerPaginacion(req.query);
 			const notificationResponse = await this.service.getReadNotifications(
 				req.params.id,
 				numeroPagina,
-				limitePorPagina
+				limitePorPagina,
+				sort
 			);
 
 			if (!notificationResponse.success)
