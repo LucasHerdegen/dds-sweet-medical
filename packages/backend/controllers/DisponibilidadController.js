@@ -64,7 +64,9 @@ export class DisponibilidadController
 		{
 			const id = req.params.id;
 
-			const respuestaDisponibilidad = await this.service.obtenerDisponibilidadHoraria(id);
+			const filtros = this.extraerFiltros(req.query);
+
+			const respuestaDisponibilidad = await this.service.obtenerDisponibilidadHoraria(id, filtros);
 
 			if (!respuestaDisponibilidad.success)
 				return res.status(errorStatusCodes[respuestaDisponibilidad.reason]).json(respuestaDisponibilidad.message);
@@ -100,4 +102,21 @@ export class DisponibilidadController
 			next(error);
 		}
 	};
+
+	extraerFiltros(query)
+	{
+		const filtros = {};
+
+		if (query.nombreEspecialidad !== undefined)
+		{
+			filtros.nombreEspecialidad = query.nombreEspecialidad;
+		}
+
+		if (query.nombrePractica !== undefined)
+		{
+			filtros.nombrePractica = query.nombrePractica;
+		}
+
+		return filtros;
+	}
 }
