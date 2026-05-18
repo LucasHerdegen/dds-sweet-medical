@@ -76,6 +76,7 @@ export class Agenda
 		const turnos = [];
 
 		const baseDate = new Date(desde);
+		const ahora = new Date();
 
 		baseDate.setDate(baseDate.getDate() - baseDate.getDay());
 		baseDate.setHours(0, 0, 0, 0);
@@ -89,7 +90,7 @@ export class Agenda
 
 			for (; date <= hasta; date.setDate(date.getDate() + 7))
 			{
-				if (date < new Date().setHours(0, 0, 0, 0)) continue;
+				if (date < desde) continue;
 				const turnosDia = this.generarTurnoDelDia(new Date(date), disponibilidad, medico);
 				turnos.push(...turnosDia);
 			}

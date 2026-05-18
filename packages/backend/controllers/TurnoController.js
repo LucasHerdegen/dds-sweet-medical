@@ -291,11 +291,17 @@ export class TurnoController
 
 	getTurnosPaciente = async (res, req, next) =>
 	{
-		const serviceResponse = await this.service.getTurnosPaciente(req.params.id);
+		try
+		{
+			const serviceResponse = await this.service.getTurnosPaciente(req.params.id);
 
-		if (!serviceResponse.success)
-			return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
+			if (!serviceResponse.success)
+				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
 
-		return res.status(200).json(serviceResponse);
+			return res.status(200).json(serviceResponse);
+		} catch (exception)
+		{
+			next(exception);
+		}
 	};
 }

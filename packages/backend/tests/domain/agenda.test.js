@@ -27,7 +27,7 @@ describe('Generacion de turnos segun disponibilidad horaria', () =>
 			especialidad: {
 				costo: 20
 			},
-			obtenerDuracion: jest.fn().mockResolvedValue(duracion)
+			obtenerDuracion: jest.fn().mockReturnValue(duracion)
 		};
 
 		const date = new Date();
@@ -59,7 +59,7 @@ describe('Generacion de turnos segun disponibilidad horaria', () =>
 					especialidad: {
 						costo: 20
 					},
-					obtenerDuracion: jest.fn().mockResolvedValue(60)
+					obtenerDuracion: jest.fn().mockReturnValue(60)
 				}
 			];
 
@@ -67,13 +67,14 @@ describe('Generacion de turnos segun disponibilidad horaria', () =>
 				disponibilidades: disponibilidadesMock
 			};
 
-			const turnos = agenda.generarTurnosHasta(medicoMock, new Date(), date);
+			const ahora = new Date();
+			const turnos = agenda.generarTurnosHasta(medicoMock, ahora, date);
 
 			turnos.forEach(turno =>
 			{
 				expect(turno.fechaHora.getDay()).toBe(1);
 				expect(turno.fechaHora.getTime()).toBeLessThan(date.getTime());
-				expect(turno.fechaHora.getTime()).toBeGreaterThanOrEqual(new Date().getTime());
+				expect(turno.fechaHora.getTime()).toBeGreaterThanOrEqual(ahora.getTime());
 			});
 		}
 	);
