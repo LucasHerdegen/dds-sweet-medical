@@ -88,14 +88,22 @@ describe('El paciente quiere reservar un turno', () =>
 			servicio: Object.create(Especialidad.prototype)
 		});
 
+		turno.paciente = { nombreUsuario: 'Juan Perez', id: 'paciente123', usuario: { nombreUsuario: 'Juan Perez' } };
+		turno.medico.nombreUsuario = 'Dr. Garcia';
+
 		const mockPaciente = {
 			id: idValido,
+			usuario: { nombreUsuario: 'Juan Perez' },
 			plan: {
-				calcularCostoFinal: jest.fn().mockResolvedValue(100)
+				calcularCostoFinal: jest.fn().mockReturnValue(100)
 			}
 		};
 		const mockPacienteRepository = {
 			getById: jest.fn().mockResolvedValue(mockPaciente)
+		};
+
+		const mockNotificacionRepository = {
+			save: jest.fn().mockResolvedValue({})
 		};
 
 		const mockTurnoRepository = {
@@ -105,7 +113,8 @@ describe('El paciente quiere reservar un turno', () =>
 
 		const turnoServices = new TurnoService({
 			turnoRepository: mockTurnoRepository,
-			pacienteRepository: mockPacienteRepository
+			pacienteRepository: mockPacienteRepository,
+			notificacionRepository: mockNotificacionRepository
 		});
 
 		const resultado = await turnoServices.reservarElTurno(idValido, idValido);
@@ -119,94 +128,132 @@ describe('El paciente quiere cancelar un turno', () =>
 {
 	test('Deberia retornar CONFLICT si el turno a cancelar ya fue cancelado', async () =>
 	{
-		const paciente = new Paciente({
-			id: '6a0134bf23bedb5191bdd418',
-			usuario: Object.create(Usuario.prototype),
-			dni: 'dijsoe',
-			nombre: 'Juan',
-			obraSocial: Object.create(ObraSocial.prototype),
-			plan: Object.create(Plan.prototype)
-		});
-
-		const turno = new Turno({
-			medico: Object.create(Medico.prototype),
-			paciente: paciente.id,
-			fechaHora: new Date(),
-			sede: 'mock',
-			servicio: Object.create(Especialidad.prototype)
-		});
-
 		const mockTurnoRepository = {
-			getTurno: jest.fn().mockResolvedValue(turno)
+			getTurno: jest.fn()
 		};
 
-		turno.estado = EstadoTurno.CANCELADO;
+		const mockPacienteRepository = {
+			getById: jest.fn()
+		};
 
-		const turnoServices = new TurnoService({ turnoRepository: mockTurnoRepository });
+		const turno = {
+			id: '6a0134bf23bedb5191bdd419',
+			medico: { nombreUsuario: 'Dr. Garcia' },
+			paciente: { nombreUsuario: 'Juan Perez', id: '6a0134bf23bedb5191bdd418' },
+			fechaHora: new Date(),
+			sede: { nombre: 'Sede Centro' },
+			servicio: { nombre: 'Cardiologia' },
+			estado: EstadoTurno.CANCELADO,
+			historialEstados: []
+		};
 
-		const resultado = await turnoServices.cancelarElTurno(turno.id, turno.paciente, 'NO PUEDO, TENGO FULBO');
+		const paciente = {
+			id: '6a0134bf23bedb5191bdd418',
+			usuario: { nombreUsuario: 'Juan Perez' }
+		};
+
+		mockTurnoRepository.getTurno.mockResolvedValue(turno);
+		mockPacienteRepository.getById.mockResolvedValue(paciente);
+
+		const turnoServices = new TurnoService({
+			turnoRepository: mockTurnoRepository,
+			pacienteRepository: mockPacienteRepository
+		});
+
+		const resultado = await turnoServices.cancelarElTurno(turno.id, turno.paciente.id, 'NO PUEDO, TENGO FULBO');
 
 		expect(resultado.reason).toBe('CONFLICT');
 	});
 	test('Deberia retornar CONFLICT si el turno a cancelar fue sobre la hora', async () =>
 	{
-		const paciente = new Paciente({
-			id: '6a0134bf23bedb5191bdd418',
-			usuario: Object.create(Usuario.prototype),
-			dni: 'dijsoe',
-			nombre: 'Juan',
-			obraSocial: Object.create(ObraSocial.prototype),
-			plan: Object.create(Plan.prototype)
-		});
-
-		const turno = new Turno({
-			medico: Object.create(Medico.prototype),
-			paciente: paciente.id,
-			fechaHora: new Date(),
-			sede: 'mock',
-			servicio: Object.create(Especialidad.prototype)
-		});
-
 		const mockTurnoRepository = {
-			getTurno: jest.fn().mockResolvedValue(turno)
+			getTurno: jest.fn()
 		};
 
-		const turnoServices = new TurnoService({ turnoRepository: mockTurnoRepository });
+		const mockPacienteRepository = {
+			getById: jest.fn()
+		};
 
-		const resultado = await turnoServices.cancelarElTurno(turno.id, turno.paciente, 'NO PUEDO, TENGO FULBO');
+		const mockNotificacionRepository = {
+			save: jest.fn().mockResolvedValue({})
+		};
+
+		const turno = {
+			id: '6a0134bf23bedb5191bdd419',
+			medico: { nombreUsuario: 'Dr. Garcia' },
+			paciente: { nombreUsuario: 'Juan Perez', id: '6a0134bf23bedb5191bdd418' },
+			fechaHora: new Date(),
+			sede: { nombre: 'Sede Centro' },
+			servicio: { nombre: 'Cardiologia' },
+			estado: EstadoTurno.DISPONIBLE,
+			historialEstados: [],
+			verificarCondicionParaCancelar: jest.fn().mockReturnValue(true),
+			actualizarEstado: jest.fn()
+		};
+
+		const paciente = {
+			id: '6a0134bf23bedb5191bdd418',
+			usuario: { nombreUsuario: 'Juan Perez' }
+		};
+
+		mockTurnoRepository.getTurno.mockResolvedValue(turno);
+		mockPacienteRepository.getById.mockResolvedValue(paciente);
+
+		const turnoServices = new TurnoService({
+			turnoRepository: mockTurnoRepository,
+			pacienteRepository: mockPacienteRepository,
+			notificacionRepository: mockNotificacionRepository
+		});
+
+		const resultado = await turnoServices.cancelarElTurno(turno.id, turno.paciente.id, 'NO PUEDO, TENGO FULBO');
 
 		expect(resultado.reason).toBe('LATE_CANCELLATION');
 	});
 
 	test('Deberia retornar SUCCESS si el paciente pudo cancelar de manera exitosa el tuurno', async () =>
 	{
-		const paciente = new Paciente({
-			id: '6a0134bf23bedb5191bdd418',
-			usuario: Object.create(Usuario.prototype),
-			dni: 'dijsoe',
-			nombre: 'Juan',
-			obraSocial: Object.create(ObraSocial.prototype),
-			plan: Object.create(Plan.prototype)
-		});
-
-		const turno = new Turno({
-			medico: Object.create(Medico.prototype),
-			paciente: paciente.id,
-			fechaHora: new Date(),
-			sede: 'mock',
-			servicio: Object.create(Especialidad.prototype)
-		});
-
-		turno.fechaHora = new Date(Date.now() + 24 * 60 * 60 * 1000);
-
 		const mockTurnoRepository = {
-			getTurno: jest.fn().mockResolvedValue(turno),
-			guardarTurno: jest.fn().mockResolvedValue({ ...turno, id: idValido })
+			getTurno: jest.fn(),
+			guardarTurno: jest.fn()
 		};
 
-		const turnoServices = new TurnoService({ turnoRepository: mockTurnoRepository });
+		const mockPacienteRepository = {
+			getById: jest.fn()
+		};
 
-		const resultado = await turnoServices.cancelarElTurno(turno.id, turno.paciente, 'NO PUEDO, TENGO FULBO');
+		const mockNotificacionRepository = {
+			save: jest.fn().mockResolvedValue({})
+		};
+
+		const turno = {
+			id: '6a0134bf23bedb5191bdd419',
+			medico: { nombreUsuario: 'Dr. Garcia' },
+			paciente: { nombreUsuario: 'Juan Perez', id: '6a0134bf23bedb5191bdd418' },
+			fechaHora: new Date(Date.now() + 24 * 60 * 60 * 1000),
+			sede: { nombre: 'Sede Centro' },
+			servicio: { nombre: 'Cardiologia' },
+			estado: EstadoTurno.DISPONIBLE,
+			historialEstados: [],
+			verificarCondicionParaCancelar: jest.fn().mockReturnValue(false),
+			actualizarEstado: jest.fn()
+		};
+
+		const paciente = {
+			id: '6a0134bf23bedb5191bdd418',
+			usuario: { nombreUsuario: 'Juan Perez' }
+		};
+
+		mockTurnoRepository.getTurno.mockResolvedValue(turno);
+		mockTurnoRepository.guardarTurno.mockResolvedValue({ ...turno, id: idValido });
+		mockPacienteRepository.getById.mockResolvedValue(paciente);
+
+		const turnoServices = new TurnoService({
+			turnoRepository: mockTurnoRepository,
+			pacienteRepository: mockPacienteRepository,
+			notificacionRepository: mockNotificacionRepository
+		});
+
+		const resultado = await turnoServices.cancelarElTurno(turno.id, turno.paciente.id, 'NO PUEDO, TENGO FULBO');
 
 		expect(resultado.success).toBe(true);
 	});
