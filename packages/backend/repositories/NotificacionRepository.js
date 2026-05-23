@@ -11,6 +11,12 @@ export class NotificacionRepository
 		this.notificacionModel = model;
 	}
 
+	save = async notificacion =>
+	{
+		const nuevoDoc = await this.notificacionModel.create(NotificacionMapper.toPersistence(notificacion));
+		return NotificacionMapper.toDomain(nuevoDoc.toObject());
+	};
+
 	/**
 	 * Obtiene una notifiacion no leida por id
 	 * @param {string} id

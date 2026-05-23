@@ -44,7 +44,7 @@ describe('Turno', () =>
 			expect(turno.estado).toBe(EstadoTurno.PENDIENTE);
 		});
 
-		test('debe devolver Error si se propone una nueva fecha cuando hay propuestas pendientes del otro usuario', () =>
+		test('debe devolver false si se propone una nueva fecha cuando hay propuestas pendientes del otro usuario', () =>
 		{
 			const u1 = new Usuario({ id: '1', nombreUsuario: 'Gervasio', password: 'pass' });
 			const u2 = new Usuario({ id: '2', nombreUsuario: 'Roberto', password: 'pass' });
@@ -53,8 +53,10 @@ describe('Turno', () =>
 			const turno = crearTurno();
 			turno.proponerFechaModificacion(propuesta1);
 
-			expect(() => turno.proponerFechaModificacion(propuesta2))
-				.toThrow(Error);
+			const response = turno.proponerFechaModificacion(propuesta2);
+
+			expect(response).toBe(false);
+			expect(turno.propuestasFecha).toHaveLength(1);
 		});
 	});
 	describe('eliminarPropuestaModificacion', () =>
@@ -85,7 +87,7 @@ describe('Turno', () =>
 			const turno = crearTurno();
 			turno.proponerFechaModificacion(propuesta);
 
-			turno.aceptarFechaModificacion('1');
+			turno.modificarPropuestaModificacion('1', true);
 
 			expect(propuesta.aceptado).toBe(true);
 			expect(turno.propuestasFecha.filter(p => p.pendiente)).toHaveLength(0);
@@ -104,7 +106,7 @@ describe('Turno', () =>
 			const turno = crearTurno();
 			turno.proponerFechaModificacion(propuesta);
 
-			turno.rechazarFechaModificacion('1');
+			turno.modificarPropuestaModificacion('1', false);
 
 			expect(propuesta.aceptado).toBe(false);
 		});

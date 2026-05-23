@@ -1,4 +1,5 @@
 import { Usuario } from '../mongoose-schemas/usuarios/usuarioSchema.js';
+import { UsuarioMapper } from './mappers/UsuarioMapper.js';
 
 export class UsuarioRepository
 {
@@ -9,6 +10,6 @@ export class UsuarioRepository
 
 	getUser = async id =>
 	{
-		return await this.model.findById(id);
+		return UsuarioMapper.toDomain(await this.model.findById(id)); 
 	};
 }

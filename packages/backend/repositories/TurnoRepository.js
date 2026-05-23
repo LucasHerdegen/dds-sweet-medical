@@ -33,7 +33,9 @@ export class TurnoRepository
 						{ path: 'especialidades' },
 						{ path: 'practicas' },
 						{ path: 'disponibilidades.sede' },
-						{ path: 'disponibilidades.practica' }
+						{ path: 'disponibilidades.practica' },
+						{ path: 'disponibilidades.especialidad' },
+						{ path: 'agenda' }
 					]
 				},
 				{
@@ -44,11 +46,16 @@ export class TurnoRepository
 						{ path: 'plan' }
 					]
 				},
+				'paciente.usuario',
+				'paciente.obraSocial',
+				'paciente.plan',
 				'sede',
 				'practica',
 				'especialidad',
 				'historialEstados',
-				'historialEstados.usuario'
+				'historialEstados.usuario',
+				'propuestasFecha.propuestoPor',
+				'propuestasFecha.confirmador'
 			])
 		);
 	};
@@ -158,7 +165,9 @@ export class TurnoRepository
 					{ path: 'especialidades' },
 					{ path: 'practicas' },
 					{ path: 'disponibilidades.sede' },
-					{ path: 'disponibilidades.practica' }
+					{ path: 'disponibilidades.practica' },
+					{ path: 'disponibilidades.especialidad' },
+					{ path: 'agenda' }
 				]
 			},
 			{
@@ -169,11 +178,16 @@ export class TurnoRepository
 					{ path: 'plan' }
 				]
 			},
+			'paciente.usuario',
+			'paciente.obraSocial',
+			'paciente.plan',
 			'sede',
 			'practica',
 			'especialidad',
 			'historialEstados',
-			'historialEstados.usuario'
+			'historialEstados.usuario',
+			'propuestasFecha.propuestoPor',
+			'propuestasFecha.confirmador'
 		]).lean();
 
 		return TurnoMapper.toDomain(actualizado);

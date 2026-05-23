@@ -14,7 +14,7 @@ const router = Router({ mergeParams: true });
 router.use(validateId('id'));
 /**
  * @swagger
- * /api/pacientes/{id}/turnos/{turnoId}/propuesta-fecha:
+ * /api/pacientes/{id}/turnos/{turnoId}/propuestas:
  *   post:
  *     summary: Crear una propuesta de cambio de fecha
  *     description: Crea una nueva propuesta para cambiar la fecha de un turno
@@ -55,13 +55,15 @@ router.use(validateId('id'));
  *         description: Error de validación
  *       404:
  *         description: Turno no encontrado
+ *       409:
+ *         description: Hay una propuesta creada por el otro usuario
  */
-router.route('/:turnoId/propuesta-fecha')
+router.route('/:turnoId/propuestas')
 	.post(validateSchema(propuestaFechaPostSchema), turnoController.crearCambioFecha);
 
 /**
  * @swagger
- * /api/pacientes/{id}/turnos/{turnoId}/propuesta-fecha/{propuestaId}:
+ * /api/pacientes/{id}/turnos/{turnoId}/propuestas/{propuestaId}:
  *   patch:
  *     summary: Modificar propuesta de cambio de fecha
  *     description: Modifica una propuesta de cambio de fecha
@@ -133,7 +135,7 @@ router.route('/:turnoId/propuesta-fecha')
  *       404:
  *         description: Propuesta no encontrada
  */
-router.route('/:turnoId/propuesta-fecha/:propuestaId')
+router.route('/:turnoId/propuestas/:propuestaId')
 	.patch(validateSchema(propuestaFechaPatchSchema), turnoController.modificarCambioFecha)
 	.delete(turnoController.eliminarPropuestaFecha);
 

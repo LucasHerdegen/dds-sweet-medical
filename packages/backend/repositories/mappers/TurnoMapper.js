@@ -69,7 +69,7 @@ export class TurnoMapper
 			estado: turno.estado,
 			historialEstados: turno.historialEstados.map(CambioEstadoTurnoMapper.toPersist),
 			costo: turno.costo,
-			propuestasFecha: turno.propuestasFecha
+			propuestasFecha: turno.propuestasFecha.map(PropuestaMapper.toPersist)
 		};
 	}
 }

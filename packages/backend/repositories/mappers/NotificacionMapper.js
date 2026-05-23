@@ -31,8 +31,8 @@ export class NotificacionMapper
 	static toPersistence(notificacion)
 	{
 		return {
-			destinatario: notificacion.destinatario,
-			remitente: notificacion.remitente,
+			destinatario: notificacion.destinatario.id,
+			remitente: notificacion.remitente.id,
 			fechaHoraCreacion: notificacion.fechaHoraCreacion,
 			fechaHoraLeida: notificacion.fechaHoraLeida,
 			mensaje: notificacion.mensaje,

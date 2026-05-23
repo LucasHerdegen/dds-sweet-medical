@@ -51,10 +51,12 @@ export class MedicoRepository
 		if (!documentoMongo)
 			return null;
 
-		let medico = MedicoMapper.toDomain(documentoMongo)
+		let medico = MedicoMapper.toDomain(documentoMongo);
 
 		if (filtros.nombreEspecialidad !== undefined)
-			medico.disponibilidades = medico.disponibilidades.filter(d => d.especialidad?.nombre === filtros.nombreEspecialidad);
+			medico.disponibilidades = medico.disponibilidades.filter(d =>
+				d.especialidad?.nombre === filtros.nombreEspecialidad
+			);
 		if (filtros.nombrePractica !== undefined)
 			medico.disponibilidades = medico.disponibilidades.filter(d => d.practica?.nombre === filtros.nombrePractica);
 

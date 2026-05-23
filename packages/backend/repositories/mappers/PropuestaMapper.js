@@ -1,4 +1,5 @@
 import { PropuestaFechaTurno } from '../../models/turnos/PropuestaFechaTurno.js';
+import { UsuarioMapper } from './UsuarioMapper.js';
 
 export class PropuestaMapper
 {
@@ -11,8 +12,8 @@ export class PropuestaMapper
 
 		const propuesta = new PropuestaFechaTurno(
 			documentoMongo.fechaPropuesta,
-			documentoMongo.propuestoPor,
-			documentoMongo.confirmador
+			UsuarioMapper.toDomain(documentoMongo.propuestoPor),
+			UsuarioMapper.toDomain(documentoMongo.confirmador)
 		);
 
 		propuesta.aceptado = documentoMongo.aceptado;
@@ -20,5 +21,16 @@ export class PropuestaMapper
 		propuesta.id = documentoMongo.id;
 
 		return propuesta;
+	}
+
+	static toPersist(propuesta)
+	{
+		return {
+			propuestoPor: propuesta.propuestoPor.id,
+			confirmador: propuesta.confirmador.id,
+			fechaPropuesta: propuesta.fechaPropuesta,
+			aceptado: propuesta.aceptado,
+			pendiente: propuesta.pendiente
+		};
 	}
 }

@@ -1,10 +1,14 @@
 import { success } from 'zod';
 import { Plan } from '../models/coberturas/Plan.js';
+import { FactoryNotificacion } from '../models/notificaciones/FactoryNotificacion.js';
+import { TraductorFacade } from '../models/notificaciones/TraductorFacade.js';
 import { Especialidad } from '../models/prestaciones/Especialidad.js';
 import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
 import { PropuestaFechaTurno } from '../models/turnos/PropuestaFechaTurno.js';
 import { Turno } from '../models/turnos/Turno.js';
 import { Paciente } from '../models/usuarios/Paciente.js';
+import { Notificacion } from '../mongoose-schemas/notificaciones/notificacionSchema.js';
+import { NotificacionRepository } from '../repositories/NotificacionRepository.js';
 import { PacienteRepository } from '../repositories/PacienteRepository.js';
 import { TurnoRepository } from '../repositories/TurnoRepository.js';
 import { UsuarioRepository } from '../repositories/UsuarioRepository.js';
@@ -15,18 +19,22 @@ export class TurnoService
 		{
 			turnoRepository = new TurnoRepository(),
 			pacienteRepository = new PacienteRepository(),
-			usuarioRepository = new UsuarioRepository()
+			usuarioRepository = new UsuarioRepository(),
+			notificacionRepository = new NotificacionRepository(Notificacion)
 		} = {}
 	)
 	{
 		this.turnoRepository = turnoRepository;
 		this.pacienteRepository = pacienteRepository;
 		this.usuarioRepository = usuarioRepository;
+		this.notificacionRepository = notificacionRepository;
 	}
 
 	crearCambioFecha = async (pacienteId, turnoId, datosCambio) =>
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
+
+		const estadoAnterior = turno?.estado;
 
 		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
@@ -40,16 +48,21 @@ export class TurnoService
 				message: `El usuario con id ${datosCambio.usuario} no fue encontrado.`
 			};
 
-		const confirmador = proupuestoPor == turno.medico.usuario ? turno.paciente.usuario : turno.medico.usuario;
+		const confirmador = proupuestoPor.id == turno.medico.usuario.id
+			? turno.paciente.usuario
+			: turno.medico.usuario;
 
 		const cambioFecha = new PropuestaFechaTurno(datosCambio.fechaPropuesta, proupuestoPor, confirmador);
 
 		if (!turno.proponerFechaModificacion(cambioFecha))
 			return {
 				success: false,
-				reason: 'BAD_REQUEST',
+				reason: 'CONFLICT',
 				message: 'Existen propuestas abiertas por el otro usuario'
 			};
+
+		if (estadoAnterior != turno.estado)
+			await this.createAndSaveNotificacion(turno, confirmador, proupuestoPor);
 
 		const data = await this.turnoRepository.guardarTurno(turno);
 
@@ -63,13 +76,13 @@ export class TurnoService
 		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
+		const propuesta = turno.modificarPropuestaModificacion(propuestaId, datosCambio.aceptado);
+
+		if (!propuesta)
+			return { success: false, reason: 'NOT_FOUND', message: `La propuesta con id ${propuestaId} no fue encontrada.` };
+
 		if (datosCambio.aceptado)
-		{
-			turno.aceptarFechaModificacion(propuestaId);
-		} else
-		{
-			turno.rechazarFechaModificacion(propuestaId);
-		}
+			await this.createAndSaveNotificacion(turno, propuesta.propuestoPor, propuesta.confirmador);
 
 		const data = await this.turnoRepository.guardarTurno(turno);
 
@@ -79,13 +92,20 @@ export class TurnoService
 	eliminarPropuestaFecha = async (pacienteId, turnoId, propuestaId) =>
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
+		const estadoAnterior = turno?.estado;
 
 		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
-		turno.eliminarPropuestaModificacion(propuestaId);
+		const propuestaEliminada = turno.eliminarPropuestaModificacion(propuestaId);
 
-		const data = this.turnoRepository.guardarTurno(turno);
+		if (!propuestaEliminada)
+			return { success: false, reason: 'NOT_FOUND', message: `La propuesta con id ${propuestaId} no fue encontrada.` };
+
+		const data = await this.turnoRepository.guardarTurno(turno);
+
+		if (data?.estado !== estadoAnterior)
+			await this.createAndSaveNotificacion(turno, propuestaEliminada.confirmador, propuestaEliminada.propuestoPor);
 
 		return { success: true, data };
 	};
@@ -366,6 +386,13 @@ export class TurnoService
 	verificarEstadoParaCancelar(turno)
 	{
 		return turno.estado === EstadoTurno.CANCELADO;
+	}
+
+	async createAndSaveNotificacion(turno, destinatario, remitente)
+	{
+		const factoryNotificacion = new FactoryNotificacion(new TraductorFacade());
+		const notificacion = factoryNotificacion.crearSegunEstadoTurno(turno, destinatario, remitente);
+		await this.notificacionRepository.save(notificacion);
 	}
 
 	async getTurnosPaciente(pacienteId)

@@ -2,6 +2,8 @@ import { describe, expect, jest, test } from '@jest/globals';
 import { ObraSocial } from '../../models/coberturas/ObraSocial.js';
 import { Plan } from '../../models/coberturas/Plan.js';
 import { Especialidad } from '../../models/prestaciones/Especialidad.js';
+import { CambioEstadoTurno } from '../../models/turnos/CambioEstadoTurno.js';
+import { EstadoTurno } from '../../models/turnos/EstadoTurno.js';
 import { Turno } from '../../models/turnos/Turno.js';
 import { Medico } from '../../models/usuarios/Medico.js';
 import { Paciente } from '../../models/usuarios/Paciente.js';
@@ -108,6 +110,12 @@ describe('Proponer fecha modificacion - Service', () =>
 				password: '1234'
 			});
 
+			const user2 = new Usuario({
+				id: '6a0134bf23bedb5191bdd419',
+				nombreUsuario: 'a',
+				password: '1234'
+			});
+
 			const paciente = new Paciente({
 				id: '6a0134bf23bedb5191bdd418',
 				usuario: user,
@@ -132,15 +140,24 @@ describe('Proponer fecha modificacion - Service', () =>
 				getUser: jest.fn()
 			};
 
+			const mockNotificacionRepository = {
+				save: jest.fn()
+			};
+
 			turno.paciente = paciente;
+			turno.paciente.nombreUsuario = 'Paciente';
+			turno.medico.usuario = user2;
+			turno.medico.nombreUsuario = 'Medico';
 
 			mockTurnoRepository.getTurno.mockResolvedValue(turno);
 			mockTurnoRepository.guardarTurno.mockResolvedValue(null);
 			mockUserRepository.getUser.mockResolvedValue(paciente.usuario);
+			mockNotificacionRepository.save.mockResolvedValue(null);
 
 			const service = new TurnoService({
 				turnoRepository: mockTurnoRepository,
-				usuarioRepository: mockUserRepository
+				usuarioRepository: mockUserRepository,
+				notificacionRepository: mockNotificacionRepository
 			});
 
 			const result = await service.crearCambioFecha(paciente.id, turno.id, {
@@ -204,6 +221,12 @@ describe('Proponer fecha modificacion - Service', () =>
 				password: '1234'
 			});
 
+			const user2 = new Usuario({
+				id: '6a0134bf23bedb5191bdd419',
+				nombreUsuario: 'a',
+				password: '1234'
+			});
+
 			const paciente = new Paciente({
 				id: '6a0134bf23bedb5191bdd418',
 				usuario: user,
@@ -228,7 +251,12 @@ describe('Proponer fecha modificacion - Service', () =>
 				getUser: jest.fn()
 			};
 
+			const mockNotificacionRepository = {
+				save: jest.fn()
+			};
+
 			turno.paciente = paciente;
+			turno.medico.usuario = user2;
 
 			mockTurnoRepository.getTurno.mockResolvedValue(turno);
 			mockTurnoRepository.guardarTurno.mockResolvedValue(null);
@@ -236,7 +264,8 @@ describe('Proponer fecha modificacion - Service', () =>
 
 			const service = new TurnoService({
 				turnoRepository: mockTurnoRepository,
-				usuarioRepository: mockUserRepository
+				usuarioRepository: mockUserRepository,
+				notificacionRepository: mockNotificacionRepository
 			});
 
 			await service.crearCambioFecha(paciente.id, turno.id, {
@@ -303,59 +332,8 @@ describe('Proponer fecha modificacion - Service', () =>
 				password: '1234'
 			});
 
-			const paciente = new Paciente({
-				id: '6a0134bf23bedb5191bdd418',
-				usuario: user,
-				dni: 'dijsoe',
-				nombre: 'Juan',
-				obraSocial: Object.create(ObraSocial.prototype),
-				plan: Object.create(Plan.prototype)
-			});
-
-			const turno = new Turno({
-				medico: Object.create(Medico.prototype),
-				fechaHora: new Date(),
-				sede: 'mock'
-			});
-
-			const mockTurnoRepository = {
-				getTurno: jest.fn(),
-				guardarTurno: jest.fn()
-			};
-
-			const mockUserRepository = {
-				getUser: jest.fn()
-			};
-
-			turno.paciente = paciente;
-
-			mockTurnoRepository.getTurno.mockResolvedValue(turno);
-			mockTurnoRepository.guardarTurno.mockResolvedValue(null);
-			mockUserRepository.getUser.mockResolvedValue(paciente.usuario);
-
-			const service = new TurnoService({
-				turnoRepository: mockTurnoRepository,
-				usuarioRepository: mockUserRepository
-			});
-
-			await service.crearCambioFecha(paciente.id, turno.id, {
-				fechaPropuesta: '2026-05-25T14:30:00.000Z',
-				usuario: user.id
-			});
-
-			const result = await service.modificarCambioFecha(paciente.id, turno.id, turno.propuestasFecha[0]._id, {
-				aceptado: true
-			});
-
-			expect(result.success).toBe(true);
-			expect(turno.propuestasFecha[0].aceptado).toBe(true);
-			expect(turno.propuestasFecha[0].pendiente).toBe(false);
-		});
-
-		test('Debería retornar SUCCESS si la propuesta se aceptó con éxito', async () =>
-		{
-			const user = new Usuario({
-				id: '6a0134bf23bedb5191bdd418',
+			const user2 = new Usuario({
+				id: '6a0134bf23bedb5191bdd419',
 				nombreUsuario: 'a',
 				password: '1234'
 			});
@@ -384,7 +362,12 @@ describe('Proponer fecha modificacion - Service', () =>
 				getUser: jest.fn()
 			};
 
+			const mockNotificacionRepository = {
+				save: jest.fn()
+			};
+
 			turno.paciente = paciente;
+			turno.medico.usuario = user2;
 
 			mockTurnoRepository.getTurno.mockResolvedValue(turno);
 			mockTurnoRepository.guardarTurno.mockResolvedValue(null);
@@ -392,7 +375,77 @@ describe('Proponer fecha modificacion - Service', () =>
 
 			const service = new TurnoService({
 				turnoRepository: mockTurnoRepository,
-				usuarioRepository: mockUserRepository
+				usuarioRepository: mockUserRepository,
+				notificacionRepository: mockNotificacionRepository
+			});
+
+			await service.crearCambioFecha(paciente.id, turno.id, {
+				fechaPropuesta: '2026-05-25T14:30:00.000Z',
+				usuario: user.id
+			});
+
+			const result = await service.modificarCambioFecha(paciente.id, turno.id, turno.propuestasFecha[0]._id, {
+				aceptado: true
+			});
+
+			expect(result.success).toBe(true);
+			expect(turno.propuestasFecha[0].aceptado).toBe(true);
+			expect(turno.propuestasFecha[0].pendiente).toBe(false);
+		});
+
+		test('Debería retornar SUCCESS si la propuesta se rechazó con éxito', async () =>
+		{
+			const user = new Usuario({
+				id: '6a0134bf23bedb5191bdd418',
+				nombreUsuario: 'a',
+				password: '1234'
+			});
+
+			const user2 = new Usuario({
+				id: '6a0134bf23bedb5191bdd419',
+				nombreUsuario: 'a',
+				password: '1234'
+			});
+
+			const paciente = new Paciente({
+				id: '6a0134bf23bedb5191bdd418',
+				usuario: user,
+				dni: 'dijsoe',
+				nombre: 'Juan',
+				obraSocial: Object.create(ObraSocial.prototype),
+				plan: Object.create(Plan.prototype)
+			});
+
+			const turno = new Turno({
+				medico: Object.create(Medico.prototype),
+				fechaHora: new Date(),
+				sede: 'mock'
+			});
+
+			const mockTurnoRepository = {
+				getTurno: jest.fn(),
+				guardarTurno: jest.fn()
+			};
+
+			const mockUserRepository = {
+				getUser: jest.fn()
+			};
+
+			const mockNotificacionRepository = {
+				save: jest.fn()
+			};
+
+			turno.paciente = paciente;
+			turno.medico.usuario = user2;
+
+			mockTurnoRepository.getTurno.mockResolvedValue(turno);
+			mockTurnoRepository.guardarTurno.mockResolvedValue(null);
+			mockUserRepository.getUser.mockResolvedValue(paciente.usuario);
+
+			const service = new TurnoService({
+				turnoRepository: mockTurnoRepository,
+				usuarioRepository: mockUserRepository,
+				notificacionRepository: mockNotificacionRepository
 			});
 
 			await service.crearCambioFecha(paciente.id, turno.id, {
