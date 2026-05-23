@@ -2,12 +2,12 @@ import { describe, expect, jest, test } from '@jest/globals';
 import { ObraSocial } from '../../models/coberturas/ObraSocial.js';
 import { Plan } from '../../models/coberturas/Plan.js';
 import { Especialidad } from '../../models/prestaciones/Especialidad.js';
+import { EstadoTurno } from '../../models/turnos/EstadoTurno.js';
 import { Turno } from '../../models/turnos/Turno.js';
 import { Medico } from '../../models/usuarios/Medico.js';
 import { Paciente } from '../../models/usuarios/Paciente.js';
 import { Usuario } from '../../models/usuarios/Usuario.js';
 import { TurnoService } from '../../services/TurnoService.js';
-import { EstadoTurno } from '../../models/turnos/EstadoTurno.js';
 
 describe('Marcar turno como realizado - Service', () =>
 {
@@ -139,7 +139,7 @@ describe('Marcar turno como realizado - Service', () =>
 				nombre: 'Tamariz Carrizo'
 			});
 
-			medico.id = '6a0134bf23bfdb5191bdd417'
+			medico.id = '6a0134bf23bfdb5191bdd417';
 
 			const turno = new Turno({
 				medico: medico,
@@ -152,6 +152,10 @@ describe('Marcar turno como realizado - Service', () =>
 				guardarTurno: jest.fn()
 			};
 
+			const mockNotificacionRepository = {
+				save: jest.fn()
+			};
+
 			turno.paciente = paciente;
 
 			mockTurnoRepository.getTurno.mockResolvedValue(turno);
@@ -159,6 +163,7 @@ describe('Marcar turno como realizado - Service', () =>
 
 			const service = new TurnoService({
 				turnoRepository: mockTurnoRepository,
+				notificacionRepository: mockNotificacionRepository
 			});
 
 			const result = await service.marcarRealizadoTurno(paciente.id, turno.id, medico.id);

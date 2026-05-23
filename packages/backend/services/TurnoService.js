@@ -128,7 +128,7 @@ export class TurnoService
 
 		const data = await this.turnoRepository.guardarTurno(turnoExistente);
 
-		// console.log(data);
+		await this.createAndSaveNotificacion(turnoExistente, turnoExistente.paciente.usuario, turnoExistente.medico.usuario);
 
 		return { success: true, data };
 	};
@@ -162,7 +162,7 @@ export class TurnoService
 
 		await this.turnoRepository.guardarTurno(turno);
 
-		this.createAndSaveNotificacion(turno, turno.paciente, turno.medico);
+		await this.createAndSaveNotificacion(turno, turno.paciente, turno.medico);
 
 		return { success: true, data: turno };
 	}
@@ -199,7 +199,7 @@ export class TurnoService
 
 		await this.turnoRepository.guardarTurno(turno);
 
-		this.createAndSaveNotificacion(turno, turno.medico, turno.paciente);
+		await this.createAndSaveNotificacion(turno, turno.medico, turno.paciente);
 
 		return { success: true, data: turno };
 	}
