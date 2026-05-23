@@ -158,9 +158,11 @@ export class TurnoService
 
 		turno.costo = paciente.plan.calcularCostoFinal(turno);
 
-		turno.actualizarEstado(EstadoTurno.RESERVADO, paciente.id, 'Reserva confirmada');
+		turno.actualizarEstado(EstadoTurno.RESERVADO, paciente.usuario, 'Reserva confirmada');
 
 		await this.turnoRepository.guardarTurno(turno);
+
+		this.createAndSaveNotificacion(turno, turno.paciente, turno.medico);
 
 		return { success: true, data: turno };
 	}
@@ -169,7 +171,9 @@ export class TurnoService
 	{
 		const turno = await this.turnoRepository.getTurno(idTurno);
 
-		if (!turno || !this.validarTurnoPertenecePaciente(turno, idPaciente))
+		const paciente = await this.pacienteRepository.getById(idPaciente);
+
+		if (!turno || !this.validarTurnoPertenecePaciente(turno, paciente.id))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
 
 		const yaEstaCancelado = this.verificarEstadoParaCancelar(turno);
@@ -191,9 +195,11 @@ export class TurnoService
 			};
 		}
 
-		turno.actualizarEstado(EstadoTurno.CANCELADO, idPaciente, motivo);
+		turno.actualizarEstado(EstadoTurno.CANCELADO, paciente.usuario, motivo);
 
 		await this.turnoRepository.guardarTurno(turno);
+
+		this.createAndSaveNotificacion(turno, turno.medico, turno.paciente);
 
 		return { success: true, data: turno };
 	}
