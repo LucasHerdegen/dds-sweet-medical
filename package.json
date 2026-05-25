@@ -38,6 +38,9 @@
 		"jest": "^30.4.2"
 	},
 	"dependencies": {
+		"bcrypt": "^6.0.0",
+		"express": "^5.2.1",
+		"jsonwebtoken": "^9.0.3",
 		"mongoose": "^9.6.2",
 		"swagger-jsdoc": "^6.2.8",
 		"swagger-ui-express": "^5.0.1",

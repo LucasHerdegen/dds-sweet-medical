@@ -92,4 +92,11 @@ export class MedicoRepository
 
 		return medicoActualizado;
 	};
+
+	getByUser = async userId =>
+	{
+		const documentoMonto = await this.medicoModel.findOne({ usuario: userId }).lean();
+
+		return MedicoMapper.toDomain(documentoMonto);
+	};
 }

@@ -4,6 +4,7 @@ import notificacionRouter from './notificacionRoutes.js';
 import sedeRouter from './SedesRoutes.js';
 import serviceRouter from './servicesRoutes.js';
 import turnoRouter from './turnoRoutes.js';
+import usersRouter from './usersRoutes.js';
 
 const router = express.Router();
 
@@ -20,5 +21,7 @@ router.use('/api/medicos/:id/sedes', sedeRouter);
 router.use('/api/pacientes/:id/turnos', turnoRouter);
 
 router.use('/api/medicos/:id/turnos', turnoRouter);
+
+router.use('/api/usuarios', usersRouter);
 
 export default router;

@@ -19,4 +19,11 @@ export class PacienteRepository
 
 		return PacienteMapper.toDomain(documentoMongo);
 	};
+
+	getByUser = async userId =>
+	{
+		const documentoMonto = await this.pacienteModel.findOne({ usuario: userId }).lean();
+
+		return PacienteMapper.toDomain(documentoMonto);
+	};
 }
