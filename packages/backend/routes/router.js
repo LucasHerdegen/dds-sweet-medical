@@ -1,12 +1,18 @@
 import express from 'express';
 import disponibilidadRoute from './DisponibilidadRoutes.js';
+import medicosRouter from './medicosRoutes.js';
 import notificacionRouter from './notificacionRoutes.js';
+import pacientesRouter from './pacientesRoutes.js';
 import sedeRouter from './SedesRoutes.js';
 import serviceRouter from './servicesRoutes.js';
 import turnoRouter from './turnoRoutes.js';
 import usersRouter from './usersRoutes.js';
 
 const router = express.Router();
+
+router.use('/api/medicos', medicosRouter);
+
+router.use('/api/pacientes', pacientesRouter);
 
 router.use('/api/medicos/:id/services', serviceRouter);
 

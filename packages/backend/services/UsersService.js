@@ -1,8 +1,8 @@
 import { compare } from 'bcrypt';
 import { sign } from 'jsonwebtoken';
-import { MedicoRepository } from '../repositories/MedicoRepository';
-import { PacienteRepository } from '../repositories/PacienteRepository';
-import { UsersRepository } from '../repositories/UsersRepository';
+import { MedicoRepository } from '../repositories/MedicoRepository.js';
+import { PacienteRepository } from '../repositories/PacienteRepository.js';
+import { UsersRepository } from '../repositories/UsersRepository.js';
 
 export class UsersService
 {
@@ -15,9 +15,11 @@ export class UsersService
 	/** @type { PacienteRepository } */
 	pacienteRepository;
 
-	constructor(usersRepository)
+	constructor(usersRepository, medicoRepository, pacienteRepository)
 	{
 		this.usersRepository = usersRepository;
+		this.medicoRepository = medicoRepository;
+		this.pacienteRepository = pacienteRepository;
 	}
 
 	login = async (username, password) =>
