@@ -64,12 +64,28 @@ export class TurnoRepository
 	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 		const fechaActual = new Date();
-		criterio.fechaHora = { $gte: fechaActual };
+		const criterioMongo = {
+			$or: [
+				{ medico: criterio },
+				{ practica: criterio },
+				{ especialidad: criterio },
+				{ sede: criterio }
+			]
+		};
+		criterioMongo.fechaHora = { $gte: fechaActual };
+		criterioMongo.estado = { $eq: EstadoTurno.DISPONIBLE };
 
-		const turnosMongo = await this.turnoModel.find(criterio)
+		const turnosMongo = await this.turnoModel.find(criterioMongo)
 			.populate([
-				'medico',
-				'paciente',
+				{
+					path: 'medico',
+					populate:
+						'usuario sedes disponibilidades.sede especialidades practicas disponibilidades.practica disponibilidades.especialidad'
+				},
+				{
+					path: 'paciente',
+					populate: 'usuario plan obraSocial'
+				},
 				'sede',
 				'practica',
 				'especialidad',
@@ -80,18 +96,23 @@ export class TurnoRepository
 			.limit(cantidadPorPagina)
 			.lean();
 
-		const paciente = await this.pacienteRepository.obtenerPorId(pacienteId);
+		const paciente = await this.pacienteRepository.getById(pacienteId);
+		if (!paciente)
+			throw new Error('Paciente no encontrado');
+
 		if (paciente.obraSocial.planes[0].coberturaEspecialidad == undefined)
 		{
 			var cobertura = paciente.obraSocial.planes[0].coberturaPractica;
 		} else
 			cobertura = paciente.obraSocial.planes[0].coberturaEspecialidad;
 
-		turnosMongo.map(t => t.calcularCosto(cobertura));
+		const totalTurnos = await this.turnoModel.countDocuments(criterioMongo);
 
-		const totalTurnos = await this.turnoModel.countDocuments(criterio);
+		const turnos = turnosMongo.map(doc => TurnoMapper.toDomain(doc));
+		turnos.map(t => t.calcularCosto(cobertura));
+
 		return {
-			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
+			turnos: turnos,
 			totalTurnos
 		};
 	};
@@ -100,10 +121,20 @@ export class TurnoRepository
 	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 
-		const turnosMongo = await this.turnoModel.find({ fechaHora: { $gte: inicio, $lte: fin } })
+		const turnosMongo = await this.turnoModel.find({
+			fechaHora: { $gte: inicio, $lte: fin },
+			estado: { $eq: EstadoTurno.DISPONIBLE }
+		})
 			.populate([
-				'medico',
-				'paciente',
+				{
+					path: 'medico',
+					populate:
+						'usuario sedes disponibilidades.sede especialidades practicas disponibilidades.practica disponibilidades.especialidad'
+				},
+				{
+					path: 'paciente',
+					populate: 'usuario plan obraSocial'
+				},
 				'sede',
 				'practica',
 				'especialidad',
@@ -114,19 +145,27 @@ export class TurnoRepository
 			.limit(cantidadPorPagina)
 			.lean();
 
-		const paciente = await this.pacienteRepository.obtenerPorId(pacienteId);
+		const paciente = await this.pacienteRepository.getById(pacienteId);
+
+		if (!paciente)
+			throw new Error('Paciente no encontrado');
+
 		if (paciente.obraSocial.planes[0].coberturaEspecialidad == undefined)
 		{
 			var cobertura = paciente.obraSocial.planes[0].coberturaPractica;
 		} else
 			cobertura = paciente.obraSocial.planes[0].coberturaEspecialidad;
 
-		turnosMongo.map(t => t.calcularCosto(cobertura));
+		const turnos = turnosMongo.map(doc => TurnoMapper.toDomain(doc));
+		turnos.map(t => t.calcularCosto(cobertura));
 
-		const totalTurnos = await this.turnoModel.countDocuments({ fechaHora: { $gte: inicio, $lte: fin } });
+		const totalTurnos = await this.turnoModel.countDocuments({
+			fechaHora: { $gte: inicio, $lte: fin },
+			estado: { $eq: EstadoTurno.DISPONIBLE }
+		});
 
 		return {
-			turnos: turnosMongo.map(doc => TurnoMapper.toDomain(doc)),
+			turnos: turnos,
 			totalTurnos
 		};
 	};

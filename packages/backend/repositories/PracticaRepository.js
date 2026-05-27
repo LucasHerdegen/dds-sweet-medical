@@ -30,5 +30,14 @@ export class PracticaRepository
 		return PracticaMapper.toDomain(actualizado);
 	};
 
+	getById = async id => {
+		const documentoMongo = await this.practicaModel.findById(id).lean();
+
+		if(documentoMongo == null) 
+			return null; 
+
+		return PracticaMapper.toDomain(documentoMongo);
+	}
+
 	delete = async id => this.practicaModel.findByIdAndDelete(id);
 }

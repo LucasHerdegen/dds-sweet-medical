@@ -7,9 +7,170 @@ import { propuestaFechaPatchSchema } from '../zod-schemas/turnosSchemas/propuest
 import { propuestaFechaPostSchema } from '../zod-schemas/turnosSchemas/propuestaFechaPostSchema.js';
 import { turnoDeleteSchema } from '../zod-schemas/turnosSchemas/turnoDeleteSchema.js';
 import { turnoPatchSchema } from '../zod-schemas/turnosSchemas/turnoPatchSchema.js';
-import { turnoPostSchema } from '../zod-schemas/turnosSchemas/turnoPostSchema.js';
+import { turnoPostSchema } from '../zod-schemas/turnoPostSchema.js';
 
 const router = Router({ mergeParams: true });
+
+/**
+ * @swagger
+ * /api/pacientes/{id}/turnos:
+ *   post:
+ *     summary: Crear un nuevo turno
+ *     description: Crea un nuevo turno
+ *     tags:
+ *       - Turnos
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del paciente
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - medico
+ *               - paciente
+ *               - sede
+ *               - practica
+ *               - especialidad
+ *               - fechaHora
+ *             properties:
+ *               medico:
+ *                 type: string
+ *               paciente:
+ *                 type: string
+ *               fechaHora:
+ *                 type: string
+ *                 format: date-time
+ *               sede:
+ *                 type: string
+ *               practica:
+ *                 type: string
+ *               especialidad:
+ *                 type: string
+ *               costo:
+ *                 type: number
+ *     responses:
+ *       201:
+ *         description: Turno creado exitosamente
+ *       400:
+ *         description: Error de validación
+ *   get:
+ *     summary: Obtener turnos del paciente
+ *     description: Devuelve los turnos del paciente
+ *     tags:
+ *       - Turnos
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del paciente
+ *     responses:
+ *       200:
+ *         description: Lista de turnos obtenida
+ *       404:
+ *         description: Paciente no encontrado
+ */
+router.route('/')
+	.post(validateSchema(turnoPostSchema), turnoController.crearTurno)
+	.get(validateId('id'), turnoController.getTurnosPaciente);
+
+/**
+ * @swagger
+ * /api/pacientes/{id}/turnos/disponibles:
+ *   get:
+ *     summary: Buscar turnos disponibles por criterio
+ *     description: Busca turnos disponibles con paginación
+ *     tags:
+ *       - Turnos - Búsqueda
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del paciente
+ *       - in: query
+ *         name: criterio
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Criterio de búsqueda
+ *       - in: query
+ *         name: numeroDePagina
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *       - in: query
+ *         name: cantidadPorPagina
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *     responses:
+ *       200:
+ *         description: Lista paginada de turnos
+ *       400:
+ *         description: Parámetros inválidos
+ *       404:
+ *         description: No se encontraron turnos
+ */
+router.route('/disponibles')
+	.get(turnoController.buscarTurnosPorCriterio);
+
+/**
+ * @swagger
+ * /api/pacientes/{id}/turnos/disponibles/periodo:
+ *   get:
+ *     summary: Obtener turnos disponibles en un período
+ *     description: Devuelve turnos entre dos fechas
+ *     tags:
+ *       - Turnos - Búsqueda
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del paciente
+ *       - in: query
+ *         name: inicio
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: date-time
+ *         description: Fecha de inicio
+ *       - in: query
+ *         name: fin
+ *         required: true
+ *         schema:
+ *           type: string
+ *           format: date-time
+ *         description: Fecha de fin
+ *       - in: query
+ *         name: numeroDePagina
+ *         schema:
+ *           type: integer
+ *           default: 1
+ *       - in: query
+ *         name: cantidadPorPagina
+ *         schema:
+ *           type: integer
+ *           default: 10
+ *     responses:
+ *       200:
+ *         description: Lista paginada de turnos
+ *       400:
+ *         description: Parámetros inválidos
+ */
+router.route('/disponibles/periodo')
+	.get((req, res, next) => turnoController.buscarTurnosPorPeriodo(req, res, next));
 
 router.use(validateId('id'));
 /**
@@ -272,166 +433,6 @@ router.route('/:turnoId')
 	.get(turnoController.consultarTurno)
 	.patch(validateSchema(turnoPatchSchema), turnoController.marcarRealizadoTurno);
 
-/**
- * @swagger
- * /api/pacientes/{id}/turnos:
- *   post:
- *     summary: Crear un nuevo turno
- *     description: Crea un nuevo turno
- *     tags:
- *       - Turnos
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del paciente
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             required:
- *               - medico
- *               - paciente
- *               - sede
- *               - practica
- *               - especialidad
- *               - fechaHora
- *             properties:
- *               medico:
- *                 type: string
- *               paciente:
- *                 type: string
- *               fechaHora:
- *                 type: string
- *                 format: date-time
- *               sede:
- *                 type: string
- *               practica:
- *                 type: string
- *               especialidad:
- *                 type: string
- *               costo:
- *                 type: number
- *     responses:
- *       201:
- *         description: Turno creado exitosamente
- *       400:
- *         description: Error de validación
- *   get:
- *     summary: Obtener turnos del paciente
- *     description: Devuelve los turnos del paciente
- *     tags:
- *       - Turnos
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del paciente
- *     responses:
- *       200:
- *         description: Lista de turnos obtenida
- *       404:
- *         description: Paciente no encontrado
- */
-router.route('/')
-	.post(validateSchema(turnoPostSchema), turnoController.crearTurno)
-	.get(validateId('id'), turnoController.getTurnosPaciente);
-
-/**
- * @swagger
- * /api/pacientes/{id}/turnos/disponibles:
- *   get:
- *     summary: Buscar turnos disponibles por criterio
- *     description: Busca turnos disponibles con paginación
- *     tags:
- *       - Turnos - Búsqueda
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del paciente
- *       - in: query
- *         name: criterio
- *         required: true
- *         schema:
- *           type: string
- *         description: Criterio de búsqueda
- *       - in: query
- *         name: numeroDePagina
- *         schema:
- *           type: integer
- *           default: 1
- *       - in: query
- *         name: cantidadPorPagina
- *         schema:
- *           type: integer
- *           default: 10
- *     responses:
- *       200:
- *         description: Lista paginada de turnos
- *       400:
- *         description: Parámetros inválidos
- *       404:
- *         description: No se encontraron turnos
- */
-router.route('/disponibles')
-	.get(turnoController.buscarTurnosPorCriterio);
-
-/**
- * @swagger
- * /api/pacientes/{id}/turnos/disponibles/periodo:
- *   get:
- *     summary: Obtener turnos disponibles en un período
- *     description: Devuelve turnos entre dos fechas
- *     tags:
- *       - Turnos - Búsqueda
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del paciente
- *       - in: query
- *         name: inicio
- *         required: true
- *         schema:
- *           type: string
- *           format: date-time
- *         description: Fecha de inicio
- *       - in: query
- *         name: fin
- *         required: true
- *         schema:
- *           type: string
- *           format: date-time
- *         description: Fecha de fin
- *       - in: query
- *         name: numeroDePagina
- *         schema:
- *           type: integer
- *           default: 1
- *       - in: query
- *         name: cantidadPorPagina
- *         schema:
- *           type: integer
- *           default: 10
- *     responses:
- *       200:
- *         description: Lista paginada de turnos
- *       400:
- *         description: Parámetros inválidos
- */
-router.route('/disponibles/periodo')
-	.get((req, res, next) => turnoController.buscarTurnosPorPeriodo(req, res, next));
 
 /**
  * @swagger
