@@ -24,7 +24,7 @@ describe('Definir disponibilidad horaria tests', () =>
 		};
 
 		const sedeRepositoryMock = {
-			findOrCreate: jest.fn(sede => sede)
+			find: jest.fn(sede => sede)
 		};
 
 		service = new DisponibilidadService(medicoRepositoryMock, sedeRepositoryMock, null, null);

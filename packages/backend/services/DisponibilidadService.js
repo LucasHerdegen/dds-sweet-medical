@@ -31,7 +31,7 @@ export class DisponibilidadService
 
 		for (const disponibilidad of disponibilidades)
 		{
-			const sede = await this.sedeRepository.findOrCreate(disponibilidad.sede);
+			const sede = await this.sedeRepository.find(disponibilidad.sede);
 
 			let servicio;
 			if (disponibilidad.servicio.tipo === 'practica')
