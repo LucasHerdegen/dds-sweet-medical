@@ -31,7 +31,14 @@ export class DisponibilidadService
 
 		for (const disponibilidad of disponibilidades)
 		{
-			const sede = await this.sedeRepository.find(disponibilidad.sede);
+			const sede = await this.sedeRepository.getById(disponibilidad.sede);
+
+			if (!sede)
+				return {
+					success: false,
+					reason: 'NOT_FOUND',
+					message: 'No se encontro la sede con ID ' + disponibilidad.sede
+				};
 
 			let servicio;
 			if (disponibilidad.servicio.tipo === 'practica')
@@ -95,7 +102,14 @@ export class DisponibilidadService
 		if (!medico)
 			return { success: false, reason: 'NOT_FOUND', message: 'No se encontró el medico con ID ' + medicoId };
 
-		const sede = await this.sedeRepository.findOrCreate(nuevaDisponibilidad.sede);
+		const sede = await this.sedeRepository.getById(nuevaDisponibilidad.sede);
+
+		if (!sede)
+			return {
+				success: false,
+				reason: 'NOT_FOUND',
+				message: 'No se encontró el medico con ID ' + nuevaDisponibilidad.sede
+			};
 
 		let servicio;
 		if (nuevaDisponibilidad.servicio.tipo === 'practica')

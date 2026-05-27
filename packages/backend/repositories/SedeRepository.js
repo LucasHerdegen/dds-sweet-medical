@@ -41,22 +41,7 @@ export class SedeRepository
 	};
 
 	/**
-	 * @param { Sede } sede
-	 * @returns void
-	 */
-	find = async sede =>
-	{
-		const sedeDoc = await this.modeloSede.findOne(
-			{
-				nombre: sede.nombre,
-				direccion: sede.direccion
-			}
-		);
-
-		return SedeMapper.toDomain(sedeDoc);
-	};
-
-	/**
+	 * @deprecated
 	 * @param { Sede } sede
 	 * @returns void
 	 */

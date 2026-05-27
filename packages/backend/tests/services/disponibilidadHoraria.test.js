@@ -5,6 +5,7 @@ describe('Definir disponibilidad horaria tests', () =>
 {
 	/**@type {DisponibilidadService} */ let service;
 	/**@type {string} */ let medicoId = '123456';
+	/**@type {number} */ let sedes;
 
 	beforeAll(() =>
 	{
@@ -23,8 +24,27 @@ describe('Definir disponibilidad horaria tests', () =>
 			save: jest.fn(medico => medico)
 		};
 
+		sedes = [
+			{
+				nombre: 'Sanatorio Otamendi',
+				direccion: 'Azcuénaga 870, CABA'
+			},
+			{
+				nombre: 'Hospital Garrahan',
+				direccion: 'Combate de los Pozos 1881, CABA'
+			},
+			{
+				nombre: 'Hospital El Cruce',
+				direccion: 'Av. Calchaquí 5401, Florencio Varela'
+			},
+			{
+				nombre: 'Clínica Suizo Argentina',
+				direccion: 'Av. Pueyrredón 1461, CABA'
+			}
+		];
+
 		const sedeRepositoryMock = {
-			find: jest.fn(sede => sede)
+			getById: jest.fn(idSede => idSede < sedes.length ? sedes[idSede] : null)
 		};
 
 		service = new DisponibilidadService(medicoRepositoryMock, sedeRepositoryMock, null, null);
@@ -41,10 +61,7 @@ describe('Definir disponibilidad horaria tests', () =>
 					nombre: 'Especialidad',
 					tipo: 'especialidad'
 				},
-				sede: {
-					nombre: 'Sanatorio Otamendi',
-					direccion: 'Azcuénaga 870, CABA'
-				}
+				sede: 0
 			},
 			{
 				dia: 'miercoles',
@@ -54,10 +71,7 @@ describe('Definir disponibilidad horaria tests', () =>
 					nombre: 'Practica',
 					tipo: 'practica'
 				},
-				sede: {
-					nombre: 'Hospital Garrahan',
-					direccion: 'Combate de los Pozos 1881, CABA'
-				}
+				sede: 1
 			},
 			{
 				dia: 'jueves',
@@ -67,10 +81,7 @@ describe('Definir disponibilidad horaria tests', () =>
 					nombre: 'Especialidad',
 					tipo: 'especialidad'
 				},
-				sede: {
-					nombre: 'Hospital El Cruce',
-					direccion: 'Av. Calchaquí 5401, Florencio Varela'
-				}
+				sede: 2
 			},
 			{
 				dia: 'viernes',
@@ -80,10 +91,7 @@ describe('Definir disponibilidad horaria tests', () =>
 					nombre: 'Practica',
 					tipo: 'practica'
 				},
-				sede: {
-					nombre: 'Clínica Suizo Argentina',
-					direccion: 'Av. Pueyrredón 1461, CABA'
-				}
+				sede: 3
 			}
 		];
 
@@ -95,7 +103,7 @@ describe('Definir disponibilidad horaria tests', () =>
 			expect(estado.disponibilidades[i].diaSemana).toBe(disponibilidades[i].dia);
 			expect(estado.disponibilidades[i].horaDesde).toBe(disponibilidades[i].desde);
 			expect(estado.disponibilidades[i].horaHasta).toBe(disponibilidades[i].hasta);
-			expect(estado.disponibilidades[i].sede).toBe(disponibilidades[i].sede);
+			expect(estado.disponibilidades[i].sede).toBe(sedes[disponibilidades[i].sede]);
 			expect(estado.disponibilidades[i].usado).toBe(false);
 		}
 	});
@@ -123,10 +131,7 @@ describe('Definir disponibilidad horaria tests', () =>
 						nombre: 'asdadweiuroweiurkwjehfjkhukfsd',
 						tipo: 'especialidad'
 					},
-					sede: {
-						nombre: 'Sanatorio Otamendi',
-						direccion: 'Azcuénaga 870, CABA'
-					}
+					sede: 0
 				}
 			];
 
@@ -150,10 +155,7 @@ describe('Definir disponibilidad horaria tests', () =>
 						nombre: 'asdadweiuroweiurkwjehfjkhukfsd',
 						tipo: 'practica'
 					},
-					sede: {
-						nombre: 'Sanatorio Otamendi',
-						direccion: 'Azcuénaga 870, CABA'
-					}
+					sede: 0
 				}
 			];
 
@@ -177,10 +179,7 @@ describe('Definir disponibilidad horaria tests', () =>
 						nombre: 'Especialidad',
 						tipo: 'especialidad'
 					},
-					sede: {
-						nombre: 'Sanatorio Otamendi',
-						direccion: 'Azcuénaga 870, CABA'
-					}
+					sede: 0
 				}
 			];
 
@@ -188,6 +187,30 @@ describe('Definir disponibilidad horaria tests', () =>
 
 			expect(estado.success).toBe(false);
 			expect(estado.reason).toBe('CONFLICT');
+		}
+	);
+
+	test(
+		'Si yo le paso una sede inexistente al definir disponibilidad me debe devolver un error diciendo que no se encontro la sede',
+		async () =>
+		{
+			const disponibilidades = [
+				{
+					dia: 'lunes',
+					desde: '08:00',
+					hasta: '12:00',
+					servicio: {
+						nombre: 'Especialidad',
+						tipo: 'especialidad'
+					},
+					sede: 99 // ID/Índice inexistente en el mock de sedes
+				}
+			];
+
+			const estado = await service.definirDisponibilidadHoraria(medicoId, disponibilidades);
+
+			expect(estado.success).toBe(false);
+			expect(estado.reason).toBe('NOT_FOUND');
 		}
 	);
 });
@@ -289,6 +312,7 @@ describe('Modificar disponibilidad horaria tests', () =>
 	/**@type {DisponibilidadService} */ let service;
 	/**@type {string} */ let medicoId = '123456';
 	/**@type {string} */ let disponibilidadIdValida = '43534852359874598345';
+	/**@type {number} */ let sedes;
 
 	beforeAll(() =>
 	{
@@ -316,8 +340,15 @@ describe('Modificar disponibilidad horaria tests', () =>
 			save: jest.fn(medico => medico)
 		};
 
+		sedes = [
+			{
+				nombre: 'El San De Atorio',
+				direccion: 'Asdaksjdasd'
+			}
+		];
+
 		const sedeRepositoryMock = {
-			findOrCreate: jest.fn(sede => sede)
+			getById: jest.fn(sedeId => sedeId < sedes.length ? sedes[sedeId] : null)
 		};
 
 		service = new DisponibilidadService(medicoRepositoryMock, sedeRepositoryMock, null, null);
@@ -333,7 +364,7 @@ describe('Modificar disponibilidad horaria tests', () =>
 				nombre: 'Especialidad',
 				tipo: 'especialidad'
 			},
-			sede: { nombre: 'El San De Atorio', direccion: 'Asdaksjdasd' }
+			sede: 0
 		};
 
 		const estado = await service.modificarDisponibilidadHoraria(medicoId, disponibilidadIdValida, nuevaDisponibilidad);
@@ -345,7 +376,7 @@ describe('Modificar disponibilidad horaria tests', () =>
 		expect(dispModificada.diaSemana).toBe(nuevaDisponibilidad.dia);
 		expect(dispModificada.horaDesde).toBe(nuevaDisponibilidad.desde);
 		expect(dispModificada.horaHasta).toBe(nuevaDisponibilidad.hasta);
-		expect(dispModificada.sede).toBe(nuevaDisponibilidad.sede);
+		expect(dispModificada.sede).toBe(sedes[nuevaDisponibilidad.sede]);
 		expect(dispModificada.id).toBe(disponibilidadIdValida);
 	});
 
@@ -369,7 +400,7 @@ describe('Modificar disponibilidad horaria tests', () =>
 				nombre: 'EspecialidadLoca',
 				tipo: 'especialidad'
 			},
-			sede: { nombre: 'El San De Atorio', direccion: 'Asdaksjdasd' }
+			sede: 0
 		};
 
 		const estado = await service.modificarDisponibilidadHoraria(medicoId, disponibilidadIdValida, nuevaDisponibilidad);
@@ -388,7 +419,7 @@ describe('Modificar disponibilidad horaria tests', () =>
 				nombre: 'PracticaLoca',
 				tipo: 'practica'
 			},
-			sede: { nombre: 'El San De Atorio', direccion: 'Asdaksjdasd' }
+			sede: 0
 		};
 
 		const estado = await service.modificarDisponibilidadHoraria(medicoId, disponibilidadIdValida, nuevaDisponibilidad);
@@ -408,7 +439,7 @@ describe('Modificar disponibilidad horaria tests', () =>
 				nombre: 'Especialidad',
 				tipo: 'especialidad'
 			},
-			sede: { nombre: 'El San De Atorio', direccion: 'Asdaksjdasd' }
+			sede: 0
 		};
 
 		const estado = await service.modificarDisponibilidadHoraria(
@@ -432,7 +463,7 @@ describe('Modificar disponibilidad horaria tests', () =>
 				nombre: 'Especialidad',
 				tipo: 'especialidad'
 			},
-			sede: { nombre: 'El San De Atorio', direccion: 'Asdaksjdasd' }
+			sede: 0
 		};
 
 		const estado = await service.modificarDisponibilidadHoraria(medicoId, disponibilidadIdValida, nuevaDisponibilidad);
@@ -441,5 +472,24 @@ describe('Modificar disponibilidad horaria tests', () =>
 		expect(estado.reason).toBe('CONFLICT');
 		expect(estado.message.message).toBe('La disponibilidad modificada se superpone con una disponibilidad ya guardada');
 		expect(estado.message.disponibilidadSuperpuesta).toBeDefined();
+	});
+
+	test('Si la sede indicada en la modificación no existe, debe devolver un error de no encontrado', async () =>
+	{
+		const nuevaDisponibilidad = {
+			dia: 'lunes',
+			desde: '08:00',
+			hasta: '12:00',
+			servicio: {
+				nombre: 'Especialidad',
+				tipo: 'especialidad'
+			},
+			sede: 99 // ID/Índice inexistente en el mock de sedes
+		};
+
+		const estado = await service.modificarDisponibilidadHoraria(medicoId, disponibilidadIdValida, nuevaDisponibilidad);
+
+		expect(estado.success).toBe(false);
+		expect(estado.reason).toBe('NOT_FOUND');
 	});
 });
