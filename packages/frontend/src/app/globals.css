@@ -13,6 +13,15 @@
   --font-mono: var(--font-geist-mono);
 
   --color-swiss: var(--swiss-red);
+  --color-swiss-light: #fce8ef;
+  --color-swiss-dark: #a10e36;
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-info: #2563eb;
+  --color-surface: #f8fafc;
+  --color-border: #e2e8f0;
+  --color-muted: #94a3b8;
 }
 
 
@@ -21,3 +30,33 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Animación del spinner */
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+/* Animación fade-in para cards */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-in-up {
+  animation: fade-in-up 0.4s ease-out both;
+}
+/* Escalonamiento de animación para cards en lista */
+.animate-fade-in-up:nth-child(1) { animation-delay: 0ms; }
+.animate-fade-in-up:nth-child(2) { animation-delay: 60ms; }
+.animate-fade-in-up:nth-child(3) { animation-delay: 120ms; }
+.animate-fade-in-up:nth-child(4) { animation-delay: 180ms; }
+.animate-fade-in-up:nth-child(5) { animation-delay: 240ms; }
+.animate-fade-in-up:nth-child(6) { animation-delay: 300ms; }
+.animate-fade-in-up:nth-child(7) { animation-delay: 360ms; }
+.animate-fade-in-up:nth-child(8) { animation-delay: 420ms; }
+.animate-fade-in-up:nth-child(9) { animation-delay: 480ms; }
+.animate-fade-in-up:nth-child(10) { animation-delay: 540ms; }
