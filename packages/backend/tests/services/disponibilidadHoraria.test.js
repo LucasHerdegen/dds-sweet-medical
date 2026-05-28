@@ -470,7 +470,7 @@ describe('Modificar disponibilidad horaria tests', () =>
 
 		expect(estado.success).toBe(false);
 		expect(estado.reason).toBe('CONFLICT');
-		expect(estado.message.message).toBe('La disponibilidad modificada se superpone con una disponibilidad ya guardada');
+		expect(estado.message.message).toBe('La disponibilidad nueva se superpone con una disponibilidad ya guardada');
 		expect(estado.message.disponibilidadSuperpuesta).toBeDefined();
 	});
 
