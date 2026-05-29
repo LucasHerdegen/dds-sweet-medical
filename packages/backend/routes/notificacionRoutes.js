@@ -6,9 +6,9 @@ const router = Router({ mergeParams: true });
 
 /**
  * @swagger
- * /api/usuarios/{id}/notificaciones/unread:
+ * /api/usuarios/{id}/notificaciones:
  *   get:
- *     summary: Obtener notificaciones no leidas
+ *     summary: Obtener notificaciones del usuario (filtradas o todas)
  *     tags: [Notificaciones]
  *     parameters:
  *       - in: path
@@ -19,9 +19,16 @@ const router = Router({ mergeParams: true });
  *           type: string
  *
  *       - in: query
+ *         name: leida
+ *         required: false
+ *         description: Filtrar por estado de lectura (true = leídas, false = no leídas). Si no se envía, devuelve todas.
+ *         schema:
+ *           type: boolean
+ *
+ *       - in: query
  *         name: page
  *         required: false
- *         description: Numero de pagina
+ *         description: Número de página
  *         schema:
  *           type: integer
  *           default: 1
@@ -29,7 +36,7 @@ const router = Router({ mergeParams: true });
  *       - in: query
  *         name: limit
  *         required: false
- *         description: Cantidad de notificaciones por pagina
+ *         description: Cantidad de notificaciones por página
  *         schema:
  *           type: integer
  *           default: 10
@@ -37,7 +44,7 @@ const router = Router({ mergeParams: true });
  *       - in: query
  *         name: sort
  *         required: false
- *         description: Ordenar notificaciones por fecha
+ *         description: Ordenamiento por fecha de creación
  *         schema:
  *           type: string
  *           enum: [asc, desc]
@@ -45,57 +52,15 @@ const router = Router({ mergeParams: true });
  *
  *     responses:
  *       200:
- *         description: Lista de notificaciones pendientes con metadata de paginacion
+ *         description: Lista de notificaciones obtenida correctamente
+ *
+ *       400:
+ *         description: Parámetros inválidos
  *
  *       404:
- *         description: No hay notificaciones nuevas
+ *         description: No se encontraron notificaciones
  */
-router.route('/unread').get(validateId('id'), notificacionController.getUnreadNotifications);
-
-/**
- * @swagger
- * /api/usuarios/{id}/notificaciones/read:
- *   get:
- *     summary: Obtener historial de notificaciones leidas
- *     tags: [Notificaciones]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         description: ID del usuario
- *         schema:
- *           type: string
- *
- *       - in: query
- *         name: page
- *         required: false
- *         description: Numero de pagina
- *         schema:
- *           type: integer
- *           default: 1
- *
- *       - in: query
- *         name: limit
- *         required: false
- *         description: Cantidad de notificaciones por pagina
- *         schema:
- *           type: integer
- *           default: 10
- *
- *       - in: query
- *         name: sort
- *         required: false
- *         description: Ordenar notificaciones por fecha
- *         schema:
- *           type: string
- *           enum: [asc, desc]
- *           default: desc
- *
- *     responses:
- *       200:
- *         description: Lista de notificaciones leidas con metadata de paginacion
- */
-router.route('/read').get(validateId('id'), notificacionController.getReadNotifications);
+router.route('/').get(validateId('id'), notificacionController.getNotifications);
 
 /**
  * @swagger

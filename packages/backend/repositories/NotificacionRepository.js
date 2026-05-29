@@ -23,54 +23,23 @@ export class NotificacionRepository
 	 * @returns {Promise<Notificacion[] | null>}
 	 */
 
-	getUnreadByUserId = async (id, page, limit, sort = 'desc') =>
+	getByUserId = async (id, leida, page, limit, sort = 'desc') =>
 	{
 		const skip = (page - 1) * limit;
 
 		const order = sort === 'asc' ? 1 : -1;
 
-		const notificacionesMongo = await this.notificacionModel.find({
-			destinatario: id,
-			leida: false
-		})
+		const queryObj = { destinatario: id };
+		if (leida !== undefined) queryObj.leida = leida;
+
+		const notificacionesMongo = await this.notificacionModel.find(queryObj)
 			.populate('remitente', 'nombreUsuario')
 			.skip(skip)
 			.limit(limit)
 			.sort({ fechaHoraCreacion: order })
 			.lean();
 
-		// if (!notificacionesMongo || notificacionesMongo.length === 0) return null;
-
-		const totalNotificaciones = await this.notificacionModel.countDocuments({ destinatario: id, leida: false });
-
-		return { notificaciones: notificacionesMongo.map(docu => NotificacionMapper.toDomain(docu)), totalNotificaciones };
-	};
-
-	/**
-	 * Obtiene una notifiacion leida por id
-	 * @param {string} id
-	 * @returns {Promise<Notificacion[] | null>}
-	 */
-
-	getReadByUserId = async (id, page, limit, sort = 'desc') =>
-	{
-		const skip = (page - 1) * limit;
-
-		const order = sort === 'asc' ? 1 : -1;
-
-		const notificacionesMongo = await this.notificacionModel.find({
-			destinatario: id,
-			leida: true
-		})
-			.populate('remitente', 'nombreUsuario')
-			.skip(skip)
-			.limit(limit)
-			.sort({ fechaHoraCreacion: order })
-			.lean();
-
-		// if (!notificacionesMongo || notificacionesMongo.length === 0) return null;
-
-		const totalNotificaciones = await this.notificacionModel.countDocuments({ destinatario: id, leida: true });
+		const totalNotificaciones = await this.notificacionModel.countDocuments(queryObj);
 
 		return { notificaciones: notificacionesMongo.map(docu => NotificacionMapper.toDomain(docu)), totalNotificaciones };
 	};
