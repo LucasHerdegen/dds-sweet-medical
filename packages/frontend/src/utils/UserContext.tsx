@@ -2,11 +2,11 @@
 
 import { useUserLogic } from '@/custom-hooks/useUser';
 import { createContext } from 'react';
-import { User } from './User';
+import { Rol, User } from './User';
 
 type UserContextType = {
 	user: User;
-	login: () => void;
+	login: (rol: Rol, username: string, id: string) => void;
 	logout: () => void;
 	setUser: React.Dispatch<React.SetStateAction<User>>;
 	isLoaded: boolean;

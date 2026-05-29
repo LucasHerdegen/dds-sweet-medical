@@ -1,14 +1,13 @@
 'use client';
 
 import { useUser } from '@/custom-hooks/useUser';
-import { Rol } from '@/utils/User';
 import Image from 'next/image';
 import Link from 'next/link';
 import NavLink from './NavLink';
 
 export default function Navbar()
 {
-	const { user, login, logout, isLoaded } = useUser();
+	const { user, logout, isLoaded } = useUser();
 
 	if (!isLoaded)
 		return <nav className='bg-swiss text-white shadow-md h-16' />;
@@ -39,28 +38,28 @@ export default function Navbar()
 							<NavLink condition={user.logged} href='/notificaciones' text='Notificaciones' />
 
 							<NavLink
-								condition={user.logged && user.rol == Rol.PACIENTE}
+								condition={user.logged && user.rol == 'PACIENTE'}
 								href='/busqueda-turnos'
 								text='Busqueda de turnos'
 							/>
 
 							<NavLink
-								condition={user.logged && user.rol == Rol.PACIENTE}
+								condition={user.logged && user.rol == 'PACIENTE'}
 								href='/historial-turnos'
 								text='Historial de turnos'
 							/>
 
-							<NavLink condition={user.logged && user.rol == Rol.MEDICO} href='/agenda' text='Agenda' />
+							<NavLink condition={user.logged && user.rol == 'MEDICO'} href='/agenda' text='Agenda' />
 
 							<NavLink
-								condition={user.logged && user.rol == Rol.MEDICO}
+								condition={user.logged && user.rol == 'MEDICO'}
 								href='/medico/servicios'
 								text='Servicios'
 							/>
 
 							<NavLink condition={user.logged} href='/' text='Cerrar sesion' onClick={logout} />
 
-							<NavLink condition={!user.logged} href='/' text='Iniciar sesion' onClick={login} />
+							<NavLink condition={!user.logged} href='/login' text='Iniciar sesion' />
 						</div>
 					</div>
 				</div>
