@@ -7,7 +7,7 @@ import NavLink from './NavLink';
 
 export default function Navbar()
 {
-	const { user, logout, isLoaded } = useUser();
+	const { user, isLoaded } = useUser();
 
 	if (!isLoaded)
 		return <nav className='bg-swiss text-white shadow-md h-16' />;
@@ -57,7 +57,7 @@ export default function Navbar()
 								text='Servicios'
 							/>
 
-							<NavLink condition={user.logged} href='/' text='Cerrar sesion' onClick={logout} />
+							<NavLink condition={user.logged} href='/dashboard' text='Mi perfil' />
 
 							<NavLink condition={!user.logged} href='/login' text='Iniciar sesion' />
 						</div>
