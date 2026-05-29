@@ -328,8 +328,7 @@ export class TurnoService
 
 		await this.turnoRepository.guardarTurno(turno);
 
-		// ver despues, corregir test
-		// await this.createAndSaveNotificacion(turno, turno.paciente, turno.medico);
+		await this.createAndSaveNotificacion(turno, turno.paciente, turno.medico);
 
 		return { success: true, data: turno };
 	}
