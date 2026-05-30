@@ -12,8 +12,18 @@ export const ModalNotificacion: React.FC<ModalNotificacionProps> = ({ notificaci
 {
 	if (!notificacion) return null;
 
+	const fechaFormateada = notificacion.fechaHoraCreacion
+		? new Date(notificacion.fechaHoraCreacion).toLocaleDateString('es-AR', {
+			day: '2-digit',
+			month: '2-digit',
+			year: '2-digit',
+			hour: '2-digit',
+			minute: '2-digit'
+		})
+		: '';
+
 	return (
-		<div className='fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4'>
+		<div className='fixed inset-0 bg-slate-950/70 backdrop-blur-[1px] flex items-center justify-center z-50 p-4'>
 			<div className='bg-white rounded-lg shadow-xl max-w-md w-full p-6 relative'>
 				<button
 					onClick={onClose}
@@ -22,11 +32,11 @@ export const ModalNotificacion: React.FC<ModalNotificacionProps> = ({ notificaci
 					✕
 				</button>
 				<div className='mb-4'>
-					<h3 className='text-lg font-bold text-gray-900'>
+					<h3 className='text-lg font-bold text-black-700'>
 						{notificacion.remitente.nombre}
 					</h3>
 					<span className='text-xs text-gray-400'>
-						{notificacion.fechaHoraCreacion}
+						{fechaFormateada}
 					</span>
 				</div>
 				<div className='border-t border-b border-gray-100 py-4 mb-4'>
@@ -38,7 +48,7 @@ export const ModalNotificacion: React.FC<ModalNotificacionProps> = ({ notificaci
 					{!notificacion.leida && (
 						<button
 							onClick={() => onMarkAsRead(notificacion.id)}
-							className='bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded transition-colors'
+							className='bg-swiss p-6 text-white text-xs hover:text-gray-500 font-bold px-4 py-2 rounded transition-colors'
 						>
 							Marcar como leída
 						</button>
@@ -46,7 +56,7 @@ export const ModalNotificacion: React.FC<ModalNotificacionProps> = ({ notificaci
 
 					<button
 						onClick={onClose}
-						className='bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold px-4 py-2 rounded transition-colors'
+						className='bg-swiss p-6 text-white text-xs hover:text-gray-500 font-bold px-4 py-2 rounded transition-colors'
 					>
 						Cerrar
 					</button>

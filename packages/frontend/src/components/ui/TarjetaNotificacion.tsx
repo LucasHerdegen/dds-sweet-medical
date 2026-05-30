@@ -26,8 +26,8 @@ export const TarjetaNotificacion: React.FC<TarjetaNotificacionProps> = ({ notifi
 			className={`flex items-center justify-between p-4 border-b border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors ${estiloFila}`}
 		>
 			<div className='flex items-center space-x-4 overflow-hidden mr-4'>
-				{!notificacion.leida && <div className='w-2 h-2 rounded-full bg-blue-600 shrink-0' />}
-				<span className='w-32 truncate'>{notificacion.remitente.nombre}</span>
+				{!notificacion.leida && <div className='w-2 h-2 rounded-full bg-swiss shrink-0 animate-pulse' />}
+				<span className='w-52 truncate'>{notificacion.remitente.nombre}</span>
 				<p className='truncate text-sm'>{notificacion.mensaje}</p>
 			</div>
 			<div className='text-xs text-gray-400 shrink-0'>{fechaFormateada}</div>
