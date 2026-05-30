@@ -193,9 +193,9 @@ export default function FormRegistroMedico()
 					<div className='flex flex-col'>
 						<label className='mb-2 text-gray-700'>Selecciona tus sedes</label>
 						<div className='space-y-2'>
-							<CheckboxField value='sede1' {...register('sedes')} label='Sede Principal' />
-							<CheckboxField value='sede2' {...register('sedes')} label='Sede Secundaria' />
-							<CheckboxField value='sede3' {...register('sedes')} label='Sede Tercera' />
+							<CheckboxField value='sede1' {...register('sedes')} label='Sede X' />
+							<CheckboxField value='sede2' {...register('sedes')} label='Sede Y' />
+							<CheckboxField value='sede3' {...register('sedes')} label='Sede Z' />
 						</div>
 						{errors.sedes && <span className='text-red-500 text-sm mt-2'>{errors.sedes.message}</span>}
 					</div>
