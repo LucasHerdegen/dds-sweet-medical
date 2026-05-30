@@ -27,4 +27,20 @@ export class MedicosController
 			next(error);
 		}
 	};
+
+	get = async (req, res, next) =>
+	{
+		try
+		{
+			const result = await this.service.getMedico(req.params.id);
+
+			if (!result.success)
+				return res.status(errorStatusCodes[result.reason] || 400).json(result);
+
+			return res.status(200).json(result);
+		} catch (error)
+		{
+			next(error);
+		}
+	};
 }

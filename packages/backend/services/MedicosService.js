@@ -1,4 +1,5 @@
 import { hash } from 'bcrypt';
+import { MedicoRepository } from '../repositories/MedicoRepository.js';
 
 export class MedicosService
 {
@@ -42,5 +43,15 @@ export class MedicosService
 		);
 
 		return { success: true, data: nuevoMedico };
+	};
+
+	getMedico = async id =>
+	{
+		const medico = await this.medicoRepository.getById(id);
+
+		if (!medico)
+			return { success: false, reason: 'NOT_FOUND' };
+
+		return { success: true, data: medico };
 	};
 }
