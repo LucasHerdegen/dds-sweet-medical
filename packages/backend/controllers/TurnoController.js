@@ -276,6 +276,7 @@ export class TurnoController
 			paciente: body.paciente,
 			sede: body.sede,
 			practica: body.practica,
+			especialidad: body.especialidad,
 			fechaHora: body.fechaHora
 		};
 	}

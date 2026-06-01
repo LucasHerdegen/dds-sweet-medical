@@ -372,13 +372,9 @@ export class TurnoService
 		{
 			this.throwError('Debe especificar una sede.', 400);
 		}
-		if (practica === undefined)
+		if (practica === undefined && especialidad === undefined)
 		{
-			this.throwError('Debe especificar una practica.', 400);
-		}
-		if (especialidad == undefined)
-		{
-			this.throwError('Debe especificar una practica.', 400);
+			this.throwError('Debe especificar una practica o una especialidad.', 400);
 		}
 	}
 

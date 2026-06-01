@@ -1,3 +1,4 @@
+import { mongoose } from 'mongoose';
 import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
 import { Turno } from '../models/turnos/Turno.js';
 import { ObraSocial } from '../mongoose-schemas/coberturas/obraSocialSchema.js';
@@ -64,16 +65,43 @@ export class TurnoRepository
 	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 		const fechaActual = new Date();
-		const criterioMongo = {
-			$or: [
+
+		const regex = new RegExp(criterio, 'i');
+		const [medicos, sedes, especialidades, practicas] = await Promise.all([
+			mongoose.model('Medico').find({ nombre: regex }).select('_id'),
+			mongoose.model('Sede').find({ nombre: regex }).select('_id'),
+			mongoose.model('Especialidad').find({ nombre: regex }).select('_id'),
+			mongoose.model('Practica').find({ nombre: regex }).select('_id')
+		]);
+		
+		const medicoIds = medicos.map(m => m._id);
+		const sedeIds = sedes.map(s => s._id);
+		const especialidadIds = especialidades.map(e => e._id);
+		const practicaIds = practicas.map(p => p._id);
+		
+		const condiciones = [
+			{ medico: { $in: medicoIds } },
+			{ sede: { $in: sedeIds } },
+			{ especialidad: { $in: especialidadIds } },
+			{ practica: { $in: practicaIds } }
+		];
+		
+		const esObjectId = mongoose.Types.ObjectId.isValid(criterio);
+		if (esObjectId)
+		{
+			condiciones.push(
 				{ medico: criterio },
-				{ practica: criterio },
+				{ sede: criterio },
 				{ especialidad: criterio },
-				{ sede: criterio }
-			]
+				{ practica: criterio }
+			);
+		}
+		
+		const criterioMongo = {
+			$or: condiciones,
+			fechaHora: { $gte: fechaActual },
+			estado: { $eq: EstadoTurno.DISPONIBLE }
 		};
-		criterioMongo.fechaHora = { $gte: fechaActual };
-		criterioMongo.estado = { $eq: EstadoTurno.DISPONIBLE };
 
 		const turnosMongo = await this.turnoModel.find(criterioMongo)
 			.populate([
