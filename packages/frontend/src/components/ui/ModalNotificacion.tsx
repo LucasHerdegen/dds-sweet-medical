@@ -33,7 +33,7 @@ export const ModalNotificacion: React.FC<ModalNotificacionProps> = ({ notificaci
 				</button>
 				<div className='mb-4'>
 					<h3 className='text-lg font-bold text-black-700'>
-						{notificacion.remitente.nombre}
+						{notificacion.remitente.nombreUsuario}
 					</h3>
 					<span className='text-xs text-gray-400'>
 						{fechaFormateada}

@@ -7,7 +7,7 @@ import { PaginacionNotificacion } from './PaginacionNotificacion';
 import { PanelNotificacion } from './PanelNotificacion';
 import { SkeletonNotificacion } from './skeletonNotificacion';
 
-const USER_ID = '1234567890abcdef';
+const USER_ID = '66461a2b8f1a2c3d4e5f6011';
 
 export const BandejaNotificaciones: React.FC = () =>
 {
@@ -78,13 +78,17 @@ export const BandejaNotificaciones: React.FC = () =>
 	{
 		const termino = busqueda.toLowerCase().trim();
 		if (!termino) return true;
-		return (noti.remitente?.nombre.toLowerCase().includes(termino) || noti.mensaje.toLowerCase().includes(termino));
+
+		const nombreRemitente = noti.remitente?.nombreUsuario?.toLowerCase() || '';
+		const mensajeTexto = noti.mensaje?.toLowerCase() || '';
+
+		return nombreRemitente.includes(termino) || mensajeTexto.includes(termino);
 	});
 
 	return (
-		<div>
-			<div>
-				<h1>Bandeja de notificaciones</h1>
+		<div className='max-w-10xl mx-auto bg-white rounded-lg shadow-md overflow-hidden border border-gray-200'>
+			<div className='p-6 bg-swiss text-white border-b'>
+				<h1 className='text-2xl font-bold tracking-tight'>Bandeja de notificaciones</h1>
 			</div>
 
 			<PanelNotificacion
