@@ -27,7 +27,7 @@ export default function TurnoCard({ children, turno }: TurnoProps)
 			<div className='space-y-2 mb-6 flex-grow'>
 				<div className='flex items-center text-sm'>
 					<span className='font-medium text-gray-400 w-20'>Fecha:</span>
-					<span className='text-gray-700'>{turno.fechaHora}</span>
+					<span className='text-gray-700'>{new Date(turno.fechaHora).toLocaleString()}</span>
 				</div>
 
 				<div className='flex items-center text-sm'>
