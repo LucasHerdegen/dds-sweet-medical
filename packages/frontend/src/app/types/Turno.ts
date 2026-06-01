@@ -1,0 +1,84 @@
+export interface Turno
+{
+	id: string;
+	medico: Medico;
+	paciente?: Paciente;
+	fechaHora: string;
+	sede: Sede;
+	practica: Practica;
+	especialidad: Especialidad;
+	estado: Estado;
+	historialEstado: CambioEstadoTurno[];
+	costo: number;
+}
+
+export interface Medico
+{
+	id: string;
+	usuario: Usuario;
+	matricula: string;
+	nombre: string;
+	especialidad: Especialidad[];
+	practicas: Practica[];
+	sedes: Sede[];
+	disponibilidadHoraria: DisponibilidadHoraria[];
+}
+
+interface Paciente
+{
+	id: string;
+	usuario: Usuario;
+	dni: string;
+	nombre: string;
+	obraSocial: ObraSocial;
+}
+
+interface Sede
+{
+	id: string;
+	nombre: string;
+	direccion: string;
+}
+
+interface Practica
+{
+	id: string;
+	codigo: string;
+	nombre: string;
+	duracionTurnoEnMins: number;
+	costo: number;
+}
+
+export type Estado = 'DISPONIBLE' | 'RESERVADO' | 'CONFIRMADO' | 'CANCELADO' | 'REALIZADO';
+
+export type DisponibilidadHoraria = 'LUNES' | 'MARTES' | 'MIERCOLES' | 'JUEVES' | 'VIERNES' | 'SABADO' | 'DOMINGO';
+
+interface Usuario
+{
+	id: string;
+	nombreUsuario: string;
+	password: string;
+}
+
+interface Especialidad
+{
+	id: string;
+	nombre: string;
+	duracionTurnoEnMins: number;
+	costoConsutla: number;
+}
+
+interface ObraSocial
+{
+	id: string;
+	nombre: string;
+}
+
+export interface CambioEstadoTurno
+{
+	fechaHoraIngreso: string;
+	estado: Estado;
+	turno: Turno;
+	usuario: Usuario;
+	motivo: string;
+}
