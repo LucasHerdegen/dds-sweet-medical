@@ -1,8 +1,11 @@
+
+
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import Footer from '@/components/layout/Footer';
 import NavBar from '@/components/layout/NavBar';
+import { CarritoProvider } from '@/context/carrito';
 
 const geistSans = Geist({
 	variable: '--font-geist-sans',
@@ -32,9 +35,11 @@ export default function RootLayout({
 		>
 			<body className='min-h-screen flex flex-col bg-background text-foreground'>
 				<NavBar />
-				<main className='grow container mx-auto p-6'>
-					{children}
-				</main>
+				<CarritoProvider>
+					<main className='grow container mx-auto p-6'>
+						{children}
+					</main>
+				</CarritoProvider>
 				<Footer />
 			</body>
 		</html>
