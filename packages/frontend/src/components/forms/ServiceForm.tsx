@@ -1,63 +1,27 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { z } from 'zod';
+import { ServiceData, useServiceForm } from '../../custom-hooks/useServiceForm';
 import Button from '../ui/Button';
 import InputField from '../ui/InputField';
 import SelectField from '../ui/SelectField';
 
-const servicePostSchema = z.object({
-	nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres'),
-	costoConsulta: z.number({ message: 'El costo es requerido y debe ser numérico' }).positive('El costo debe ser positivo'),
-	duracionEnMins: z.number({ message: 'La duración es requerida y debe ser numérica' }).int('La duración debe ser en minutos enteros').positive('La duración debe ser positiva'),
-	tipo: z.enum(['especialidad', 'practica'], { message: 'Seleccione un tipo de servicio' }),
-	codigo: z.string().optional()
-});
-
-type ServiceData = z.infer<typeof servicePostSchema>;
-
 interface ServiceFormProps
 {
-	onAdd: (data: Record<string, unknown>) => Promise<{ success: boolean; reason?: string; }>;
+	onAdd: (data: ServiceData) => Promise<{ success: boolean; reason?: string; }>;
 }
 
 export default function ServiceForm({ onAdd }: ServiceFormProps)
 {
-	const [loading, setLoading] = useState(false);
-	const [error, setError] = useState<string | null>(null);
-	const [successMsg, setSuccessMsg] = useState<string | null>(null);
-
-	const { register, handleSubmit, formState: { errors }, reset, control } = useForm<ServiceData>({
-		resolver: zodResolver(servicePostSchema)
-	});
-
-	const watchTipo = useWatch({
-		control,
-		name: 'tipo'
-	});
-
-	const onSubmit = async (data: ServiceData) =>
-	{
-		setLoading(true);
-		setError(null);
-		setSuccessMsg(null);
-
-		const result = await onAdd(data);
-
-		if (result.success)
-		{
-			setSuccessMsg('Servicio agregado exitosamente');
-			reset();
-
-			setTimeout(() => setSuccessMsg(null), 3000);
-		} else
-		{
-			setError(result.reason || 'Error al agregar');
-		}
-		setLoading(false);
-	};
+	const {
+		loading,
+		error,
+		successMsg,
+		register,
+		handleSubmit,
+		errors,
+		watchTipo,
+		onSubmit
+	} = useServiceForm(onAdd);
 
 	return (
 		<form onSubmit={handleSubmit(onSubmit)} className='bg-white border border-gray-200 p-6 rounded-lg shadow-sm mb-6'>

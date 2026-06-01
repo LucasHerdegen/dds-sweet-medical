@@ -1,12 +1,12 @@
-import React from 'react';
-
-interface UserInfoCardProps {
+interface UserInfoCardProps
+{
 	username: string;
 	rol: string;
 	id: string;
 }
 
-export default function UserInfoCard({ username, rol, id }: UserInfoCardProps) {
+export default function UserInfoCard({ username, rol, id }: UserInfoCardProps)
+{
 	return (
 		<div className='bg-white rounded-lg shadow-md border border-gray-200 p-6 w-full max-w-sm'>
 			<div className='flex items-center justify-between mb-4'>

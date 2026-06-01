@@ -4,6 +4,7 @@ import { apiClient } from '@/utils/apiClient';
 import { Medico } from '@/utils/Medico';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
+import { ServiceData } from './useServiceForm';
 
 interface ApiResponse
 {
@@ -80,7 +81,7 @@ export const useServiciosMedico = () =>
 			router.push('/login');
 	}, [isLoaded, user.logged, router]);
 
-	const addService = async (data: Record<string, unknown>) =>
+	const addService = async (data: ServiceData) =>
 	{
 		if (user.username === 'simulacion123')
 		{
