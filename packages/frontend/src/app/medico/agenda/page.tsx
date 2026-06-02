@@ -1,0 +1,44 @@
+import ColumnaHorarios from './_components/columnas/ColumnaHorarios';
+import { generarHorarioPorIntervalo } from './_components/generadorHorario';
+import GrillaDias from './_components/GrillaDias';
+
+export default function agenda()
+{
+	const horarios = generarHorarioPorIntervalo(60);
+	const longitudTiempo = 80;
+
+	return (
+		<div className='w-full min-h-screen bg-gray-50 text-gray-900 p-4 md:p-8 font-sans'>
+			<div className='flex flex-col sm:flex-row justify-between items-center mb-6 gap-4 bg-white p-6 rounded-xl shadow-sm border border-gray-100'>
+				<h1 className='text-3xl font-bold text-[#D31245] tracking-wide capitalize flex items-center gap-3'>
+					<svg
+						xmlns='http://www.w3.org/2000/svg'
+						width='28'
+						height='28'
+						viewBox='0 0 24 24'
+						fill='none'
+						stroke='currentColor'
+						strokeWidth='2'
+						strokeLinecap='round'
+						strokeLinejoin='round'
+					>
+						<rect x='3' y='4' width='18' height='18' rx='2' ry='2'></rect>
+						<line x1='16' y1='2' x2='16' y2='6'></line>
+						<line x1='8' y1='2' x2='8' y2='6'></line>
+						<line x1='3' y1='10' x2='21' y2='10'></line>
+					</svg>
+					Agenda Semanal
+				</h1>
+			</div>
+			<div className=' mx-auto bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden'>
+				<div className='overflow-x-auto overflow-y-auto max-h-[70vh] custom-scrollbar'>
+					<div className='columnas-container flex min-w-[800px]'>
+						<ColumnaHorarios horarios={horarios} longitudTiempo={longitudTiempo} />
+
+						<GrillaDias horarios={horarios} longitudTiempo={longitudTiempo}></GrillaDias>
+					</div>
+				</div>
+			</div>
+		</div>
+	);
+}
