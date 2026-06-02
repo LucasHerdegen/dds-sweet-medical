@@ -1,8 +1,8 @@
 import { Turno } from '@/app/types/Turno';
 import { useCarrito } from '@/custom-hooks/useCarrito';
 import { Dispatch, SetStateAction, useContext, useState } from 'react';
-import { FaTimes } from 'react-icons/fa';
 import { MdCheckBox } from 'react-icons/md';
+import { RiCloseCircleFill } from 'react-icons/ri';
 import Button from './Button';
 import InformationSpan from './InformationSpan';
 import TurnoCard from './TurnoCard';
@@ -41,7 +41,16 @@ export default function CarritoCard({ turno, disabled, setTurnos }: Props)
 				/>
 			</div>
 			<div className={`col-span-7`}>
-				<TurnoCard turno={turno} />
+				<TurnoCard
+					turno={turno}
+					ButtonCarrito={
+						<Button
+							text='Eliminar'
+							icono={<RiCloseCircleFill />}
+							onClick={() => removeFromCarrito(turno.id)}
+						/>
+					}
+				/>
 			</div>
 		</div>
 	);

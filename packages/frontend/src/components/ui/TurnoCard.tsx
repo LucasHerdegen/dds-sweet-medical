@@ -1,10 +1,15 @@
 'use client';
 
+import { useCarrito } from '@/custom-hooks/useCarrito';
 import type { Turno } from '@/types/turno';
+import { ReactNode } from 'react';
+import { FaCartPlus } from 'react-icons/fa';
+import Button from './Button';
 
 interface Props
 {
 	turno: Turno;
+	ButtonCarrito: ReactNode;
 }
 
 function formatearFecha(fechaISO: string): string
@@ -37,7 +42,7 @@ function formatearCosto(costo: number): string
 	});
 }
 
-export default function TurnoCard({ turno }: Props)
+export default function TurnoCard({ turno, ButtonCarrito }: Props)
 {
 	const servicio = turno.especialidad ?? turno.practica;
 	const tipoServicio = turno.especialidad ? 'Especialidad' : 'Práctica';
@@ -155,11 +160,16 @@ export default function TurnoCard({ turno }: Props)
 			</div>
 
 			{/* Footer con costo */}
-			<div className='px-5 py-3 bg-surface border-t border-border flex items-center justify-between'>
-				<span className='text-xs text-muted'>Costo estimado</span>
-				<span className='text-lg font-bold text-swiss'>
-					{formatearCosto(turno.costo)}
-				</span>
+			<div className='px-5 py-3 bg-surface border-t border-border grid grid-container grid-cols-2 '>
+				<div className='flex items-center'>
+					<span className='text-xs text-muted mr-2'>Costo estimado</span>
+					<span className='text-lg font-bold text-swiss'>
+						{formatearCosto(turno.costo)}
+					</span>
+				</div>
+				<div className='flex justify-end'>
+					{ButtonCarrito}
+				</div>
 			</div>
 		</article>
 	);

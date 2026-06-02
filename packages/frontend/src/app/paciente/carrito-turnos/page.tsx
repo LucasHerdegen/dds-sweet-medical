@@ -46,12 +46,12 @@ export default function Carrito()
 				</div>
 
 				<div className='grid gap-y-5'>
-					{TurnosDisponibles.map(turno => (
+					{carrito.map(turno => (
 						<CarritoCard
 							key={turno.id}
 							turno={turno}
 							setTurnos={setTurnosSeleccionados}
-							disabled={turno.estado != 'DISPONIBLE'}
+							disabled={turno.estado != 'disponible'}
 						/>
 					))}
 				</div>
