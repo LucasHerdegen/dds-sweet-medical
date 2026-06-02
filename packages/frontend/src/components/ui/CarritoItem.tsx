@@ -1,5 +1,5 @@
+import { Turno } from '@/app/types/Turno';
 import { useCarrito } from '@/custom-hooks/useCarrito';
-import { Turno } from '@/types/Turno';
 import { Dispatch, SetStateAction, useContext, useState } from 'react';
 import { FaTimes } from 'react-icons/fa';
 import { MdCheckBox } from 'react-icons/md';
@@ -22,18 +22,25 @@ export default function CarritoCard({ turno, disabled, setTurnos }: Props)
 	const handleCheckChange = (e: React.ChangeEvent<HTMLInputElement>) =>
 	{
 		setSelected(e.target.checked);
-		if (selected)
+
+		if (e.target.checked)
 			setTurnos(prev => [...prev, turno]);
 		else
-			setTurnos(prev => prev.filter(t => t.id == turno.id));
+			setTurnos(prev => prev.filter(t => t.id != turno.id));
 	};
 
 	return (
-		<div className='grid grid-container grid-cols-8 p-2'>
+		<div className={`grid grid-container grid-cols-8 p-2 ${selected && 'bg-swiss/50'} rounded-xl`}>
 			<div className='col-span-1 flex align-center justify-center'>
-				<input type='checkbox' className='accent-swiss w-6.5' checked={selected} onChange={handleCheckChange} />
+				<input
+					type='checkbox'
+					className='accent-swiss w-6.5'
+					checked={selected}
+					onChange={handleCheckChange}
+					disabled={disabled}
+				/>
 			</div>
-			<div className={`col-span-7 ${selected && 'bg-swiss'}`}>
+			<div className={`col-span-7`}>
 				<TurnoCard turno={turno} />
 			</div>
 		</div>
