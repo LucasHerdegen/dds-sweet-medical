@@ -1,12 +1,15 @@
 'use client';
 
 import Button from '@/components/ui/Button';
-import CarritoCard from '@/components/ui/CarritoCard';
+import CarritoCard from '@/components/ui/CarritoItem';
 import InformationSpan from '@/components/ui/InformationSpan';
 import { useCarrito } from '@/custom-hooks/useCarrito';
 import { useEffect, useState } from 'react';
 import { FaTrashAlt } from 'react-icons/fa';
 import { FaCheckCircle } from 'react-icons/fa';
+import { TurnosDisponibles } from '../turnos-disponibles/TurnosDisponibles';
+import { Turno } from '@/app/types/Turno';
+
 
 export default function Carrito()
 {
@@ -19,7 +22,8 @@ export default function Carrito()
 		cantidadTurnos,
 		turnosDisponibles
 	} = useCarrito();
-	const [turnosYaReservados, setTurnosYaReservados] = useState(0);
+
+	const [turnosSeleccionados, setTurnosSeleccionados] = useState<Turno[]>([]);
 
 	const actualizarCarrito = () =>
 	{
@@ -42,7 +46,7 @@ export default function Carrito()
 					<Button text='Vaciar' onClick={cleanCarrito} className='ml-3' icono={<FaTrashAlt />} />
 				</div>
 
-				{carrito.map(turno => <CarritoCard key={turno.id} turno={turno} />)}
+				{TurnosDisponibles.map(turno => <CarritoCard key={turno.id} turno={turno} setTurnos={setTurnosSeleccionados}/>)}
 			</div>
 			<div className='col-span-2 bg-slate-50 p-4 rounded-xl sticky'>
 				<h1 className='text-3xl font-bold mb-4'>Resumen</h1>
@@ -50,18 +54,16 @@ export default function Carrito()
 				<div className='grid grid-container grid-cols-5 mt-4 items-center'>
 					<div className='col-span-2'>
 						<h1 className='text-lg'>Total</h1>
-						<h1 className='text-swiss font-bold text-xl'>${totalCarrito()}</h1>
+						<h1 className='text-swiss font-bold text-xl'>${turnosSeleccionados.reduce((suma, turno) => suma + turno.costo, 0)}</h1>
 					</div>
 					<div className='col-span-3'>
 						<Button
-							text={`Reservar Disponibles (${turnosDisponibles().length})`}
+							text={`Reservar Seleccionados (${turnosSeleccionados.length})`}
 							onClick={() => handleReservarTodos()}
 							icono={<FaCheckCircle />}
 						/>
 					</div>
 				</div>
-				<br />
-				<InformationSpan texto='Se reservarán solamente los turnos disponibles' />
 			</div>
 		</div>
 	);
