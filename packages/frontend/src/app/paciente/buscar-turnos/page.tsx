@@ -19,24 +19,20 @@ type SearchMode = 'criterio' | 'periodo';
 
 export default function BuscarTurnosPage()
 {
-	// Estado de búsqueda
 	const [searchMode, setSearchMode] = useState<SearchMode>('criterio');
 	const [turnos, setTurnos] = useState<Turno[]>([]);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [hasBuscado, setHasBuscado] = useState(false);
 
-	// Paginación
 	const [page, setPage] = useState(1);
 	const [totalPages, setTotalPages] = useState(0);
 	const [totalTurnos, setTotalTurnos] = useState(0);
 
-	// Guardar último criterio para repaginar
 	const [lastCriterio, setLastCriterio] = useState('');
 	const [lastInicio, setLastInicio] = useState('');
 	const [lastFin, setLastFin] = useState('');
 
-	// ------- Búsqueda por criterio -------
 	const handleSearchCriterio = async (criterio: string, pageNum: number = 1) =>
 	{
 		setLoading(true);
@@ -78,7 +74,6 @@ export default function BuscarTurnosPage()
 		}
 	};
 
-	// ------- Búsqueda por periodo -------
 	const handleSearchPeriodo = async (inicio: string, fin: string, pageNum: number = 1) =>
 	{
 		setLoading(true);
@@ -121,7 +116,6 @@ export default function BuscarTurnosPage()
 		}
 	};
 
-	// ------- Cambio de página -------
 	const handlePageChange = (newPage: number) =>
 	{
 		if (searchMode === 'criterio')
@@ -133,7 +127,6 @@ export default function BuscarTurnosPage()
 		}
 	};
 
-	// ------- Reintentar -------
 	const handleRetry = () =>
 	{
 		if (searchMode === 'criterio' && lastCriterio)
@@ -145,7 +138,6 @@ export default function BuscarTurnosPage()
 		}
 	};
 
-	// ------- Cambiar modo -------
 	const handleModeChange = (mode: SearchMode) =>
 	{
 		setSearchMode(mode);
@@ -159,7 +151,6 @@ export default function BuscarTurnosPage()
 
 	return (
 		<div className='max-w-6xl mx-auto space-y-8'>
-			{/* Título */}
 			<div>
 				<h1 className='text-2xl sm:text-3xl font-bold text-foreground'>
 					Buscar Turnos
@@ -200,7 +191,6 @@ export default function BuscarTurnosPage()
 					</button>
 				</div>
 
-				{/* Formulario de búsqueda según modo */}
 				{searchMode === 'criterio'
 					? (
 						<SearchBar
@@ -216,18 +206,14 @@ export default function BuscarTurnosPage()
 					)}
 			</div>
 
-			{/* Resultados */}
 			<section aria-label='Resultados de búsqueda'>
-				{/* Loading */}
+
 				{loading && <LoadingSpinner />}
 
-				{/* Error */}
 				{!loading && error && <ErrorMessage message={error} onRetry={handleRetry} />}
 
-				{/* Sin resultados */}
 				{!loading && !error && hasBuscado && turnos.length === 0 && <EmptyState />}
 
-				{/* Lista de turnos */}
 				{!loading && !error && turnos.length > 0 && (
 					<>
 						<div className='flex items-center justify-between mb-4'>
@@ -249,7 +235,6 @@ export default function BuscarTurnosPage()
 					</>
 				)}
 
-				{/* Estado inicial */}
 				{!loading && !error && !hasBuscado && (
 					<div className='flex flex-col items-center justify-center py-16 text-center gap-3'>
 						<div className='w-20 h-20 rounded-full bg-swiss-light flex items-center justify-center'>
