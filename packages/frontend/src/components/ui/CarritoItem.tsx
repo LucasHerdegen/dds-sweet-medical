@@ -11,18 +11,16 @@ interface Props
 {
 	turno: Turno;
 	disabled: boolean;
+	selected: boolean;
 	setTurnos: Dispatch<SetStateAction<Turno[]>>;
 }
 
-export default function CarritoCard({ turno, disabled, setTurnos }: Props)
+export default function CarritoCard({ turno, disabled, setTurnos, selected }: Props)
 {
 	const { removeFromCarrito } = useCarrito();
-	const [selected, setSelected] = useState(false);
-
+	
 	const handleCheckChange = (e: React.ChangeEvent<HTMLInputElement>) =>
 	{
-		setSelected(e.target.checked);
-
 		if (e.target.checked)
 			setTurnos(prev => [...prev, turno]);
 		else

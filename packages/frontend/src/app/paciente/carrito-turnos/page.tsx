@@ -5,23 +5,22 @@ import Button from '@/components/ui/Button';
 import CarritoCard from '@/components/ui/CarritoItem';
 import { Toast } from '@/components/ui/CustomToast';
 import InformationSpan from '@/components/ui/InformationSpan';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import ResumenReserva from '@/components/ui/ResumenReserva';
 import { useCarrito } from '@/custom-hooks/useCarrito';
 import { reservarTurno } from '@/lib/api/turnosApi';
+import { BlobOptions } from 'buffer';
 import { useEffect, useState } from 'react';
 import { FaTrashAlt } from 'react-icons/fa';
 import { FaCheckCircle } from 'react-icons/fa';
 import { TurnosDisponibles } from '../reservar-turno/TurnosDisponibles';
-import ResumenReserva from '@/components/ui/ResumenReserva';
-import { BlobOptions } from 'buffer';
 
 export default function Carrito()
 {
 	const {
 		carrito,
-		removeFromCarrito,
 		replaceTurnoCarrito,
 		cleanCarrito,
-		totalCarrito,
 		cantidadTurnos,
 		turnosDisponibles
 	} = useCarrito();
@@ -29,69 +28,68 @@ export default function Carrito()
 	const [turnosSeleccionados, setTurnosSeleccionados] = useState<Turno[]>([]);
 	const [turnosReservados, setTurnosReservados] = useState<ReservaTurno[]>([]);
 	const [visible, setVisible] = useState<boolean>(false);
+	const [selected, setSelected] = useState<boolean>(false);
+	const [loading, setLoading] = useState<boolean>(false);
 
 	const actualizarCarrito = () =>
 	{
 	};
 
+	const handleCheckChange = (e: React.ChangeEvent<HTMLInputElement>) =>
+	{
+		setSelected(e.target.checked);
+		if (e.target.checked)
+			setTurnosSeleccionados(TurnosDisponibles.filter(t => t.estado == 'disponible'));
+		else
+			setTurnosSeleccionados([]);
+	};
+
 	const handleReservarTodos = async () =>
 	{
+		setLoading(true);
 		const responses = await Promise.all(
 			turnosSeleccionados.map(t => reservarTurno('una-id', t.id))
 		);
+		setLoading(false);
 
-		const seleccionados = turnosSeleccionados.length;
-		const reservados = responses.filter(r => r.success).length;
-
-		responses.forEach((r, i) => {
+		responses.forEach((r, i) =>
+		{
 			setTurnosReservados(prev => [...prev, {
 				practica: turnosSeleccionados[i].practica.nombre,
 				reservado: r.success
-			}])
-		})
-
-		/* if (reservados == seleccionados)
-		{
-			Toast.fire({
-				icon: 'success',
-				title: 'Se han reservado los turnos seleccionados.'
-			});
-		} else
-		{
-			Toast.fire({
-				icon: 'warning',
-				title: `${reservados} / ${seleccionados} turnos reservados`,
-				text: 'Algunos de los turnos se encontraban reservados por otros usuarios',
-				timer: 5000
-			});
-		} */
+			}]);
+		});
 
 		setVisible(true);
 	};
 
-	const handleModalClose = () => {
+	const handleModalClose = () =>
+	{
 		setVisible(false);
 		setTurnosReservados([]);
-	}
+	};
 
 	useEffect(() =>
 	{
 		actualizarCarrito();
 	}, []);
 
-	 
-
 	return (
 		<div className='grid grid-container grid-cols-5 gap-8 items-start'>
 			<div className='col-span-3 bg-slate-50 rounded-xl p-4'>
-				<div className='flex mb-5'>
+				<div className='flex mb-5 gap-x-5'>
 					<h1 className='text-3xl font-bold'>Tu carrito ({cantidadTurnos()})</h1>
+					<input
+						type='checkbox'
+						checked={selected}
+						className='accent-swiss w-6.5'
+						onChange={handleCheckChange}
+					/>
 					<Button
 						text='Vaciar'
 						onClick={cleanCarrito}
-						className='ml-3'
 						icono={<FaTrashAlt />}
-						disabled={cantidadTurnos() == 0}
+						disabled={cantidadTurnos() == 0 || loading}
 					/>
 				</div>
 
@@ -101,7 +99,8 @@ export default function Carrito()
 							key={turno.id}
 							turno={turno}
 							setTurnos={setTurnosSeleccionados}
-							disabled={turno.estado != 'disponible'}
+							selected={turnosSeleccionados.some(t => t.id == turno.id)}
+							disabled={turno.estado != 'disponible' || loading}
 						/>
 					))}
 				</div>
@@ -121,14 +120,24 @@ export default function Carrito()
 							text={`Reservar (${turnosSeleccionados.length})`}
 							onClick={() => handleReservarTodos()}
 							icono={<FaCheckCircle />}
-							disabled={turnosSeleccionados.length == 0}
+							disabled={turnosSeleccionados.length == 0 || loading}
 						/>
 					</div>
 				</div>
 			</div>
-			<ResumenReserva reservas={turnosReservados} visible={visible} onClose={() => {handleModalClose()}}/>
+			<ResumenReserva
+				reservas={turnosReservados}
+				visible={visible}
+				onClose={() =>
+				{
+					handleModalClose();
+				}}
+			/>
+			{loading && (
+				<div className='absolute bg-black/50 cursor-not-allowed top-0 bottom-0 right-0 left-0'>
+					<LoadingSpinner message='Reservando turnos...' />
+				</div>
+			)}
 		</div>
 	);
-
-	
 }

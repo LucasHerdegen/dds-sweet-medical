@@ -33,13 +33,13 @@ export async function buscarTurnosPorPeriodo(
 
 export async function reservarTurno(
 	pacienteId: string,
-	turnoId: string,
+	turnoId: string
 ): Promise<ReservarTurnoResponse>
 {
-	const random = Math.random();
+	await new Promise(resolve => setTimeout(resolve, 4000));
 
-	if (random < 0.5)
-		return Promise.resolve({success: true, data: null});
-	else 
-		return Promise.resolve({success: false, data: null});
+	return {
+		success: Math.random() < 0.5,
+		data: null
+	};
 }
