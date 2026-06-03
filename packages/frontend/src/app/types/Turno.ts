@@ -82,3 +82,24 @@ export interface CambioEstadoTurno
 	usuario: Usuario;
 	motivo: string;
 }
+
+export interface BusquedaTurnosResponse
+{
+	turnos: Turno[];
+	numeroDePagina: number;
+	cantidadPorPagina: number;
+	totalPaginas: number;
+	totalTurnos: number;
+}
+
+export interface ReservaTurno
+{
+	reservado: boolean;
+	practica: string;
+}
+
+export interface ReservarTurnoResponse
+{
+	success: boolean;
+	data: Turno | null;
+}
