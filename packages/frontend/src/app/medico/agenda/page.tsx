@@ -1,10 +1,22 @@
+'use client';
+import { useWindowSize } from '@/hooks/useWindowSize';
+import { useEffect, useState } from 'react';
 import ColumnaHorarios from './_components/columnas/ColumnaHorarios';
-import { generarHorarioPorIntervalo } from './_components/generadorHorario';
 import GrillaDias from './_components/GrillaDias';
+import { generarHorarioPorIntervalo } from './_components/utils/generadorHorario';
 
 export default function agenda()
 {
-	const horarios = generarHorarioPorIntervalo(60);
+	const [esTelefono, setEsTelefono] = useState(false);
+	const tamanioVentana = useWindowSize();
+	const limiteAncho = 1050;
+
+	useEffect(() =>
+	{
+		setEsTelefono(tamanioVentana.width < limiteAncho ? true : false);
+	}, [tamanioVentana]);
+
+	const horarios = generarHorarioPorIntervalo(30);
 	const longitudTiempo = 80;
 
 	return (
@@ -32,10 +44,10 @@ export default function agenda()
 			</div>
 			<div className=' mx-auto bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden'>
 				<div className='overflow-x-auto overflow-y-auto max-h-[70vh] custom-scrollbar'>
-					<div className='columnas-container flex min-w-[800px]'>
+					<div className='columnas-container flex min-w-[250px]'>
 						<ColumnaHorarios horarios={horarios} longitudTiempo={longitudTiempo} />
 
-						<GrillaDias horarios={horarios} longitudTiempo={longitudTiempo}></GrillaDias>
+						<GrillaDias esTelefono={esTelefono} horarios={horarios} longitudTiempo={longitudTiempo}></GrillaDias>
 					</div>
 				</div>
 			</div>

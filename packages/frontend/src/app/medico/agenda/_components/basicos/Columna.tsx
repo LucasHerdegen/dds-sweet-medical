@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 
 interface ColumnaProps
 {
-	titulo: string;
+	titulo: ReactNode;
 	tituloClassName?: string;
 	columnaClassName?: string;
 	children?: ReactNode;
