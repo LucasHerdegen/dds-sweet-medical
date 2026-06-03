@@ -6,7 +6,6 @@ import TurnoCard from '@/components/ui/TurnoCard';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { turnosEj } from './mockdata/TurnosEj';
-
 export default function MisTurnosPage()
 {
 	const router = useRouter();

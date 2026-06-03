@@ -1,6 +1,6 @@
 'use client';
 
-import type { Turno } from '@/types/turno';
+import { Turno } from '@/app/types/Turno';
 import TurnoCard from './TurnoCard';
 
 interface Props

@@ -3,7 +3,7 @@
 import Button from '@/components/ui/Button';
 import TurnoCard from '@/components/ui/TurnoCard';
 import { useRouter } from 'next/navigation';
-import { TurnosDisponibles } from './TurnosDisponibles';
+import { TurnosDisponibles } from '../reservar-turno/TurnosDisponibles';
 
 export function TurnosDisponiblesPage()
 {

@@ -1,7 +1,7 @@
 'use client';
 import Button from '@/components/ui/Button';
 import TurnoCard from '@/components/ui/TurnoCard';
-import { TurnosDisponibles } from '../turnos-disponibles/TurnosDisponibles';
+import { TurnosDisponibles } from './TurnosDisponibles';
 
 export default function ReservarTurnoPage({ id }: { id: string; })
 {

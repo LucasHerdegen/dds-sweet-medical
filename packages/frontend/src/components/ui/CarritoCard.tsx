@@ -1,5 +1,5 @@
+import { Turno } from '@/app/types/Turno';
 import { useCarrito } from '@/custom-hooks/useCarrito';
-import { Turno } from '@/types/Turno';
 import { useContext } from 'react';
 import { FaTimes } from 'react-icons/fa';
 import Button from './Button';
@@ -19,17 +19,13 @@ export default function CarritoCard({ turno }: Props)
 		<div className={`my-5 rounded-xl ${turno.estado.toLowerCase() != 'disponible' ? 'border-swiss border-1' : ''}`}>
 			{turno.estado.toLowerCase() != 'disponible'
 				&& <InformationSpan texto='Este turno ya no se encuentra disponible' />}
-			<TurnoCard
-				key={turno.id}
-				turno={turno}
-				ButtonCarrito={
-					<Button
-						text='Eliminar'
-						onClick={() => removeFromCarrito(turno.id)}
-						icono={<FaTimes />}
-					/>
-				}
-			/>
+			<TurnoCard key={turno.id} turno={turno}>
+				<Button
+					text='Eliminar'
+					onClick={() => removeFromCarrito(turno.id)}
+					icono={<FaTimes />}
+				/>
+			</TurnoCard>
 		</div>
 	);
 }

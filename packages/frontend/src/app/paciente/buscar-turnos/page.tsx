@@ -1,5 +1,6 @@
 'use client';
 
+import type { Turno } from '@/app/types/Turno';
 import EmptyState from '@/components/ui/EmptyState';
 import ErrorMessage from '@/components/ui/ErrorMessage';
 import DateRangeFilter from '@/components/ui/FiltroRangoFechas';
@@ -8,7 +9,6 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Pagination from '@/components/ui/Paginacion';
 import SearchBar from '@/components/ui/SearchBar';
 import { buscarTurnosPorCriterio, buscarTurnosPorPeriodo } from '@/lib/api/turnosApi';
-import type { Turno } from '@/types/turno';
 import { useState } from 'react';
 
 // TODO: Reemplazar con el ID real del paciente logueado

@@ -1,10 +1,11 @@
 'use client';
 
-import type { Turno } from '@/types/turno';
-
+import { colorPorEstado } from '@/app/paciente/utils/ColorPorEstado';
+import { Turno } from '@/app/types/Turno';
 interface Props
 {
 	turno: Turno;
+	children?: React.ReactNode;
 }
 
 function formatearFecha(fechaISO: string): string
@@ -14,7 +15,8 @@ function formatearFecha(fechaISO: string): string
 		weekday: 'long',
 		day: 'numeric',
 		month: 'long',
-		year: 'numeric'
+		year: 'numeric',
+		timeZone: 'America/Argentina/Buenos_Aires'
 	});
 }
 
@@ -24,7 +26,8 @@ function formatearHora(fechaISO: string): string
 	return fecha.toLocaleTimeString('es-AR', {
 		hour: '2-digit',
 		minute: '2-digit',
-		hour12: false
+		hour12: false,
+		timeZone: 'America/Argentina/Buenos_Aires'
 	});
 }
 
@@ -37,21 +40,20 @@ function formatearCosto(costo: number): string
 	});
 }
 
-export default function TurnoCard({ turno }: Props)
+export default function TurnoCard({ turno, children }: Props)
 {
 	const servicio = turno.especialidad ?? turno.practica;
 	const tipoServicio = turno.especialidad ? 'Especialidad' : 'Práctica';
 
 	return (
-		<article className='bg-white rounded-2xl border border-border shadow-sm
-                 hover:shadow-md hover:-translate-y-0.5
-                 transition-all duration-200 overflow-hidden'>
-			{/* Header con estado */}
+		<article className='bg-white rounded-2xl border border-border shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden'>
 			<div className='flex items-center justify-between px-5 py-3 bg-surface border-b border-border'>
 				<div className='flex items-center gap-2'>
-					<div className='w-2 h-2 rounded-full bg-success' />
-					<span className='text-xs font-semibold text-success uppercase tracking-wide'>
-						Disponible
+					<div className={`w-2 h-2 rounded-full  ${colorPorEstado[turno.estado].punto}`} />
+					<span
+						className={`text-xs font-semibold  uppercase tracking-wide ${colorPorEstado[turno.estado].texto}`}
+					>
+						{turno.estado}
 					</span>
 				</div>
 				<span className='text-xs text-muted'>
@@ -161,6 +163,12 @@ export default function TurnoCard({ turno }: Props)
 					{formatearCosto(turno.costo)}
 				</span>
 			</div>
+
+			{children && (
+				<div className='px-5 py-3 border-t border-border flex justify-end gap-3'>
+					{children}
+				</div>
+			)}
 		</article>
 	);
 }
