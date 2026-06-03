@@ -11,6 +11,7 @@ type CarritoContextType = {
 	totalCarrito: () => number;
 	cantidadTurnos: () => number;
 	turnosDisponibles: () => Turno[];
+	turnoEstaAgregado: (turno: Turno) => boolean;
 };
 
 export const CarritoContext = createContext<CarritoContextType | undefined>(undefined);
@@ -39,9 +40,7 @@ export function CarritoProvider({ children }: Props)
 
 	const addToCarrito = (turno: Turno) =>
 	{
-		const turnoEstaAgregado = carrito.some(t => t.id === turno.id);
-
-		if (!turnoEstaAgregado)
+		if (!turnoEstaAgregado(turno))
 		{
 			setCarrito(prevCarrito => [...prevCarrito, turno]);
 		}
@@ -83,6 +82,11 @@ export function CarritoProvider({ children }: Props)
 		return carrito.filter(t => t.estado.toLowerCase() == 'disponible');
 	};
 
+	const turnoEstaAgregado = (turno: Turno) =>
+	{
+		return carrito.some(t => t.id === turno.id);
+	};
+
 	return (
 		<CarritoContext.Provider
 			value={{
@@ -93,7 +97,8 @@ export function CarritoProvider({ children }: Props)
 				cleanCarrito,
 				totalCarrito,
 				cantidadTurnos,
-				turnosDisponibles
+				turnosDisponibles,
+				turnoEstaAgregado
 			}}
 		>
 			{children}

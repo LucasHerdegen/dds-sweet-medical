@@ -8,7 +8,7 @@ import { useCarrito } from '@/custom-hooks/useCarrito';
 import { useEffect, useState } from 'react';
 import { FaTrashAlt } from 'react-icons/fa';
 import { FaCheckCircle } from 'react-icons/fa';
-import { TurnosDisponibles } from '../turnos-disponibles/TurnosDisponibles';
+import { TurnosDisponibles } from '../reservar-turno/TurnosDisponibles';
 
 export default function Carrito()
 {
@@ -42,11 +42,17 @@ export default function Carrito()
 			<div className='col-span-3 bg-slate-50 rounded-xl p-4'>
 				<div className='flex mb-5'>
 					<h1 className='text-3xl font-bold'>Tu carrito ({cantidadTurnos()})</h1>
-					<Button text='Vaciar' onClick={cleanCarrito} className='ml-3' icono={<FaTrashAlt />} />
+					<Button
+						text='Vaciar'
+						onClick={cleanCarrito}
+						className='ml-3'
+						icono={<FaTrashAlt />}
+						disabled={cantidadTurnos() == 0}
+					/>
 				</div>
 
 				<div className='grid gap-y-5'>
-					{carrito.map(turno => (
+					{TurnosDisponibles.map(turno => (
 						<CarritoCard
 							key={turno.id}
 							turno={turno}
@@ -71,6 +77,7 @@ export default function Carrito()
 							text={`Reservar (${turnosSeleccionados.length})`}
 							onClick={() => handleReservarTodos()}
 							icono={<FaCheckCircle />}
+							disabled={turnosSeleccionados.length == 0}
 						/>
 					</div>
 				</div>

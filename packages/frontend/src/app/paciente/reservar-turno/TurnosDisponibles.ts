@@ -3,7 +3,7 @@ export const TurnosDisponibles: Turno[] = [
 	{
 		id: 'turno-libre-001',
 		fechaHora: '2026-10-26T09:00:00Z', // 9:00 AM
-		estado: 'DISPONIBLE',
+		estado: 'disponible',
 		costo: 10000,
 
 		// --- MÉDICO ---
@@ -48,7 +48,7 @@ export const TurnosDisponibles: Turno[] = [
 		historialEstado: [
 			{
 				fechaHoraIngreso: '2026-10-01T08:00:00Z',
-				estado: 'DISPONIBLE',
+				estado: 'disponible',
 				usuario: { id: 'usr-admin', nombreUsuario: 'admin_agenda', password: '***' },
 				motivo: 'Generación de agenda mensual',
 				turno: null as any
@@ -58,7 +58,7 @@ export const TurnosDisponibles: Turno[] = [
 	{
 		id: 'turno-libre-002',
 		fechaHora: '2026-10-26T09:30:00Z', // 9:30 AM (El siguiente turno del Dr. Bob)
-		estado: 'DISPONIBLE',
+		estado: 'disponible',
 		costo: 10000,
 		medico: {
 			id: 'med-001',
@@ -89,7 +89,7 @@ export const TurnosDisponibles: Turno[] = [
 		historialEstado: [
 			{
 				fechaHoraIngreso: '2026-10-01T08:00:00Z',
-				estado: 'DISPONIBLE',
+				estado: 'disponible',
 				usuario: { id: 'usr-admin', nombreUsuario: 'admin_agenda', password: '***' },
 				motivo: 'Generación de agenda mensual',
 				turno: null as any
@@ -99,7 +99,7 @@ export const TurnosDisponibles: Turno[] = [
 	{
 		id: 'turno-libre-003',
 		fechaHora: '2026-10-27T14:00:00Z', // 2:00 PM (Otro día, otro médico)
-		estado: 'DISPONIBLE',
+		estado: 'disponible',
 		costo: 15000,
 		medico: {
 			id: 'med-002',
@@ -124,7 +124,7 @@ export const TurnosDisponibles: Turno[] = [
 		historialEstado: [
 			{
 				fechaHoraIngreso: '2026-10-01T08:00:00Z',
-				estado: 'DISPONIBLE',
+				estado: 'disponible',
 				usuario: { id: 'usr-admin', nombreUsuario: 'admin_agenda', password: '***' },
 				motivo: 'Generación de agenda mensual',
 				turno: null as any

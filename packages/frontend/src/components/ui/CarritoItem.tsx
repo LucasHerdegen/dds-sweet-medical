@@ -41,16 +41,13 @@ export default function CarritoCard({ turno, disabled, setTurnos }: Props)
 				/>
 			</div>
 			<div className={`col-span-7`}>
-				<TurnoCard
-					turno={turno}
-					ButtonCarrito={
-						<Button
-							text='Eliminar'
-							icono={<RiCloseCircleFill />}
-							onClick={() => removeFromCarrito(turno.id)}
-						/>
-					}
-				/>
+				<TurnoCard turno={turno}>
+					<Button
+						text='Eliminar'
+						icono={<RiCloseCircleFill />}
+						onClick={() => removeFromCarrito(turno.id)}
+					/>
+				</TurnoCard>
 			</div>
 		</div>
 	);

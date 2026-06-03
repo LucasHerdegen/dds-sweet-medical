@@ -49,7 +49,7 @@ interface Practica
 	costo: number;
 }
 
-export type Estado = 'DISPONIBLE' | 'RESERVADO' | 'CONFIRMADO' | 'CANCELADO' | 'REALIZADO';
+export type Estado = 'disponible' | 'reservado' | 'confirmado' | 'cancelado' | 'realizado';
 
 export type DisponibilidadHoraria = 'LUNES' | 'MARTES' | 'MIERCOLES' | 'JUEVES' | 'VIERNES' | 'SABADO' | 'DOMINGO';
 
