@@ -27,7 +27,7 @@ const serviciosMock: Servicio[] = [
 	}
 ];
 
-export function obtenerServicio(): Promise<Servicio[]>
+export function obtenerServicios(): Promise<Servicio[]>
 {
 	return new Promise(resolve =>
 		setTimeout(() =>

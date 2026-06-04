@@ -1,3 +1,4 @@
+import { DiaSemana, DisponibilidadHoraria } from '@/clients/disponibilidadHoraria';
 import { Dispatch, SetStateAction } from 'react';
 
 export class State<T>
@@ -9,10 +10,4 @@ export class State<T>
 		this.valor = valor;
 		this.setValor = setValor;
 	}
-}
-
-export interface EstadoAviso
-{
-	activo: boolean;
-	mensaje: string;
 }

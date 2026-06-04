@@ -1,7 +1,6 @@
-export function generarHorarioPorIntervalo(intervalo: number): string[]
+export function generarHorarioPorIntervalo(intervalo: number, minutoInicio: number = 0, minutoFinal: number = 1440): string[]
 {
 	const intervalos: string[] = [];
-	let minutoFinal = 1440;
 
 	for (let minutosActuales = 0; minutosActuales < minutoFinal; minutosActuales += intervalo)
 	{
@@ -15,3 +14,10 @@ export function generarHorarioPorIntervalo(intervalo: number): string[]
 
 	return intervalos;
 }
+
+export const convertirAMinutos = (formatoHora: string): number =>
+{
+	const [horas, minutos] = formatoHora.split(':').map(Number);
+
+	return (horas * 60) + minutos;
+};

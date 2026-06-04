@@ -1,4 +1,4 @@
-const timeoutMock: number = 200;
+const timeoutMock: number = 2000;
 const sedes: Sede[] = [
 	{
 		id: 'xjkfsfhiperfgisdfsdfu3r2613',
@@ -14,6 +14,11 @@ const sedes: Sede[] = [
 		id: 'fkojafklsdfjkl09843984jhsdf',
 		nombre: 'Hospital Dra Liskov',
 		direccion: 'Av de los principios SOLID'
+	},
+	{
+		id: 'kowjko3oiu98324u9dfsafj1i481894djasd',
+		nombre: 'Hospital Dra Grace Murray Hopper',
+		direccion: 'Av Cobol'
 	}
 ];
 

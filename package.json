@@ -38,6 +38,7 @@
 		"jest": "^30.4.2"
 	},
 	"dependencies": {
+		"antd": "^6.4.3",
 		"mongoose": "^9.6.2",
 		"swagger-jsdoc": "^6.2.8",
 		"swagger-ui-express": "^5.0.1",

@@ -1,23 +1,35 @@
 'use client';
-import { DisponibilidadHoraria, obtenerDisponibilidades } from '@/clients/disponibilidadHoraria';
+import { DiaSemana, DisponibilidadHoraria, obtenerDisponibilidades } from '@/clients/disponibilidadHoraria';
 import { AppError } from '@/errors/base.errors';
+import { NotificationInstance } from 'antd/es/notification/interface';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import DropDown from './basicos/DropDown';
 import ColumnaDia from './columnas/ColumnaDia';
-import { EstadoAviso, State } from './utils/types';
+import { State } from './utils/types';
 
 interface GrillaDiasProps
 {
 	estadoDisponibilidades: State<DisponibilidadHoraria[]>;
+	estadoNuevaDisponibilidad: State<DisponibilidadHoraria>;
 	estadoCarga: State<boolean>;
 	esTelefono: boolean;
-	estadoError: State<EstadoAviso>;
+	notificacion: NotificationInstance;
+	setEstadoModal: Dispatch<SetStateAction<boolean>>;
 	horarios: string[];
 	longitudTiempo: number;
 }
 
 function GrillaDias(
-	{ estadoCarga, estadoError, estadoDisponibilidades, esTelefono, horarios, longitudTiempo }: GrillaDiasProps
+	{
+		estadoCarga,
+		notificacion,
+		estadoDisponibilidades,
+		esTelefono,
+		horarios,
+		longitudTiempo,
+		setEstadoModal,
+		estadoNuevaDisponibilidad
+	}: GrillaDiasProps
 )
 {
 	useEffect(() =>
@@ -33,9 +45,10 @@ function GrillaDias(
 			{
 				if (error instanceof AppError)
 				{
-					estadoError.setValor({
-						activo: true,
-						mensaje: error.message
+					notificacion.error({
+						title: 'Error a la hora de obtener disponibilidades',
+						description: error.message,
+						placement: 'bottomRight'
 					});
 				}
 			} finally
@@ -71,6 +84,18 @@ function GrillaDias(
 						>
 						</DropDown>
 					}
+					onClick={horario => e =>
+					{
+						setEstadoModal(true);
+						estadoNuevaDisponibilidad.setValor({
+							id: '',
+							dia: diaSeleccionado.toLocaleLowerCase() as DiaSemana,
+							horaDesde: horario,
+							horaHasta: horario,
+							sede: { id: '', nombre: '', direccion: '' },
+							servicio: { id: '', nombre: '', tipo: 'especialidad' }
+						});
+					}}
 					longitudTiempo={longitudTiempo}
 					horarios={horarios}
 				>
@@ -83,6 +108,18 @@ function GrillaDias(
 					<ColumnaDia
 						key={dia}
 						dia={dia}
+						onClick={horario => e =>
+						{
+							setEstadoModal(true);
+							estadoNuevaDisponibilidad.setValor({
+								id: '',
+								dia: dia.toLocaleLowerCase() as DiaSemana,
+								horaDesde: horario,
+								horaHasta: horario,
+								sede: { id: '', nombre: '', direccion: '' },
+								servicio: { id: '', nombre: '', tipo: 'especialidad' }
+							});
+						}}
 						longitudTiempo={longitudTiempo}
 						horarios={horarios}
 					>

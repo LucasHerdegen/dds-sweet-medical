@@ -1,6 +1,11 @@
+'use client';
+
+import { DisponibilidadHoraria, obtenerDisponibilidades } from '@/clients/disponibilidadHoraria';
 import { ReactNode } from 'react';
+import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import Columna from '../basicos/Columna';
 import EntradaColumna from '../basicos/EntradaColumna';
+import { State } from '../utils/types';
 
 interface ColumnaDiaProp
 {
@@ -8,9 +13,12 @@ interface ColumnaDiaProp
 	horarios: string[];
 	longitudTiempo: number;
 	children?: ReactNode;
+	onClick: (horario: string) => (event: React.MouseEvent<HTMLDivElement>) => void;
 }
 
-function ColumnaDia({ dia, horarios, longitudTiempo }: ColumnaDiaProp)
+function ColumnaDia(
+	{ dia, horarios, onClick, longitudTiempo }: ColumnaDiaProp
+)
 {
 	return (
 		<>
@@ -23,6 +31,7 @@ function ColumnaDia({ dia, horarios, longitudTiempo }: ColumnaDiaProp)
 					{horarios.map((horario, index) => (
 						<EntradaColumna
 							key={index}
+							onClick={onClick(horario)}
 							height={longitudTiempo}
 							className='relative group transition-colors duration-200 hover:bg-[#D31245]/10 cursor-pointer '
 						>
