@@ -1,15 +1,27 @@
 'use client';
 import { NivelCobertura } from '@/app/types/Turno';
+import { Turno } from '@/app/types/Turno';
 import Button from '@/components/ui/Button';
+import { Toast } from '@/components/ui/CustomToast';
 import TurnoCard from '@/components/ui/TurnoCard';
 import { formatearCosto } from '@/components/ui/TurnoCard';
+import { useCarrito } from '@/custom-hooks/useCarrito';
 import { useRouter } from 'next/navigation';
+import { FaCartPlus } from 'react-icons/fa';
 import { TurnosDisponibles } from './TurnosDisponibles';
 
 export default function ReservarTurnoPage({ id }: { id: string; })
 {
 	const idReservado = id;
 	const turnoDisponible = TurnosDisponibles.find(t => t.id == idReservado);
+
+	const { addToCarrito, turnoEstaAgregado } = useCarrito();
+
+	const handleAddCarrito = (turno: Turno) =>
+	{
+		addToCarrito(turno);
+		Toast.fire({ title: 'Turno agregado al carrito.', icon: 'success' });
+	};
 
 	if (!turnoDisponible)
 	{
@@ -56,7 +68,12 @@ export default function ReservarTurnoPage({ id }: { id: string; })
 					<span className='text-lg font-bold text-swiss'>{formatearCosto(copago)}</span>
 				</div>
 
-				<Button text='Agregar al carrito' onClick={() => null} />
+				<Button
+					text='Agregar'
+					icono={<FaCartPlus />}
+					onClick={() => handleAddCarrito(turnoDisponible)}
+					disabled={turnoEstaAgregado(turnoDisponible)}
+				/>
 			</div>
 		</div>
 	);

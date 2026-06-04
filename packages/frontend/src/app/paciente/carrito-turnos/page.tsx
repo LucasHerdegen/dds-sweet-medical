@@ -39,18 +39,20 @@ export default function Carrito()
 	{
 		setSelected(e.target.checked);
 		if (e.target.checked)
-			setTurnosSeleccionados(TurnosDisponibles.filter(t => t.estado == 'disponible'));
+			setTurnosSeleccionados(turnosDisponibles());
 		else
 			setTurnosSeleccionados([]);
 	};
 
 	const handleReservarTodos = async () =>
 	{
+		document.body.style.overflow = 'hidden';
 		setLoading(true);
 		const responses = await Promise.all(
 			turnosSeleccionados.map(t => reservarTurno('una-id', t.id))
 		);
 		setLoading(false);
+		document.body.style.overflow = 'visible';
 
 		responses.forEach((r, i) =>
 		{
@@ -65,8 +67,9 @@ export default function Carrito()
 
 	const handleModalClose = () =>
 	{
-		setVisible(false);
+		
 		setTurnosReservados([]);
+		window.location.reload();
 	};
 
 	useEffect(() =>
@@ -81,7 +84,8 @@ export default function Carrito()
 					<h1 className='text-3xl font-bold'>Tu carrito ({cantidadTurnos()})</h1>
 					<input
 						type='checkbox'
-						checked={selected}
+						checked={selected
+							|| turnosDisponibles().length == turnosSeleccionados.length && turnosSeleccionados.length > 0}
 						className='accent-swiss w-6.5'
 						onChange={handleCheckChange}
 					/>
