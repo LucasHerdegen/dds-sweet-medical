@@ -1,10 +1,11 @@
 import { Turno } from '@/app/types/Turno';
 export const TurnosDisponibles: Turno[] = [
 	{
-		id: 'turno-libre-001',
+		id: 'turno01',
 		fechaHora: '2026-10-26T09:00:00Z', // 9:00 AM
 		estado: 'disponible',
 		costo: 10000,
+		nivelCobertura: 'total',
 
 		// --- MÉDICO ---
 		medico: {
@@ -56,10 +57,11 @@ export const TurnosDisponibles: Turno[] = [
 		]
 	},
 	{
-		id: 'turno-libre-002',
+		id: 'turno02',
 		fechaHora: '2026-10-26T09:30:00Z', // 9:30 AM (El siguiente turno del Dr. Bob)
 		estado: 'disponible',
 		costo: 10000,
+		nivelCobertura: 'parcial',
 		medico: {
 			id: 'med-001',
 			matricula: 'MN-98765',
@@ -97,10 +99,11 @@ export const TurnosDisponibles: Turno[] = [
 		]
 	},
 	{
-		id: 'turno-libre-003',
+		id: 'turno03',
 		fechaHora: '2026-10-27T14:00:00Z', // 2:00 PM (Otro día, otro médico)
 		estado: 'disponible',
 		costo: 15000,
+		nivelCobertura: 'no_cubierta',
 		medico: {
 			id: 'med-002',
 			matricula: 'MN-54321',

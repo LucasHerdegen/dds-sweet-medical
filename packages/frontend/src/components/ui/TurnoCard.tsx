@@ -39,7 +39,7 @@ function formatearHora(fechaISO: string): string
 	});
 }
 
-function formatearCosto(costo: number): string
+export function formatearCosto(costo: number): string
 {
 	return costo.toLocaleString('es-AR', {
 		style: 'currency',

@@ -23,13 +23,13 @@ export default function MisTurnosPage()
 
 		const nuevoCambio: CambioEstadoTurno = {
 			fechaHoraIngreso: new Date().toISOString(),
-			estado: 'CANCELADO',
+			estado: 'cancelado',
 			turno: null as any,
 			usuario: null as any,
 			motivo: motivo
 		};
 
-		turnoEncontrado.estado = 'CANCELADO';
+		turnoEncontrado.estado = 'cancelado';
 		turnoEncontrado.historialEstado.push(nuevoCambio);
 
 		sessionStorage.setItem(`${idACancelar}`, JSON.stringify(turnoEncontrado));
@@ -48,7 +48,7 @@ export default function MisTurnosPage()
 							text='Ver'
 							onClick={() => router.push(`/paciente/historial-turnos/${turno.id}`)}
 						/>
-						{turno.estado !== 'CANCELADO' && turno.estado !== 'REALIZADO' && (
+						{turno.estado !== 'cancelado' && turno.estado !== 'realizado' && (
 							<Button
 								text='Cancelar'
 								onClick={() =>

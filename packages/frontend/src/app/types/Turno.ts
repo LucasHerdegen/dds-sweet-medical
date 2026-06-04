@@ -10,6 +10,7 @@ export interface Turno
 	estado: Estado;
 	historialEstado: CambioEstadoTurno[];
 	costo: number;
+	nivelCobertura: NivelCobertura;
 }
 
 export interface Medico
@@ -48,6 +49,8 @@ interface Practica
 	duracionTurnoEnMins: number;
 	costo: number;
 }
+
+export type NivelCobertura = 'total' | 'parcial' | 'no_cubierta';
 
 export type Estado = 'disponible' | 'reservado' | 'confirmado' | 'cancelado' | 'realizado';
 

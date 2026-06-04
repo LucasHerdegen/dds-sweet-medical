@@ -4,7 +4,7 @@ export const turnosEj: Turno[] = [
 	{
 		id: 'turno-001',
 		fechaHora: '2026-10-25T22:00:00Z',
-		estado: 'CONFIRMADO',
+		estado: 'confirmado',
 		costo: 10000,
 
 		// --- DATOS DEL MÉDICO ---
@@ -56,21 +56,21 @@ export const turnosEj: Turno[] = [
 		historialEstado: [
 			{
 				fechaHoraIngreso: '2026-10-20T08:00:00Z',
-				estado: 'DISPONIBLE',
+				estado: 'disponible',
 				usuario: { id: 'usr-admin', nombreUsuario: 'admin_agenda', password: '***' },
 				motivo: 'Apertura de agenda mensual',
 				turno: null as any // Rompemos la referencia circular para el mock
 			},
 			{
 				fechaHoraIngreso: '2026-10-22T15:30:00Z',
-				estado: 'RESERVADO',
+				estado: 'reservado',
 				usuario: { id: 'usr-pac-1', nombreUsuario: 'patrick_star', password: '***' },
 				motivo: 'Reserva desde portal web paciente',
 				turno: null as any
 			},
 			{
 				fechaHoraIngreso: '2026-10-23T10:00:00Z',
-				estado: 'CONFIRMADO',
+				estado: 'confirmado',
 				usuario: { id: 'usr-sys', nombreUsuario: 'sistema_pagos', password: '***' },
 				motivo: 'Pago de consulta acreditado',
 				turno: null as any
@@ -80,7 +80,7 @@ export const turnosEj: Turno[] = [
 	{
 		id: 'turno-002',
 		fechaHora: '2026-11-10T14:30:00Z',
-		estado: 'CANCELADO',
+		estado: 'cancelado',
 		costo: 15000,
 
 		// --- DATOS DEL MÉDICO ---
@@ -133,21 +133,21 @@ export const turnosEj: Turno[] = [
 		historialEstado: [
 			{
 				fechaHoraIngreso: '2026-11-01T09:00:00Z',
-				estado: 'DISPONIBLE',
+				estado: 'disponible',
 				usuario: { id: 'usr-admin', nombreUsuario: 'admin_agenda', password: '***' },
 				motivo: 'Apertura de agenda',
 				turno: null as any
 			},
 			{
 				fechaHoraIngreso: '2026-11-05T11:15:00Z',
-				estado: 'RESERVADO',
+				estado: 'reservado',
 				usuario: { id: 'usr-pac-2', nombreUsuario: 'carlos_l', password: '***' },
 				motivo: 'Reserva telefónica',
 				turno: null as any
 			},
 			{
 				fechaHoraIngreso: '2026-11-09T18:45:00Z',
-				estado: 'CANCELADO',
+				estado: 'cancelado',
 				usuario: { id: 'usr-pac-2', nombreUsuario: 'carlos_l', password: '***' },
 				motivo: 'El paciente reportó problemas de salud familiares',
 				turno: null as any
@@ -157,7 +157,7 @@ export const turnosEj: Turno[] = [
 	{
 		id: 'turno-003',
 		fechaHora: '2026-12-05T10:00:00Z',
-		estado: 'REALIZADO',
+		estado: 'realizado',
 		costo: 8000,
 
 		// --- DATOS DEL MÉDICO ---
@@ -209,28 +209,28 @@ export const turnosEj: Turno[] = [
 		historialEstado: [
 			{
 				fechaHoraIngreso: '2026-11-20T08:00:00Z',
-				estado: 'DISPONIBLE',
+				estado: 'disponible',
 				usuario: { id: 'usr-admin', nombreUsuario: 'admin_agenda', password: '***' },
 				motivo: 'Apertura de agenda',
 				turno: null as any
 			},
 			{
 				fechaHoraIngreso: '2026-11-25T16:20:00Z',
-				estado: 'RESERVADO',
+				estado: 'reservado',
 				usuario: { id: 'usr-pac-3', nombreUsuario: 'laura_g', password: '***' },
 				motivo: 'Reserva por app móvil',
 				turno: null as any
 			},
 			{
 				fechaHoraIngreso: '2026-11-25T16:25:00Z',
-				estado: 'CONFIRMADO',
+				estado: 'confirmado',
 				usuario: { id: 'usr-sys', nombreUsuario: 'sistema_pagos', password: '***' },
 				motivo: 'Aprobación automática por Obra Social',
 				turno: null as any
 			},
 			{
 				fechaHoraIngreso: '2026-12-05T11:05:00Z',
-				estado: 'REALIZADO',
+				estado: 'realizado',
 				usuario: { id: 'usr-med-3', nombreUsuario: 'dr_suarez', password: '***' },
 				motivo: 'Atención finalizada satisfactoriamente',
 				turno: null as any
