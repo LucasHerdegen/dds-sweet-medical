@@ -50,7 +50,7 @@ interface Practica
 	costo: number;
 }
 
-export type NivelCobertura = 'total' | 'parcial' | 'no_cubierta';
+export type NivelCobertura = 'total' | 'parcial' | 'noCubierta';
 
 export type Estado = 'disponible' | 'reservado' | 'confirmado' | 'cancelado' | 'realizado';
 

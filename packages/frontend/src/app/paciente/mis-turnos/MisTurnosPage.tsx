@@ -1,6 +1,8 @@
 'use client';
 import { CambioEstadoTurno } from '@/app/types/Turno';
 import Button from '@/components/ui/Button';
+import { Toast } from '@/components/ui/CustomToast';
+import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
 import TurnoCard from '@/components/ui/TurnoCard';
 import { useRouter } from 'next/navigation';
@@ -12,6 +14,19 @@ export default function MisTurnosPage()
 	const [motivo, setMotivo] = useState('');
 	const [idTurnoACancelar, setIdTurnoACancelar] = useState('');
 	const [turnos, setTurnos] = useState(turnosEj);
+
+	if (turnos.length === 0)
+	{
+		return (
+			<div className='flex flex-col items-center gap-4'>
+				<EmptyState title='No tienes turnos reservados' description='Reserve tus primeros turnos para verlo aca' />
+				<Button
+					text='Reservar turnos'
+					onClick={() => router.push('/paciente/buscar-turnos')}
+				/>
+			</div>
+		);
+	}
 
 	const cancelarTurno = (idACancelar: string, motivo: string) =>
 	{
@@ -50,7 +65,7 @@ export default function MisTurnosPage()
 						/>
 						{turno.estado !== 'cancelado' && turno.estado !== 'realizado' && (
 							<Button
-								text='Cancelar'
+								text='Cancelar Turno'
 								onClick={() =>
 								{
 									setIdTurnoACancelar(turno.id);
@@ -68,6 +83,7 @@ export default function MisTurnosPage()
 						cancelarTurno(idTurnoACancelar, motivo);
 						setIdTurnoACancelar('');
 						setMotivo('');
+						Toast.fire({ title: 'Turno cancelado.', icon: 'success' });
 					}}
 					onCancelar={() =>
 					{

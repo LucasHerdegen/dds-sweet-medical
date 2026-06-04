@@ -3,6 +3,7 @@ import { NivelCobertura } from '@/app/types/Turno';
 import { Turno } from '@/app/types/Turno';
 import Button from '@/components/ui/Button';
 import { Toast } from '@/components/ui/CustomToast';
+import EmptyState from '@/components/ui/EmptyState';
 import TurnoCard from '@/components/ui/TurnoCard';
 import { formatearCosto } from '@/components/ui/TurnoCard';
 import { useCarrito } from '@/custom-hooks/useCarrito';
@@ -12,6 +13,7 @@ import { TurnosDisponibles } from './TurnosDisponibles';
 
 export default function ReservarTurnoPage({ id }: { id: string; })
 {
+	const router = useRouter();
 	const idReservado = id;
 	const turnoDisponible = TurnosDisponibles.find(t => t.id == idReservado);
 
@@ -26,18 +28,20 @@ export default function ReservarTurnoPage({ id }: { id: string; })
 	if (!turnoDisponible)
 	{
 		return (
-			<div>
-				<h1>El turno que queres reservar no se encuentra disponible</h1>
+			<div className='flex flex-col items-center gap-4'>
+				<EmptyState
+					title='Turno no disponible'
+					description='El turno que querés reservar no se encuentra disponible.'
+				/>
+				<Button text='Volver a buscar' onClick={() => router.back()} />
 			</div>
 		);
 	}
 
-	const router = useRouter();
-
 	const porcentajeCobertura: Record<NivelCobertura, number> = {
 		total: 1,
 		parcial: 0.5,
-		no_cubierta: 0
+		noCubierta: 0
 	};
 
 	const montoCubierto = turnoDisponible.costo * porcentajeCobertura[turnoDisponible.nivelCobertura];

@@ -50,7 +50,6 @@ export function formatearCosto(costo: number): string
 
 export default function TurnoCard({ turno, ButtonCarrito, children }: Props)
 {
-	console.log(turno.estado);
 	const servicio = turno.especialidad ?? turno.practica;
 	const tipoServicio = turno.especialidad ? 'Especialidad' : 'Práctica';
 

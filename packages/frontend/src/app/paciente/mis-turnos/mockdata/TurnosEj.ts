@@ -6,6 +6,7 @@ export const turnosEj: Turno[] = [
 		fechaHora: '2026-10-25T22:00:00Z',
 		estado: 'confirmado',
 		costo: 10000,
+		nivelCobertura: 'total',
 
 		// --- DATOS DEL MÉDICO ---
 		medico: {
@@ -26,7 +27,7 @@ export const turnosEj: Turno[] = [
 				}
 			],
 			sedes: [
-				{ id: 'sede-1', nombre: 'Clínica Fondo de Bikini', direccion: 'Calle Concha 123' }
+				{ id: 'sede-1', nombre: 'Clínica Fondo de Bikini', direccion: 'Calle 123' }
 			],
 			disponibilidadHoraria: ['LUNES', 'MIERCOLES', 'VIERNES']
 		},
@@ -41,7 +42,7 @@ export const turnosEj: Turno[] = [
 		},
 
 		// --- DATOS DE LA SEDE Y PRÁCTICA ---
-		sede: { id: 'sede-1', nombre: 'Clínica Fondo de Bikini', direccion: 'Calle Concha 123' },
+		sede: { id: 'sede-1', nombre: 'Clínica Fondo de Bikini', direccion: 'Calle 123' },
 		practica: {
 			id: 'prac-1',
 			codigo: 'TRM-01',
@@ -82,6 +83,7 @@ export const turnosEj: Turno[] = [
 		fechaHora: '2026-11-10T14:30:00Z',
 		estado: 'cancelado',
 		costo: 15000,
+		nivelCobertura: 'parcial',
 
 		// --- DATOS DEL MÉDICO ---
 		medico: {
@@ -159,6 +161,7 @@ export const turnosEj: Turno[] = [
 		fechaHora: '2026-12-05T10:00:00Z',
 		estado: 'realizado',
 		costo: 8000,
+		nivelCobertura: 'noCubierta',
 
 		// --- DATOS DEL MÉDICO ---
 		medico: {
