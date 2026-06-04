@@ -1,17 +1,52 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { DisponibilidadHoraria, obtenerDisponibilidades } from '@/clients/disponibilidadHoraria';
+import { AppError } from '@/errors/base.errors';
+import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import DropDown from './basicos/DropDown';
 import ColumnaDia from './columnas/ColumnaDia';
+import { EstadoAviso, State } from './utils/types';
 
 interface GrillaDiasProps
 {
+	estadoDisponibilidades: State<DisponibilidadHoraria[]>;
+	estadoCarga: State<boolean>;
 	esTelefono: boolean;
+	estadoError: State<EstadoAviso>;
 	horarios: string[];
 	longitudTiempo: number;
 }
 
-function GrillaDias({ esTelefono, horarios, longitudTiempo }: GrillaDiasProps)
+function GrillaDias(
+	{ estadoCarga, estadoError, estadoDisponibilidades, esTelefono, horarios, longitudTiempo }: GrillaDiasProps
+)
 {
+	useEffect(() =>
+	{
+		const cargarDisponibilidades = async () =>
+		{
+			estadoCarga.setValor(true);
+			try
+			{
+				const disponibilidadesObtenidas = await obtenerDisponibilidades();
+				estadoDisponibilidades.setValor(disponibilidadesObtenidas);
+			} catch (error: any)
+			{
+				if (error instanceof AppError)
+				{
+					estadoError.setValor({
+						activo: true,
+						mensaje: error.message
+					});
+				}
+			} finally
+			{
+				estadoCarga.setValor(false);
+			}
+		};
+
+		cargarDisponibilidades();
+	}, []);
+
 	const diasDeLaSemana = [
 		'Lunes',
 		'Martes',

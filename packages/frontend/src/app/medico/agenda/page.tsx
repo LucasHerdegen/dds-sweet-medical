@@ -1,19 +1,28 @@
 'use client';
+import { DisponibilidadHoraria } from '@/clients/disponibilidadHoraria';
+import ErrorSnackbar from '@/components/ui/manejoDeErrores/ErrorSnackbar';
 import { useWindowSize } from '@/hooks/useWindowSize';
 import { useEffect, useState } from 'react';
+import { OverlayCarga } from '../../../components/ui/cargas/OverlayCarga';
 import ColumnaHorarios from './_components/columnas/ColumnaHorarios';
 import GrillaDias from './_components/GrillaDias';
 import { generarHorarioPorIntervalo } from './_components/utils/generadorHorario';
+import { EstadoAviso, State } from './_components/utils/types';
 
 export default function agenda()
 {
-	const [esTelefono, setEsTelefono] = useState(false);
+	const estadoDisponibilidades = new State(useState<DisponibilidadHoraria[]>([]));
+	const estadoCargado = new State(useState<boolean>(false));
+	const estadoError = new State(useState<EstadoAviso>({ activo: false, mensaje: '' }));
+	const estadoAdvertencia = new State(useState<EstadoAviso>({ activo: false, mensaje: '' }));
+
+	const estadoTelefono = new State(useState(false));
 	const tamanioVentana = useWindowSize();
 	const limiteAncho = 1050;
 
 	useEffect(() =>
 	{
-		setEsTelefono(tamanioVentana.width < limiteAncho ? true : false);
+		estadoTelefono.setValor(tamanioVentana.width < limiteAncho ? true : false);
 	}, [tamanioVentana]);
 
 	const horarios = generarHorarioPorIntervalo(30);
@@ -46,9 +55,35 @@ export default function agenda()
 				<div className='overflow-x-auto overflow-y-auto max-h-[70vh] custom-scrollbar'>
 					<div className='columnas-container flex min-w-[250px]'>
 						<ColumnaHorarios horarios={horarios} longitudTiempo={longitudTiempo} />
-
-						<GrillaDias esTelefono={esTelefono} horarios={horarios} longitudTiempo={longitudTiempo}></GrillaDias>
+						{estadoCargado.valor
+							&& (
+								<OverlayCarga>
+									<span className='text-sm font-bold text-gray-700'>Cargando Disponibilidades</span>
+								</OverlayCarga>
+							)}
+						<GrillaDias
+							estadoCarga={estadoCargado}
+							estadoDisponibilidades={estadoDisponibilidades}
+							esTelefono={estadoTelefono.valor}
+							estadoError={estadoError}
+							horarios={horarios}
+							longitudTiempo={longitudTiempo}
+						>
+						</GrillaDias>
 					</div>
+				</div>
+				<div className='fixed bottom-6 right-6 z-[100] flex flex-col gap-3 w-[90%] sm:w-auto max-w-md'>
+					{estadoError.valor.activo
+						&& (
+							<ErrorSnackbar
+								mensaje={estadoError.valor.mensaje}
+								cerrar={() =>
+								{
+									estadoError.setValor({ activo: false, mensaje: '' });
+								}}
+							>
+							</ErrorSnackbar>
+						)}
 				</div>
 			</div>
 		</div>

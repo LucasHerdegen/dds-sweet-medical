@@ -16,7 +16,7 @@ export interface DisponibilidadHoraria
 }
 let id = 0;
 let disponibilidadesMock: DisponibilidadHoraria[] = [];
-const timeoutMock: number = 200;
+const timeoutMock: number = 2000;
 
 export async function obtenerDisponibilidades(): Promise<DisponibilidadHoraria[]>
 {
