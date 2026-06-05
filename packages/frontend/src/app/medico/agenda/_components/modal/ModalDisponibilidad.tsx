@@ -59,6 +59,22 @@ async () =>
 	{
 		estadoCargando.setValor(false);
 	}
+
+	if (
+		estadoDisponibilidades.valor.some(d =>
+			d.dia === disponibilidad.dia
+			&& (d.horaDesde == disponibilidad.horaHasta || d.horaHasta == disponibilidad.horaDesde)
+			&& d.sede !== disponibilidad.sede
+		)
+	)
+	{
+		notificacion.warning({
+			title: 'Advertencia',
+			description: 'Existen dos disponibilidades continuas en distintas sedes',
+			duration: 15,
+			placement: 'bottomRight'
+		});
+	}
 };
 
 function ModalDisponibilidad(

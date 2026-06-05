@@ -26,7 +26,7 @@ function TarjetaDisponibilidad({ disponibilidadHoraria, removerDisponibilidad, o
 	return (
 		<div
 			className='absolute left-1.5 right-1.5 bg-[#D31245] border border-[#b00e39] rounded shadow-md p-2 overflow-hidden flex flex-col justify-between pointer-events-auto transition-transform hover:scale-[1.01] group'
-			style={{ top: `${posicionTop + 2}px`, height: `${altura}px`, zIndex: 5 }}
+			style={{ top: `${posicionTop + 2}px`, height: `${altura - 4}px`, zIndex: 5 }}
 			onClick={onClick}
 		>
 			{/* Cabecera: Horario y Botón de Eliminar */}
