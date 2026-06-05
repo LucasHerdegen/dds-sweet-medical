@@ -79,4 +79,16 @@ export class NotificacionController
 			next(error);
 		}
 	};
+
+	markAllNotificationsAsRead = async (req, res, next) =>
+	{
+		try
+		{
+			const notificationResponse = await this.service.markAllNotificationsAsRead(req.params.id);
+			return res.status(200).json(notificationResponse);
+		} catch (error)
+		{
+			next(error);
+		}
+	};
 }

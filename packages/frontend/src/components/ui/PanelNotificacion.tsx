@@ -10,6 +10,8 @@ interface PanelNotificacionProps
 	onBusquedaChange: (v: string) => void;
 	limiteActual: number;
 	onLimiteChange: (numeroLimite: number) => void;
+	onMarkAllAsRead: () => Promise<void>;
+	notificacionesNoLeidas: number;
 }
 
 export const PanelNotificacion: React.FC<PanelNotificacionProps> = ({
@@ -20,7 +22,9 @@ export const PanelNotificacion: React.FC<PanelNotificacionProps> = ({
 	busqueda,
 	onBusquedaChange,
 	limiteActual,
-	onLimiteChange
+	onLimiteChange,
+	onMarkAllAsRead,
+	notificacionesNoLeidas
 }) =>
 {
 	return (
@@ -102,6 +106,14 @@ export const PanelNotificacion: React.FC<PanelNotificacionProps> = ({
 						<option value={20} className='bg-gray-100 text-black'>20 filas</option>
 					</select>
 				</label>
+				{notificacionesNoLeidas > 0 && (
+					<button
+						onClick={onMarkAllAsRead}
+						className='text-xs bg-white/20 hover:bg-white/30 text-white font-semibold py-1 px-3 rounded transition-colors cursor-pointer'
+					>
+						Marcar todas como leidas
+					</button>
+				)}
 			</div>
 		</div>
 	);

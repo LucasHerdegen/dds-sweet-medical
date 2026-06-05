@@ -1,5 +1,5 @@
 import { Notificacion } from '@/app/types/notificacion';
-import { getNotifications, markNotificationAsRead } from '@/lib/api/notificacionApi';
+import { getNotifications, markAllNotificationsAsRead, markNotificationAsRead } from '@/lib/api/notificacionApi';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ListaNotificaciones } from './ListaNotificaciones';
 import { ModalNotificacion } from './ModalNotificacion';
@@ -91,6 +91,22 @@ export const BandejaNotificaciones: React.FC = () =>
 		return nombreRemitente.includes(termino) || mensajeTexto.includes(termino);
 	});
 
+	const handleMarkAllAsRead = async () =>
+	{
+		try
+		{
+			const resultado = await markAllNotificationsAsRead(USER_ID);
+			if (resultado.success)
+			{
+				setNotificaciones(prev => prev.map(noti => ({ ...noti, leida: true })));
+				setNotificacionesNoLeidas(0);
+			}
+		} catch (error)
+		{
+			console.error('Error al marcar todas como leídas:', error);
+		}
+	};
+
 	return (
 		<div className='max-w-5xl mx-auto bg-white rounded-lg shadow-md overflow-hidden border border-gray-200 mt-4'>
 			<div className='p-6 bg-swiss text-white border-b'>
@@ -125,6 +141,8 @@ export const BandejaNotificaciones: React.FC = () =>
 					setLimitePorPagina(l);
 					setPaginaActual(1);
 				}}
+				onMarkAllAsRead={handleMarkAllAsRead}
+				notificacionesNoLeidas={notificacionesNoLeidas}
 			/>
 			{loading
 				? <SkeletonNotificacion cantidad={limitePorPagina} />

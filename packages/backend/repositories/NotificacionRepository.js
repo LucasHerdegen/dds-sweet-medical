@@ -69,4 +69,19 @@ export class NotificacionRepository
 
 		return NotificacionMapper.toDomain(notificacionActualizada);
 	};
+
+	/**
+	 * Actualizar todas las notificaciones como leidas
+	 * @param {string} id
+	 * @returns {Promise<Object>}
+	 */
+	markAllNotificationsAsRead = async id =>
+	{
+		return await this.notificacionModel.updateMany({ destinatario: id, leida: false }, {
+			$set: {
+				leida: true,
+				fechaHoraLeida: new Date()
+			}
+		});
+	};
 }

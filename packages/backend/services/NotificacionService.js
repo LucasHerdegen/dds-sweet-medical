@@ -48,4 +48,10 @@ export class NotificacionService
 
 		return { success: true, data: notificacion };
 	};
+
+	markAllNotificationsAsRead = async userId =>
+	{
+		await this.notificacionRepository.markAllNotificationsAsRead(userId);
+		return { success: true };
+	};
 }

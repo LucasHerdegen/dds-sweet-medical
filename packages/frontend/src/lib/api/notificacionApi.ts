@@ -22,3 +22,11 @@ export async function markNotificationAsRead(
 	const { data } = await axiosClient.patch(`/notificaciones/${notificacionId}`);
 	return data;
 }
+
+export async function markAllNotificationsAsRead(
+	userId: string
+): Promise<{ success: boolean; }>
+{
+	const { data } = await axiosClient.patch(`/usuarios/${userId}/notificaciones`);
+	return data;
+}

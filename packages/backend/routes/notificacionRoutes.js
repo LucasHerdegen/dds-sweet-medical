@@ -64,6 +64,28 @@ router.route('/').get(validateId('id'), notificacionController.getNotifications)
 
 /**
  * @swagger
+ * /api/usuarios/{id}/notificaciones:
+ *   patch:
+ *     summary: Marcar todas las notificaciones de un usuario como leídas
+ *     tags: [Notificaciones]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: ID del usuario para masificar la lectura
+ *         schema:
+ *           type: string
+ *
+ *     responses:
+ *       200:
+ *         description: Todas las notificaciones del usuario fueron marcadas como leídas con éxito
+ *       400:
+ *         description: ID de usuario inválido
+ */
+router.route('/').patch(validateId('id'), notificacionController.markAllNotificationsAsRead);
+
+/**
+ * @swagger
  * /api/notificaciones/{id}:
  *   patch:
  *     summary: Marcar una notificacion como leida
