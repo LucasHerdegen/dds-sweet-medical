@@ -74,10 +74,15 @@ export default function MisTurnosPage()
 						)}
 					</TurnoCard>
 				))}
+				
 				<Modal
-					motivo={motivo}
+					titulo='Cancelar Turno'
 					estaAbierto={idTurnoACancelar !== ''}
-					onChangeMotivo={setMotivo}
+					onCancelar={() =>
+					{
+						setIdTurnoACancelar('');
+						setMotivo('');
+					}}
 					onConfirmar={() =>
 					{
 						cancelarTurno(idTurnoACancelar, motivo);
@@ -85,12 +90,15 @@ export default function MisTurnosPage()
 						setMotivo('');
 						Toast.fire({ title: 'Turno cancelado.', icon: 'success' });
 					}}
-					onCancelar={() =>
-					{
-						setIdTurnoACancelar('');
-						setMotivo('');
-					}}
-				/>
+					disabledConfirmar={motivo.trim() === ''}
+				>
+					<textarea
+						value={motivo}
+						onChange={e => setMotivo(e.target.value)}
+						placeholder='Escribe el motivo...'
+						className='w-full border border-gray-300 rounded-md p-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-swiss resize-none'
+					/>
+				</Modal>
 			</div>
 		</div>
 	);

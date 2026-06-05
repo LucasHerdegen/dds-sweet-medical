@@ -97,7 +97,9 @@ export default function Carrito()
 					/>
 				</div>
 
-				<div className='grid gap-y-5'>
+				<h1 className='text-muted'>Seleccione los turnos que quiera reservar: </h1>
+
+				<div className='grid gap-y-5 mt-2'>
 					{carrito.map(turno => (
 						<CarritoCard
 							key={turno.id}
@@ -138,7 +140,7 @@ export default function Carrito()
 				}}
 			/>
 			{loading && (
-				<div className='absolute bg-black/50 cursor-not-allowed top-0 bottom-0 right-0 left-0'>
+				<div className='fixed inset-0 bg-black/50 cursor-not-allowed z-50 flex items-center justify-center'>
 					<LoadingSpinner message='Reservando turnos...' />
 				</div>
 			)}

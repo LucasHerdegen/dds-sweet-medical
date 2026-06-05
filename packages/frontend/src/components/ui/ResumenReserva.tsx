@@ -4,6 +4,7 @@ import { FaCheckCircle } from "react-icons/fa";
 import { MdError } from "react-icons/md";
 
 import Button from './Button';
+import Modal from './Modal';
 
 interface Props
 {
@@ -18,13 +19,7 @@ export default function ResumenReserva({ reservas, visible, onClose }: Props)
 		return null;
 
 	return (
-		<div className='fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4'>
-			<div className='bg-white rounded-xl shadow-lg p-6 w-full max-w-md' onClick={e => e.stopPropagation()}>
-				<div className='flex items-center justify-between mb-2'>
-					<h2 className='text-xl font-bold text-gray-800'>Resumen reserva</h2>
-					<Button text='' icono={<RiCloseCircleFill />} onClick={() => onClose()} />
-				</div>
-				<hr />
+		<Modal titulo='Resumen reserva' onCancelar={onClose} onConfirmar={onClose} estaAbierto={visible}>
 				<div className='mt-2 grid gap-y-4'>
 					{reservas.map((r, i) => (
 						<div key={i} className='bg-slate-300 rounded-xl p-3'>
@@ -43,7 +38,6 @@ export default function ResumenReserva({ reservas, visible, onClose }: Props)
 						</div>
 					))}
 				</div>
-			</div>
-		</div>
+		</Modal>
 	);
 }
