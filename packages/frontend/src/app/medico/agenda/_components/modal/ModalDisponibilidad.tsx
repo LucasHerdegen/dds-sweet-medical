@@ -3,14 +3,17 @@ import { definirDisponibilidad, DisponibilidadHoraria, modificarDisponibilidad }
 import { obtenerSedes, Sede } from '@/clients/sedes';
 import { obtenerServicios, Servicio } from '@/clients/servicios';
 import { AppError } from '@/errors/base.errors';
+import { AppstoreOutlined, DeleteOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import { Modal } from 'antd';
 import { Select } from 'antd';
 import { NotificationInstance } from 'antd/es/notification/interface';
 import { useEffect, useState } from 'react';
 import { convertirAMinutos, generarHorarioPorIntervalo } from '../utils/horarios';
-import { State } from '../utils/types';
+
+import { HORARIOS, State } from '../utils/types';
 import ModalItem from './ModalItem';
 import ModalSelect from './ModalSelect';
+import SelectLabel from './SelectLabel';
 
 interface ModalProps
 {
@@ -19,7 +22,6 @@ interface ModalProps
 	estadoNuevaDisponibilidad: State<DisponibilidadHoraria>;
 	estadoCargando: State<boolean>;
 	notificacion: NotificationInstance;
-	horarios: string[];
 }
 
 const guardarDisponibilidad = (
@@ -60,7 +62,7 @@ async () =>
 };
 
 function ModalDisponibilidad(
-	{ estadoModal, estadoDisponibilidades, estadoCargando, estadoNuevaDisponibilidad, notificacion, horarios }: ModalProps
+	{ estadoModal, estadoDisponibilidades, estadoCargando, estadoNuevaDisponibilidad, notificacion }: ModalProps
 )
 {
 	const estadoMontado = new State(useState(false));
@@ -95,8 +97,7 @@ function ModalDisponibilidad(
 			}
 		}
 
-		if (estadoModal.valor)
-			obtenerSedesYServicios();
+		estadoModal.valor ? obtenerSedesYServicios() : estadoCarga.setValor(true);
 	}, [estadoModal]);
 
 	useEffect(() =>
@@ -107,11 +108,13 @@ function ModalDisponibilidad(
 	if (!estadoMontado.valor)
 		return;
 
-	const opcionHorarios = horarios.map(h => ({ value: h, label: h }));
+	const opcionHorarios = HORARIOS.map(h => ({ value: h, label: h }));
+
 	const isFormularioCompleto = estadoNuevaDisponibilidad.valor.horaDesde !== ''
 		&& estadoNuevaDisponibilidad.valor.horaHasta !== ''
 		&& estadoNuevaDisponibilidad.valor.sede.nombre !== ''
-		&& estadoNuevaDisponibilidad.valor.servicio.nombre !== '';
+		&& estadoNuevaDisponibilidad.valor.servicio.nombre !== ''
+		&& estadoNuevaDisponibilidad.valor.horaDesde !== estadoNuevaDisponibilidad.valor.horaHasta;
 	return (
 		<Modal
 			title={<span className='text-lg font-bold'>Definir Disponibilidad</span>}
@@ -147,7 +150,17 @@ function ModalDisponibilidad(
 							if (sede)
 								estadoNuevaDisponibilidad.setValor({ ...estadoNuevaDisponibilidad.valor, sede: sede });
 						}}
-						options={estadoSedes.valor.map(sede => ({ value: sede.id, label: sede.nombre }))}
+						options={estadoSedes.valor.map(sede => ({
+							value: sede.id,
+							label: (
+								<SelectLabel
+									titulo={sede.nombre}
+									subTitulo={sede.direccion}
+									iconoSubTitulo={<EnvironmentOutlined />}
+								/>
+							),
+							nombre: sede.nombre
+						}))}
 					/>
 				</ModalItem>
 				<ModalItem titulo='Servicio'>
@@ -162,7 +175,17 @@ function ModalDisponibilidad(
 									servicio: servicio
 								});
 						}}
-						options={estadoServicio.valor.map(servicio => ({ value: servicio.id, label: servicio.nombre }))}
+						options={estadoServicio.valor.map(servicio => ({
+							value: servicio.id,
+							label: (
+								<SelectLabel
+									titulo={servicio.nombre}
+									subTitulo={servicio.tipo}
+									iconoSubTitulo={<AppstoreOutlined />}
+								/>
+							),
+							nombre: servicio.nombre
+						}))}
 					/>
 				</ModalItem>
 				<div className='flex gap-4'>

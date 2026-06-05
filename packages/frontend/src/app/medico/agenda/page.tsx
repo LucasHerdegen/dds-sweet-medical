@@ -5,9 +5,8 @@ import { ConfigProvider, notification, Spin } from 'antd';
 import { useEffect, useState } from 'react';
 import Cabecera from './_components/Cabecera';
 import ColumnaHorarios from './_components/columnas/ColumnaHorarios';
-import GrillaDias from './_components/GrillaDias';
+import GrillaDias from './_components/columnas/GrillaDias';
 import ModalDisponibilidad from './_components/modal/ModalDisponibilidad';
-import { generarHorarioPorIntervalo } from './_components/utils/horarios';
 import { State } from './_components/utils/types';
 
 export default function agenda()
@@ -35,9 +34,6 @@ export default function agenda()
 		estadoTelefono.setValor(tamanioVentana.width < limiteAncho ? true : false);
 	}, [tamanioVentana]);
 
-	const horarios = generarHorarioPorIntervalo(30);
-	const longitudTiempo = 80;
-
 	return (
 		<ConfigProvider theme={{ token: { colorPrimary: '#D31245', borderRadius: 8, fontFamily: 'inherit' } }}>
 			{contextHolder}
@@ -47,7 +43,7 @@ export default function agenda()
 					<div className=' mx-auto bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden'>
 						<div className='overflow-x-auto overflow-y-auto max-h-[70vh] custom-scrollbar'>
 							<div className='columnas-container flex min-w-[250px]'>
-								<ColumnaHorarios horarios={horarios} longitudTiempo={longitudTiempo} />
+								<ColumnaHorarios />
 
 								<GrillaDias
 									estadoCarga={estadoCargado}
@@ -56,8 +52,6 @@ export default function agenda()
 									setEstadoModal={estadoModal.setValor}
 									esTelefono={estadoTelefono.valor}
 									notificacion={notificacion}
-									horarios={horarios}
-									longitudTiempo={longitudTiempo}
 								>
 								</GrillaDias>
 							</div>
@@ -68,7 +62,6 @@ export default function agenda()
 					estadoCargando={estadoCargado}
 					estadoDisponibilidades={estadoDisponibilidades}
 					estadoModal={estadoModal}
-					horarios={horarios}
 					notificacion={notificacion}
 					estadoNuevaDisponibilidad={estadoNuevaDisponibilidad}
 				/>

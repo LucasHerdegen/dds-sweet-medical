@@ -1,13 +1,8 @@
 import Columna from '../basicos/Columna';
 import EntradaColumna from '../basicos/EntradaColumna';
+import { HORARIOS, LONGITUD_TIEMPO } from '../utils/types';
 
-interface ColumnaHorariosProp
-{
-	horarios: string[];
-	longitudTiempo: number;
-}
-
-function ColumnaHorarios({ horarios, longitudTiempo }: ColumnaHorariosProp)
+function ColumnaHorarios()
 {
 	return (
 		<Columna
@@ -15,11 +10,11 @@ function ColumnaHorarios({ horarios, longitudTiempo }: ColumnaHorariosProp)
 			tituloClassName='text-gray-500'
 			columnaClassName='bg-gray-50/50 sticky left-0 z-20 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]'
 		>
-			{horarios.map(horario => (
+			{HORARIOS.map(horario => (
 				<EntradaColumna
 					key={horario}
 					width={80}
-					height={longitudTiempo}
+					height={LONGITUD_TIEMPO}
 					className='text-lg font-medium text-gray-500'
 				>
 					{horario}

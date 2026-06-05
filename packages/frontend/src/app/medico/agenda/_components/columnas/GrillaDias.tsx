@@ -1,11 +1,17 @@
 'use client';
-import { DiaSemana, DisponibilidadHoraria, obtenerDisponibilidades } from '@/clients/disponibilidadHoraria';
+import {
+	DiaSemana,
+	DisponibilidadHoraria,
+	eliminarDisponibilidad,
+	obtenerDisponibilidades
+} from '@/clients/disponibilidadHoraria';
 import { AppError } from '@/errors/base.errors';
 import { NotificationInstance } from 'antd/es/notification/interface';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
-import DropDown from './basicos/DropDown';
-import ColumnaDia from './columnas/ColumnaDia';
-import { State } from './utils/types';
+import DropDown from '../basicos/DropDown';
+import TarjetaDisponibilidad from '../tarjetaDisponibilidad/TarjetaDisponibilidad';
+import { State } from '../utils/types';
+import ColumnaDia from './ColumnaDia';
 
 interface GrillaDiasProps
 {
@@ -15,9 +21,37 @@ interface GrillaDiasProps
 	esTelefono: boolean;
 	notificacion: NotificationInstance;
 	setEstadoModal: Dispatch<SetStateAction<boolean>>;
-	horarios: string[];
-	longitudTiempo: number;
 }
+
+const removerDisponibilidad = (
+	disponibilidad: DisponibilidadHoraria,
+	estadoCarga: State<boolean>,
+	notificacion: NotificationInstance,
+	estadoDisponibilidades: State<DisponibilidadHoraria[]>
+) =>
+async () =>
+{
+	estadoCarga.setValor(true);
+	let disponibilidades;
+	try
+	{
+		disponibilidades = await eliminarDisponibilidad(disponibilidad);
+		estadoDisponibilidades.setValor(disponibilidades);
+	} catch (error: any)
+	{
+		if (error instanceof AppError)
+		{
+			notificacion.error({
+				title: 'Error a la hora de Eliminar Disponibilidades',
+				description: error.message,
+				placement: 'bottomRight'
+			});
+		}
+	} finally
+	{
+		estadoCarga.setValor(false);
+	}
+};
 
 function GrillaDias(
 	{
@@ -25,8 +59,6 @@ function GrillaDias(
 		notificacion,
 		estadoDisponibilidades,
 		esTelefono,
-		horarios,
-		longitudTiempo,
 		setEstadoModal,
 		estadoNuevaDisponibilidad
 	}: GrillaDiasProps
@@ -86,7 +118,6 @@ function GrillaDias(
 					}
 					onClick={horario => e =>
 					{
-						setEstadoModal(true);
 						estadoNuevaDisponibilidad.setValor({
 							id: '',
 							dia: diaSeleccionado.toLocaleLowerCase() as DiaSemana,
@@ -95,10 +126,29 @@ function GrillaDias(
 							sede: { id: '', nombre: '', direccion: '' },
 							servicio: { id: '', nombre: '', tipo: 'especialidad' }
 						});
+						setEstadoModal(true);
 					}}
-					longitudTiempo={longitudTiempo}
-					horarios={horarios}
 				>
+					{estadoDisponibilidades.valor.filter(d => d.dia === diaSeleccionado.toLocaleLowerCase() as DiaSemana)
+						.map(
+							disponibilidad => (
+								<TarjetaDisponibilidad
+									onClick={e =>
+									{
+										estadoNuevaDisponibilidad.setValor(disponibilidad);
+										setEstadoModal(true);
+									}}
+									key={disponibilidad.id}
+									disponibilidadHoraria={disponibilidad}
+									removerDisponibilidad={removerDisponibilidad(
+										disponibilidad,
+										estadoCarga,
+										notificacion,
+										estadoDisponibilidades
+									)}
+								/>
+							)
+						)}
 				</ColumnaDia>
 			</div>
 		)
@@ -120,9 +170,26 @@ function GrillaDias(
 								servicio: { id: '', nombre: '', tipo: 'especialidad' }
 							});
 						}}
-						longitudTiempo={longitudTiempo}
-						horarios={horarios}
 					>
+						{estadoDisponibilidades.valor.filter(d => d.dia === dia.toLocaleLowerCase() as DiaSemana).map(
+							disponibilidad => (
+								<TarjetaDisponibilidad
+									onClick={e =>
+									{
+										estadoNuevaDisponibilidad.setValor(disponibilidad);
+										setEstadoModal(true);
+									}}
+									key={disponibilidad.id}
+									disponibilidadHoraria={disponibilidad}
+									removerDisponibilidad={removerDisponibilidad(
+										disponibilidad,
+										estadoCarga,
+										notificacion,
+										estadoDisponibilidades
+									)}
+								/>
+							)
+						)}
 					</ColumnaDia>
 				))}
 			</div>
