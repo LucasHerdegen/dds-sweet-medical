@@ -20,7 +20,7 @@ export const turnosEj: Turno[] = [
 			aceptado: false,
 			propuestoPor: { id: 'usr-med-1', nombreUsuario: 'dr_bob', password: '***' },
 			confirmador: { id: 'usr-pac-1', nombreUsuario: 'patrick_star', password: '***' },
-			fechaPropuesta: '2026-10-26T22:00:00Z'
+			fechaPropuesta: '2026-10-27T18:00:00Z'
 		}],
 
 		// --- DATOS DEL MÉDICO ---

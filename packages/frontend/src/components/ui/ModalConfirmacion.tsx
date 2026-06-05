@@ -1,5 +1,6 @@
 import { boolean } from 'zod';
 import Button from './Button';
+import { ReactNode } from 'react';
 
 interface Props
 {
@@ -7,10 +8,11 @@ interface Props
 	estaAbierto: boolean;
 	onConfirmar: () => void;
 	onCancelar: () => void;
-	disabledConfirmar?: boolean;
+	disabledConfirmar?: boolean
+	children?: ReactNode
 }
 
-export default function ModalConfirmacion({ titulo, estaAbierto, onConfirmar, onCancelar, disabledConfirmar }: Props)
+export default function ModalConfirmacion({ titulo, estaAbierto, onConfirmar, onCancelar, disabledConfirmar, children }: Props)
 {
 	if (!estaAbierto)
 		return null;
@@ -19,6 +21,7 @@ export default function ModalConfirmacion({ titulo, estaAbierto, onConfirmar, on
 		<div className='fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4' onClick={onCancelar}>
 			<div className='bg-white rounded-xl shadow-lg p-6 w-full max-w-md' onClick={e => e.stopPropagation()}>
 				<h2 className='text-xl font-bold text-gray-800 mb-2'>{titulo}</h2>
+				{children}
 				<div className='flex justify-end gap-3 mt-5'>
 					<Button
 						text='Volver'
