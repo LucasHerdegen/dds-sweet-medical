@@ -48,7 +48,7 @@ export const ModalNotificacion: React.FC<ModalNotificacionProps> = ({ notificaci
 					{!notificacion.leida && (
 						<button
 							onClick={() => onMarkAsRead(notificacion.id)}
-							className='bg-swiss p-6 text-white text-xs hover:text-gray-500 font-bold px-4 py-2 rounded transition-colors'
+							className='bg-swiss text-white text-xs hover:text-gray-500 font-bold px-4 py-2 rounded transition-colors'
 						>
 							Marcar como leída
 						</button>
@@ -56,7 +56,7 @@ export const ModalNotificacion: React.FC<ModalNotificacionProps> = ({ notificaci
 
 					<button
 						onClick={onClose}
-						className='bg-swiss p-6 text-white text-xs hover:text-gray-500 font-bold px-4 py-2 rounded transition-colors'
+						className='bg-swiss text-white text-xs hover:text-gray-500 font-bold px-4 py-2 rounded transition-colors'
 					>
 						Cerrar
 					</button>

@@ -19,6 +19,8 @@ export const BandejaNotificaciones: React.FC = () =>
 	const [busqueda, setBusqueda] = useState<string>('');
 	const [paginaActual, setPaginaActual] = useState<number>(1);
 	const [notificacionSeleccionada, setNotificacionSeleccionada] = useState<Notificacion | null>(null);
+	const [limitePorPagina, setLimitePorPagina] = useState<number>(10);
+	const [notificacionesNoLeidas, setNotificacionesNoLeidas] = useState<number>(0);
 
 	const cargarNotificaciones = useCallback(async () =>
 	{
@@ -32,12 +34,13 @@ export const BandejaNotificaciones: React.FC = () =>
 			const sortParam = ordenActual === 'recientes' ? 'desc' : 'asc';
 
 			// pasarle la busqueda si lo quiero hacer en backend
-			const resultado = await getNotifications(USER_ID, leidaParam, paginaActual, 10, sortParam);
+			const resultado = await getNotifications(USER_ID, leidaParam, paginaActual, limitePorPagina, sortParam);
 
 			if (resultado.success)
 			{
 				setNotificaciones(resultado.data);
 				setTotalPaginas(resultado.paginacion.totalPaginas);
+				setNotificacionesNoLeidas(resultado.paginacion.totalNoLeidas);
 			}
 		} catch (error)
 		{
@@ -48,7 +51,7 @@ export const BandejaNotificaciones: React.FC = () =>
 		{
 			setLoading(false);
 		}
-	}, [paginaActual, filtroActual, ordenActual]);
+	}, [paginaActual, filtroActual, ordenActual, limitePorPagina]);
 
 	useEffect(() =>
 	{
@@ -63,6 +66,9 @@ export const BandejaNotificaciones: React.FC = () =>
 			if (resultado.success)
 			{
 				setNotificaciones(prev => prev.map(noti => noti.id === id ? { ...noti, leida: true } : noti));
+
+				setNotificacionesNoLeidas(prev => Math.max(0, prev - 1));
+
 				if (notificacionSeleccionada?.id === id)
 				{
 					setNotificacionSeleccionada(prev => prev ? { ...prev, leida: true } : null);
@@ -86,9 +92,16 @@ export const BandejaNotificaciones: React.FC = () =>
 	});
 
 	return (
-		<div className='max-w-10xl mx-auto bg-white rounded-lg shadow-md overflow-hidden border border-gray-200'>
+		<div className='max-w-5xl mx-auto bg-white rounded-lg shadow-md overflow-hidden border border-gray-200 mt-4'>
 			<div className='p-6 bg-swiss text-white border-b'>
-				<h1 className='text-2xl font-bold tracking-tight'>Bandeja de notificaciones</h1>
+				<div className='flex items-center gap-3'>
+					<h1 className='text-2xl font-bold tracking-tight'>Bandeja de notificaciones</h1>
+					{notificacionesNoLeidas > 0 && (
+						<span className='bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full animate-pulse'>
+							{notificacionesNoLeidas}
+						</span>
+					)}
+				</div>
 			</div>
 
 			<PanelNotificacion
@@ -106,9 +119,15 @@ export const BandejaNotificaciones: React.FC = () =>
 				}}
 				busqueda={busqueda}
 				onBusquedaChange={setBusqueda}
+				limiteActual={limitePorPagina}
+				onLimiteChange={l =>
+				{
+					setLimitePorPagina(l);
+					setPaginaActual(1);
+				}}
 			/>
 			{loading
-				? <SkeletonNotificacion />
+				? <SkeletonNotificacion cantidad={limitePorPagina} />
 				: (
 					<ListaNotificaciones
 						notificaciones={notificacionesFiltradas}

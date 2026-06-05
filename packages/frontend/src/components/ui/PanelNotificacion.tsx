@@ -8,6 +8,8 @@ interface PanelNotificacionProps
 	onOrdenChange: (nuevoOrden: 'recientes' | 'antiguas') => void;
 	busqueda: string;
 	onBusquedaChange: (v: string) => void;
+	limiteActual: number;
+	onLimiteChange: (numeroLimite: number) => void;
 }
 
 export const PanelNotificacion: React.FC<PanelNotificacionProps> = ({
@@ -16,7 +18,9 @@ export const PanelNotificacion: React.FC<PanelNotificacionProps> = ({
 	ordenActual,
 	onOrdenChange,
 	busqueda,
-	onBusquedaChange
+	onBusquedaChange,
+	limiteActual,
+	onLimiteChange
 }) =>
 {
 	return (
@@ -64,7 +68,7 @@ export const PanelNotificacion: React.FC<PanelNotificacionProps> = ({
 					className='bg-white/10 px-3 py-1 rounded-md text-sm outline-none focus:ring-2 focus:ring-white/50 text-white placeholder:text-white/70'
 				/>
 			</div>
-			<div>
+			<div className='flex gap-4 items-center'>
 				<label>
 					<span className='text-xs text-white/60 mr-1'>Ordenar</span>
 					<select
@@ -76,14 +80,26 @@ export const PanelNotificacion: React.FC<PanelNotificacionProps> = ({
 							value='recientes'
 							className='bg-gray-100 text-black'
 						>
-							Mas recientes
+							Recientes
 						</option>
 						<option
 							value='antiguas'
 							className='bg-gray-100 text-black'
 						>
-							Mas antiguas
+							Antiguas
 						</option>
+					</select>
+				</label>
+				<label>
+					<span className='text-xs text-white/60 mr-1'>Mostrar</span>
+					<select
+						className='bg-transparent text-white border border-white/20 rounded-md p-1 text-sm cursor-pointer outline-none'
+						value={limiteActual}
+						onChange={e => onLimiteChange(Number(e.target.value))}
+					>
+						<option value={5} className='bg-gray-100 text-black'>5 filas</option>
+						<option value={10} className='bg-gray-100 text-black'>10 filas</option>
+						<option value={20} className='bg-gray-100 text-black'>20 filas</option>
 					</select>
 				</label>
 			</div>

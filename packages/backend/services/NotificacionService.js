@@ -29,7 +29,8 @@ export class NotificacionService
 				totalItems: resultado.totalNotificaciones,
 				totalPaginas: totalPaginas,
 				paginaActual: page,
-				limitePorPagina: limit
+				limitePorPagina: limit,
+				totalNoLeidas: resultado.totalNoLeidas
 			}
 		};
 	};

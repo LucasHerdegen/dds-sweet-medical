@@ -1,8 +1,13 @@
 import React from 'react';
 
-export const SkeletonNotificacion = () =>
+interface SkeletonNotificacionProps
 {
-	const filas = Array.from({ length: 10 });
+	cantidad?: number;
+}
+
+export const SkeletonNotificacion: React.FC<SkeletonNotificacionProps> = ({ cantidad = 10 }) =>
+{
+	const filas = Array.from({ length: cantidad });
 
 	return (
 		<div className='w-full bg-white'>

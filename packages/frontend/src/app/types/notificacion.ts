@@ -24,6 +24,7 @@ export interface NotificacionResponse
 		totalPaginas: number;
 		paginaActual: number;
 		limitePorPagina: number;
+		totalNoLeidas: number;
 	};
 }
 

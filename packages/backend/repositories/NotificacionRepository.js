@@ -41,7 +41,13 @@ export class NotificacionRepository
 
 		const totalNotificaciones = await this.notificacionModel.countDocuments(queryObj);
 
-		return { notificaciones: notificacionesMongo.map(docu => NotificacionMapper.toDomain(docu)), totalNotificaciones };
+		const totalNoLeidas = await this.notificacionModel.countDocuments({ destinatario: id, leida: false });
+
+		return {
+			notificaciones: notificacionesMongo.map(docu => NotificacionMapper.toDomain(docu)),
+			totalNotificaciones,
+			totalNoLeidas
+		};
 	};
 
 	/**
