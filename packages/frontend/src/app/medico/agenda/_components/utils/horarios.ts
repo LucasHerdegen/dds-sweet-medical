@@ -21,3 +21,19 @@ export const convertirAMinutos = (formatoHora: string): number =>
 
 	return (horas * 60) + minutos;
 };
+
+export const haySolapamiento = (
+	horaDesde1: string,
+	horaHasta1: string,
+	horaDesde2: string,
+	horaHasta2: string
+): boolean =>
+{
+	const inicio1 = convertirAMinutos(horaDesde1);
+	const fin1 = convertirAMinutos(horaHasta1);
+
+	const inicio2 = convertirAMinutos(horaDesde2);
+	const fin2 = convertirAMinutos(horaHasta2);
+
+	return inicio1 < fin2 && inicio2 < fin1;
+};

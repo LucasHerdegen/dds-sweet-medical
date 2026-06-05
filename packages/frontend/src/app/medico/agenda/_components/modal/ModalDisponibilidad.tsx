@@ -8,7 +8,7 @@ import { Modal } from 'antd';
 import { Select } from 'antd';
 import { NotificationInstance } from 'antd/es/notification/interface';
 import { useEffect, useState } from 'react';
-import { convertirAMinutos, generarHorarioPorIntervalo } from '../utils/horarios';
+import { convertirAMinutos, generarHorarioPorIntervalo, haySolapamiento } from '../utils/horarios';
 
 import { HORARIOS, State } from '../utils/types';
 import ModalItem from './ModalItem';
@@ -33,6 +33,21 @@ const guardarDisponibilidad = (
 ) =>
 async () =>
 {
+	if (
+		disponibilidad.id === ''
+		&& estadoDisponibilidades.valor.some(d =>
+			d.dia == disponibilidad.dia
+			&& haySolapamiento(d.horaDesde, d.horaHasta, disponibilidad.horaDesde, disponibilidad.horaHasta)
+		)
+	)
+	{
+		notificacion.error({
+			title: 'Error',
+			description: 'Existe un solapamiento entre disponibilidades',
+			placement: 'bottomRight'
+		});
+		return;
+	}
 	estadoCargando.setValor(true);
 	estadoModal.setValor(false);
 
