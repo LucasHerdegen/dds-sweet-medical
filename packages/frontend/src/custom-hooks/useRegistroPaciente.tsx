@@ -1,4 +1,4 @@
-import { apiClient } from '@/utils/apiClient';
+import { pacientesService } from '@/services/pacientes.service';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -38,10 +38,10 @@ export function useRegistroPaciente()
 
 		try
 		{
-			const response = await apiClient.post('/pacientes/registro', data);
+			const responseData = await pacientesService.register(data);
 			setSuccess(true);
 			reset();
-			console.log('Paciente registrado exitosamente:', response);
+			console.log('Paciente registrado exitosamente:', responseData);
 		} catch (err)
 		{
 			console.error(err);

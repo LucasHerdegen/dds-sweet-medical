@@ -1,17 +1,11 @@
 import { useUser } from '@/custom-hooks/useUser';
 import { mockMedicoData } from '@/mock/medicoMockData';
-import { apiClient } from '@/utils/apiClient';
+import { medicosService } from '@/services/medicos.service';
+import { servicesService } from '@/services/services.service';
 import { Medico } from '@/utils/Medico';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { ServiceData } from './useServiceForm';
-
-interface ApiResponse
-{
-	success: boolean;
-	reason?: string;
-	data?: Medico;
-}
 
 export const useServiciosMedico = () =>
 {
@@ -41,13 +35,13 @@ export const useServiciosMedico = () =>
 				return;
 			}
 
-			const response = await apiClient.get<ApiResponse>(`/medicos/${user.id}`);
-			if (!response.data.success)
+			const responseData = await medicosService.getById(user.id);
+			if (!responseData.success)
 			{
-				setError(response.data.reason || 'Error al obtener datos del médico');
+				setError(responseData.reason || 'Error al obtener datos del médico');
 				return;
 			}
-			setMedico(response.data.data || null);
+			setMedico(responseData.data || null);
 		} catch (err: unknown)
 		{
 			console.error(err);
@@ -97,7 +91,7 @@ export const useServiciosMedico = () =>
 
 		try
 		{
-			await apiClient.post(`/medicos/${user.id}/services`, data);
+			await servicesService.addService(user.id!, data);
 			await fetchMedico();
 			return { success: true };
 		} catch (err)
@@ -124,7 +118,7 @@ export const useServiciosMedico = () =>
 
 		try
 		{
-			await apiClient.delete(`/medicos/${user.id}/services/${serviceId}?tipo=${tipo}`);
+			await servicesService.deleteService(user.id!, serviceId, tipo);
 			await fetchMedico();
 			return { success: true };
 		} catch (err: unknown)

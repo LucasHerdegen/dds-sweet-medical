@@ -1,4 +1,4 @@
-import { apiClient } from '@/utils/apiClient';
+import { usersService } from '@/services/users.service';
 import { Rol } from '@/utils/User';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { jwtDecode } from 'jwt-decode';
@@ -47,8 +47,8 @@ export const useLogin = () =>
 				return;
 			}
 
-			const response = await apiClient.post('/usuarios/login', data);
-			const token = response.data.token;
+			const responseData = await usersService.login(data);
+			const token = responseData.token;
 			localStorage.setItem('token', token);
 
 			const decodedToken = jwtDecode<LoginResponse>(token);

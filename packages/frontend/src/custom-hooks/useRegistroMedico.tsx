@@ -1,4 +1,4 @@
-import { apiClient } from '@/utils/apiClient';
+import { medicosService } from '@/services/medicos.service';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -29,7 +29,8 @@ const medicoRegistroSchema = z.object({
 
 export type MedicoData = z.infer<typeof medicoRegistroSchema>;
 
-export function useRegistroMedico() {
+export function useRegistroMedico()
+{
 	const [loading, setIsLoading] = useState<boolean>(false);
 	const [error, setError] = useState<string | null>(null);
 	const [success, setSuccess] = useState<boolean>(false);
@@ -59,21 +60,25 @@ export function useRegistroMedico() {
 		name: 'practicas'
 	});
 
-	const onSubmit = async (data: MedicoData) => {
+	const onSubmit = async (data: MedicoData) =>
+	{
 		setIsLoading(true);
 		setError(null);
 		setSuccess(false);
 
-		try {
-			const response = await apiClient.post('/medicos/register', data);
+		try
+		{
+			const responseData = await medicosService.register(data);
 			setSuccess(true);
 			reset();
-			console.log('Médico registrado exitosamente:', response);
-		} catch (err) {
+			console.log('Médico registrado exitosamente:', responseData);
+		} catch (err)
+		{
 			console.error(err);
-			const backendReason = (err as { response?: { data?: { reason?: string } } })?.response?.data?.reason;
+			const backendReason = (err as { response?: { data?: { reason?: string; }; }; })?.response?.data?.reason;
 			setError(backendReason ? `Error: ${backendReason}` : 'Error al registrar el médico');
-		} finally {
+		} finally
+		{
 			setIsLoading(false);
 		}
 	};
