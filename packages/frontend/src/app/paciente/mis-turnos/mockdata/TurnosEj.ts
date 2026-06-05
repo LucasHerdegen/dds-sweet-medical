@@ -7,6 +7,21 @@ export const turnosEj: Turno[] = [
 		estado: 'confirmado',
 		costo: 10000,
 		nivelCobertura: 'total',
+		propuestasFecha: [{
+			id: 'p-01',
+			cerrado: false,
+			aceptado: false,
+			propuestoPor: { id: 'usr-pac-1', nombreUsuario: 'patrick_star', password: '***' },
+			confirmador: { id: 'usr-med-1', nombreUsuario: 'dr_bob', password: '***' },
+			fechaPropuesta: '2026-10-26T22:00:00Z'
+		}, {
+			id: 'p-02',
+			cerrado: false,
+			aceptado: false,
+			propuestoPor: { id: 'usr-med-1', nombreUsuario: 'dr_bob', password: '***' },
+			confirmador: { id: 'usr-pac-1', nombreUsuario: 'patrick_star', password: '***' },
+			fechaPropuesta: '2026-10-26T22:00:00Z'
+		}],
 
 		// --- DATOS DEL MÉDICO ---
 		medico: {
@@ -84,6 +99,7 @@ export const turnosEj: Turno[] = [
 		estado: 'cancelado',
 		costo: 15000,
 		nivelCobertura: 'parcial',
+		propuestasFecha: [],
 
 		// --- DATOS DEL MÉDICO ---
 		medico: {
@@ -162,6 +178,7 @@ export const turnosEj: Turno[] = [
 		estado: 'realizado',
 		costo: 8000,
 		nivelCobertura: 'noCubierta',
+		propuestasFecha: [],
 
 		// --- DATOS DEL MÉDICO ---
 		medico: {

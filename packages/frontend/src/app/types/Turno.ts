@@ -11,6 +11,7 @@ export interface Turno
 	historialEstado: CambioEstadoTurno[];
 	costo: number;
 	nivelCobertura: NivelCobertura;
+	propuestasFecha: PropuestaFecha[];
 }
 
 export interface Medico
@@ -75,6 +76,16 @@ interface ObraSocial
 {
 	id: string;
 	nombre: string;
+}
+
+interface PropuestaFecha
+{
+	id: string;
+	cerrado: boolean;
+	aceptado: boolean;
+	propuestoPor: Usuario;
+	confirmador: Usuario;
+	fechaPropuesta: string;
 }
 
 export interface CambioEstadoTurno

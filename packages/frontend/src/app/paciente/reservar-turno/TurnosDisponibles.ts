@@ -6,6 +6,7 @@ export const TurnosDisponibles: Turno[] = [
 		estado: 'disponible',
 		costo: 10000,
 		nivelCobertura: 'total',
+		propuestasFecha: [],
 
 		// --- MÉDICO ---
 		medico: {
@@ -96,14 +97,15 @@ export const TurnosDisponibles: Turno[] = [
 				motivo: 'Generación de agenda mensual',
 				turno: null as any
 			}
-		]
+		],
+		propuestasFecha: []
 	},
 	{
 		id: 'turno03',
 		fechaHora: '2026-10-27T14:00:00Z', // 2:00 PM (Otro día, otro médico)
 		estado: 'disponible',
 		costo: 15000,
-		nivelCobertura: 'no_cubierta',
+		nivelCobertura: 'noCubierta',
 		medico: {
 			id: 'med-002',
 			matricula: 'MN-54321',
@@ -132,6 +134,7 @@ export const TurnosDisponibles: Turno[] = [
 				motivo: 'Generación de agenda mensual',
 				turno: null as any
 			}
-		]
+		],
+		propuestasFecha: []
 	}
 ];

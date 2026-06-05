@@ -1,17 +1,55 @@
 'use client';
 import { Turno } from '@/app/types/Turno';
 import Button from '@/components/ui/Button';
+import IconTextItem from '@/components/ui/IconTextItem';
 import TurnoCard from '@/components/ui/TurnoCard';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { IoCalendarClearOutline } from 'react-icons/io5';
 import { turnosEj } from '../mis-turnos/mockdata/TurnosEj';
 import { colorPorEstado } from '../utils/ColorPorEstado';
+import { RiCloseCircleFill } from 'react-icons/ri';
+import { TbCancel } from "react-icons/tb";
+import { FaCheckCircle } from 'react-icons/fa';
+import Modal from '@/components/ui/Modal';
+import ModalConfirmacion from '@/components/ui/ModalConfirmacion';
+
 
 export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string; })
 {
 	const [turno, setTurno] = useState<Turno | null>(null);
+	const [abierto, setAbierto] = useState(false);
+	const [tituloModal, setTituloModal] = useState('');
 
 	const router = useRouter();
+
+	const handleModal = (titulo: string) => {
+		setAbierto(true);
+		setTituloModal(titulo);
+	}
+
+	function formatearFecha(fechaISO: string): string
+	{
+		const fecha = new Date(fechaISO);
+		return fecha.toLocaleDateString('es-AR', {
+			weekday: 'long',
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+			timeZone: 'America/Argentina/Buenos_Aires'
+		});
+	}
+
+	function formatearHora(fechaISO: string): string
+	{
+		const fecha = new Date(fechaISO);
+		return fecha.toLocaleTimeString('es-AR', {
+			hour: '2-digit',
+			minute: '2-digit',
+			hour12: false,
+			timeZone: 'America/Argentina/Buenos_Aires'
+		});
+	}
 
 	useEffect(() =>
 	{
@@ -37,7 +75,52 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 
 			<TurnoCard turno={turno} />
 
-			<h2 className='text-lg font-bold text-gray-800 mt-8 mb-5'>Historial de cambios</h2>
+			<br />
+			<hr />
+			<br />
+
+			<h2 className='text-lg font-bold text-gray-800 mb-3'>Modificar la fecha del turno</h2>
+			<span className='text-muted'>En esta sección podrás proponer cambios en la fecha de el turno</span>
+
+			<h2 className='text-lg mt-3 mb-3'>Propuestas pendientes de confirmación</h2>
+
+			{turno.propuestasFecha.filter(p => p.confirmador.id == turno.paciente?.usuario.id).map(p =>
+			{
+				return (
+					<IconTextItem
+						key={p.id}
+						textoPrincipal={formatearFecha(p.fechaPropuesta)}
+						textoSecundario={formatearHora(p.fechaPropuesta)}
+						Icon={IoCalendarClearOutline}
+					>
+						<Button text='Aceptar' className='bg-green-500' icono={<FaCheckCircle />} onClick={() => handleModal('¿Aceptar Fecha?')}/>
+						<Button text='Rechazar' icono={<TbCancel />} onClick={() => handleModal('¿Rechazar Fecha?')}/>
+					</IconTextItem>
+				);
+			})}
+
+			<h2 className='text-lg mt-3 mb-3'>Tus propuestas</h2>
+			{turno.propuestasFecha.filter(p => p.confirmador.id == turno.paciente?.usuario.id).map(p =>
+			{
+				return (
+					<IconTextItem
+						key={p.id}
+						textoPrincipal={formatearFecha(p.fechaPropuesta)}
+						textoSecundario={formatearHora(p.fechaPropuesta)}
+						Icon={IoCalendarClearOutline}
+					>
+						<Button text='Eliminar' icono={<RiCloseCircleFill />} onClick={() => handleModal('¿Eliminar Propuesta?')}/>
+					</IconTextItem>
+				);
+			})}
+
+			<ModalConfirmacion estaAbierto={abierto} titulo={tituloModal} onCancelar={() => setAbierto(false)} onConfirmar={() => setAbierto(false)}/>
+
+			<br />
+			<hr />
+			<br />
+
+			<h2 className='text-lg font-bold text-gray-800 mb-5'>Historial de cambios</h2>
 
 			<div className='border-l-2 border-gray-200 pl-6 ml-3'>
 				{turno.historialEstado.map((cambio, index) => (
