@@ -33,7 +33,6 @@ export const BandejaNotificaciones: React.FC = () =>
 
 			const sortParam = ordenActual === 'recientes' ? 'desc' : 'asc';
 
-			// pasarle la busqueda si lo quiero hacer en backend
 			const resultado = await getNotifications(USER_ID, leidaParam, paginaActual, limitePorPagina, sortParam);
 
 			if (resultado.success)

@@ -27,7 +27,7 @@ export const ModalNotificacion: React.FC<ModalNotificacionProps> = ({ notificaci
 			<div className='bg-white rounded-lg shadow-xl max-w-md w-full p-6 relative'>
 				<button
 					onClick={onClose}
-					className='absolute top-3 right-3 text-gray-400 hover:text-gray-600 font-bold'
+					className='absolute top-3 right-3 text-gray-400 hover:text-gray-600 font-bold cursor-pointer'
 				>
 					✕
 				</button>
@@ -48,7 +48,7 @@ export const ModalNotificacion: React.FC<ModalNotificacionProps> = ({ notificaci
 					{!notificacion.leida && (
 						<button
 							onClick={() => onMarkAsRead(notificacion.id)}
-							className='bg-swiss text-white text-xs hover:text-gray-500 font-bold px-4 py-2 rounded transition-colors'
+							className='bg-swiss text-white text-xs hover:text-gray-500 font-bold px-4 py-2 rounded transition-colors cursor-pointer'
 						>
 							Marcar como leída
 						</button>
@@ -56,7 +56,7 @@ export const ModalNotificacion: React.FC<ModalNotificacionProps> = ({ notificaci
 
 					<button
 						onClick={onClose}
-						className='bg-swiss text-white text-xs hover:text-gray-500 font-bold px-4 py-2 rounded transition-colors'
+						className='bg-swiss text-white text-xs hover:text-gray-500 font-bold px-4 py-2 rounded transition-colors cursor-pointer'
 					>
 						Cerrar
 					</button>
