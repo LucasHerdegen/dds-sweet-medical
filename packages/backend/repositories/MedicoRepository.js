@@ -51,7 +51,7 @@ export class MedicoRepository
 	getById = async (id, filtros = {}) =>
 	{
 		const documentoMongo = await this.medicoModel.findById(id).populate(
-			'sedes disponibilidades.sede especialidades practicas disponibilidades.practica disponibilidades.especialidad'
+			'sedes disponibilidades.sede especialidades practicas disponibilidades.practica disponibilidades.especialidad usuario'
 		);
 
 		if (!documentoMongo)

@@ -41,6 +41,7 @@ export class SedeRepository
 	};
 
 	/**
+	 * @deprecated
 	 * @param { Sede } sede
 	 * @returns void
 	 */

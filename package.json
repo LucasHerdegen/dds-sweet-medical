@@ -38,12 +38,6 @@
 		"jest": "^30.4.2"
 	},
 	"dependencies": {
-		"@hookform/resolvers": "^5.4.0",
-		"axios": "^1.16.1",
-		"bcrypt": "^6.0.0",
-		"express": "^5.2.1",
-		"jsonwebtoken": "^9.0.3",
-		"jwt-decode": "^4.0.0",
 		"mongoose": "^9.6.2",
 		"react-hook-form": "^7.76.1",
 		"swagger-jsdoc": "^6.2.8",

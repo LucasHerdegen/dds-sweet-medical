@@ -42,7 +42,7 @@ export class MedicoMapper
 	static toPersistence(medico)
 	{
 		return {
-			usuario: medico.usuario,
+			usuario: medico.usuario.id,
 			matricula: medico.matricula,
 			nombre: medico.nombre,
 			especialidades: medico.especialidades.map(e => e.id),
