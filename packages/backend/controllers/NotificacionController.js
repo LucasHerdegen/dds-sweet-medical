@@ -38,35 +38,17 @@ export class NotificacionController
 		};
 	}
 
-	getUnreadNotifications = async (req, res, next) =>
+	getNotifications = async (req, res, next) =>
 	{
 		try
 		{
 			const { numeroPagina, limitePorPagina, sort } = this.extraerPaginacion(req.query);
-			const notificationResponse = await this.service.getUnreadNotifications(
+			let leida = undefined;
+			if (req.query.leida === 'true') leida = true;
+			if (req.query.leida === 'false') leida = false;
+			const notificationResponse = await this.service.getNotifications(
 				req.params.id,
-				numeroPagina,
-				limitePorPagina,
-				sort
-			);
-
-			if (!notificationResponse.success)
-				return res.status(errorStatusCodes[notificationResponse.reason] || 400).json(notificationResponse);
-
-			return res.status(200).json(notificationResponse);
-		} catch (error)
-		{
-			next(error);
-		}
-	};
-
-	getReadNotifications = async (req, res, next) =>
-	{
-		try
-		{
-			const { numeroPagina, limitePorPagina, sort } = this.extraerPaginacion(req.query);
-			const notificationResponse = await this.service.getReadNotifications(
-				req.params.id,
+				leida,
 				numeroPagina,
 				limitePorPagina,
 				sort
@@ -91,6 +73,18 @@ export class NotificacionController
 			if (!notificationResponse.success)
 				return res.status(errorStatusCodes[notificationResponse.reason] || 400).json(notificationResponse);
 
+			return res.status(200).json(notificationResponse);
+		} catch (error)
+		{
+			next(error);
+		}
+	};
+
+	markAllNotificationsAsRead = async (req, res, next) =>
+	{
+		try
+		{
+			const notificationResponse = await this.service.markAllNotificationsAsRead(req.params.id);
 			return res.status(200).json(notificationResponse);
 		} catch (error)
 		{

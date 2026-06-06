@@ -38,6 +38,8 @@
 		"jest": "^30.4.2"
 	},
 	"dependencies": {
+		"bcrypt": "^6.0.0",
+		"jsonwebtoken": "^9.0.3",
 		"mongoose": "^9.6.2",
 		"react-hook-form": "^7.76.1",
 		"swagger-jsdoc": "^6.2.8",

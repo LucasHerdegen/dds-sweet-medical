@@ -1,5 +1,5 @@
 import { compare } from 'bcrypt';
-import { sign } from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
 import { MedicoRepository } from '../repositories/MedicoRepository.js';
 import { PacienteRepository } from '../repositories/PacienteRepository.js';
 import { UsersRepository } from '../repositories/UsersRepository.js';
@@ -41,7 +41,7 @@ export class UsersService
 		else if (await this.pacienteRepository.getByUser(user.id))
 			rol = 'PACIENTE';
 
-		const token = sign({ id: user.id, rol }, process.env.JWT_SECRET);
+		const token = jwt.sign({ id: user.id, rol }, process.env.JWT_SECRET);
 
 		return { success: true, token };
 	};

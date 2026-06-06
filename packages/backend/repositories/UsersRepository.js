@@ -1,4 +1,4 @@
-import { UsuarioMapper } from './mappers/UsuarioMapper';
+import { UsuarioMapper } from './mappers/UsuarioMapper.js';
 
 export class UsersRepository
 {

@@ -327,7 +327,9 @@ export class TurnoService
 		turno.actualizarEstado(EstadoTurno.CANCELADO, idMedico, motivo);
 
 		await this.turnoRepository.guardarTurno(turno);
-		// ver lo de notificar a la contraparte
+
+		await this.createAndSaveNotificacion(turno, turno.paciente, turno.medico);
+
 		return { success: true, data: turno };
 	}
 

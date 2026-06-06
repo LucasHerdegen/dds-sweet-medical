@@ -1,5 +1,5 @@
-import { UsersService } from '../services/UsersService';
-import { errorStatusCodes } from '../utils/errorStatusCodes';
+import { UsersService } from '../services/UsersService.js';
+import { errorStatusCodes } from '../utils/errorStatusCodes.js';
 
 export class UsersController
 {

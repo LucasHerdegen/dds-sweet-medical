@@ -26,6 +26,7 @@ describe('Capa de Service: Turno (Cancelacion por Medico)', () =>
 		const service = new TurnoService({ turnoRepository: mockRepo });
 
 		service.verificarEstadoParaCancelar = jest.fn().mockReturnValue(false);
+		service.createAndSaveNotificacion = jest.fn().mockResolvedValue(true);
 
 		const motivo = 'Urgencia medica';
 		const resultado = await service.cancelarTurnoMedico(idDoctorTenma, idTurnoReal, motivo);
@@ -36,6 +37,11 @@ describe('Capa de Service: Turno (Cancelacion por Medico)', () =>
 		expect(mockTurno.verificarCondicionParaCancelar).toHaveBeenCalledWith(expect.any(Date));
 		expect(mockTurno.actualizarEstado).toHaveBeenCalledWith(expect.anything(), idDoctorTenma, motivo);
 		expect(mockRepo.guardarTurno).toHaveBeenCalledWith(mockTurno);
+		expect(service.createAndSaveNotificacion).toHaveBeenCalledWith(
+			mockTurno,
+			mockTurno.paciente,
+			mockTurno.medico
+		);
 	});
 
 	test('Debe devolver NOT_FOUND si el turno no existe', async () =>
