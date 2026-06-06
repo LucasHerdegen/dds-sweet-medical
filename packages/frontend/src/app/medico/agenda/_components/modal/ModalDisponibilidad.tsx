@@ -3,12 +3,12 @@ import { definirDisponibilidad, DisponibilidadHoraria, modificarDisponibilidad }
 import { obtenerSedes, Sede } from '@/clients/sedes';
 import { obtenerServicios, Servicio } from '@/clients/servicios';
 import { AppError } from '@/errors/base.errors';
-import { AppstoreOutlined, DeleteOutlined, EnvironmentOutlined } from '@ant-design/icons';
+import { AppstoreOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import { Modal } from 'antd';
 import { Select } from 'antd';
 import { NotificationInstance } from 'antd/es/notification/interface';
 import { useEffect, useState } from 'react';
-import { convertirAMinutos, generarHorarioPorIntervalo, haySolapamiento } from '../utils/horarios';
+import { convertirAMinutos, haySolapamiento } from '../utils/horarios';
 
 import { HORARIOS, State } from '../utils/types';
 import ModalItem from './ModalItem';
@@ -59,7 +59,7 @@ async () =>
 	{
 		disponibilidadesActualizadas = await operarDisponibilidad(disponibilidad);
 		estadoDisponibilidades.setValor(disponibilidadesActualizadas);
-	} catch (error: any)
+	} catch (error)
 	{
 		if (error instanceof AppError)
 		{
@@ -112,7 +112,7 @@ function ModalDisponibilidad(
 
 				estadoSedes.setValor(sedes);
 				estadoServicio.setValor(servicios);
-			} catch (error: any)
+			} catch (error)
 			{
 				if (error instanceof AppError)
 				{
@@ -128,7 +128,10 @@ function ModalDisponibilidad(
 			}
 		}
 
-		estadoModal.valor ? obtenerSedesYServicios() : estadoCarga.setValor(true);
+		if (estadoModal.valor)
+			obtenerSedesYServicios();
+		else
+			estadoCarga.setValor(true);
 	}, [estadoModal]);
 
 	useEffect(() =>

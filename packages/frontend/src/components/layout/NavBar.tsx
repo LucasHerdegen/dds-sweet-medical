@@ -39,22 +39,27 @@ export default function Navbar()
 
 							<NavLink
 								condition={user.logged && user.rol == 'PACIENTE'}
-								href='/busqueda-turnos'
+								href='/paciente/buscar-turnos'
 								text='Busqueda de turnos'
 							/>
 
 							<NavLink
 								condition={user.logged && user.rol == 'PACIENTE'}
-								href='/historial-turnos'
+								href='/paciente/mis-turnos'
 								text='Historial de turnos'
 							/>
 
-							<NavLink condition={user.logged && user.rol == 'MEDICO'} href='/agenda' text='Agenda' />
+							<NavLink condition={user.logged && user.rol == 'MEDICO'} href='/medico/agenda' text='Agenda' />
 
 							<NavLink
 								condition={user.logged && user.rol == 'MEDICO'}
 								href='/medico/servicios'
 								text='Servicios'
+							/>
+							<NavLink
+								condition={user.logged && user.rol == 'PACIENTE'}
+								href='/paciente/carrito-turnos'
+								text='Carrito de turnos'
 							/>
 
 							<NavLink condition={user.logged} href='/dashboard' text='Mi perfil' />

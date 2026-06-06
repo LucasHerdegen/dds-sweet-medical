@@ -3,6 +3,7 @@
 import FormRegistroMedico from '@/components/forms/FormRegistroMedico';
 import FormRegistroPaciente from '@/components/forms/FormRegistroPaciente';
 import { Rol } from '@/utils/User';
+import Link from 'next/link';
 import { useState } from 'react';
 
 export default function RegisterPage()
@@ -37,6 +38,13 @@ export default function RegisterPage()
 
 				<div className='transition-opacity duration-300'>
 					{tipoUsuario === 'PACIENTE' ? <FormRegistroPaciente /> : <FormRegistroMedico />}
+				</div>
+
+				<div className='text-center mt-4 text-sm text-gray-600'>
+					¿Ya tenes cuenta?{' '}
+					<Link href='/login' className='text-swiss hover:underline font-semibold'>
+						¡Inicia sesion!
+					</Link>
 				</div>
 			</div>
 		</div>
