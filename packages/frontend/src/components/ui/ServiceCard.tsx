@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import Button from './Button';
+import Popup from './Popup';
 
 interface ServiceCardProps
 {
@@ -13,6 +15,8 @@ interface ServiceCardProps
 
 export default function ServiceCard({ id, nombre, costoConsulta, duracionEnMins, tipo, codigo, onDelete }: ServiceCardProps)
 {
+	const [showConfirm, setShowConfirm] = useState(false);
+
 	return (
 		<div className='bg-white border border-gray-200 rounded-lg shadow-sm p-4 hover:shadow-md transition-shadow'>
 			<div className='flex justify-between items-start mb-2'>
@@ -42,10 +46,27 @@ export default function ServiceCard({ id, nombre, costoConsulta, duracionEnMins,
 			<div className='flex justify-end gap-2 mt-auto border-t border-gray-100 pt-3'>
 				<Button
 					text='Eliminar'
-					onClick={() => onDelete(id, tipo)}
+					onClick={() => setShowConfirm(true)}
 					className='bg-red-500! hover:bg-red-600! text-xs py-1 px-3 w-fit'
 				/>
 			</div>
+
+			<Popup
+				isOpen={showConfirm}
+				title='Confirmar eliminación'
+				description={`¿Estás seguro de que deseas eliminar ${tipo === 'especialidad' ? 'la especialidad' : 'la práctica'} "${nombre}"?`}
+				icon={
+					<div className='w-16 h-16 bg-red-100 rounded-full flex items-center justify-center text-red-500'>
+						<svg className='w-8 h-8' fill='none' stroke='currentColor' viewBox='0 0 24 24'>
+							<path strokeLinecap='round' strokeLinejoin='round' strokeWidth='2' d='M6 18L18 6M6 6l12 12' />
+						</svg>
+					</div>
+				}
+				buttons={[
+					{ text: 'Cancelar', onClick: () => setShowConfirm(false), className: 'bg-gray-300! hover:bg-gray-400! text-gray-800!' },
+					{ text: 'Eliminar', onClick: () => { onDelete(id, tipo); setShowConfirm(false); }, className: 'bg-red-500! hover:bg-red-600!' }
+				]}
+			/>
 		</div>
 	);
 }
