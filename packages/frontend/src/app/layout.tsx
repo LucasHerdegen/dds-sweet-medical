@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import Footer from '@/components/layout/Footer';
 import NavBar from '@/components/layout/NavBar';
+import { CarritoProvider } from '@/context/carrito';
 import { UserProvider } from '@/utils/UserContext';
 
 const geistSans = Geist({
@@ -34,11 +35,14 @@ export default function RootLayout({
 			<body className='min-h-screen flex flex-col bg-background text-foreground'>
 				<UserProvider>
 					<NavBar />
-					<main className='grow container mx-auto p-6'>
-						{children}
-					</main>
-					<Footer />
+
+					<CarritoProvider>
+						<main className='grow container mx-auto p-6'>
+							{children}
+						</main>
+					</CarritoProvider>
 				</UserProvider>
+				<Footer />
 			</body>
 		</html>
 	);

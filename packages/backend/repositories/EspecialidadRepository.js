@@ -30,5 +30,14 @@ export class EspecialidadRepository
 		return EspecialidadMapper.toDomain(actualizado);
 	};
 
+	getById = async id => {
+		const documentoMongo = await this.especialidadModel.findById(id).lean();
+
+		if(documentoMongo == null) 
+			return null;
+
+		return EspecialidadMapper.toDomain(documentoMongo);
+	}
+
 	delete = async id => this.especialidadModel.findByIdAndDelete(id);
 }

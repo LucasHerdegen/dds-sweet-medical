@@ -12,6 +12,10 @@ import { NotificacionRepository } from '../repositories/NotificacionRepository.j
 import { PacienteRepository } from '../repositories/PacienteRepository.js';
 import { TurnoRepository } from '../repositories/TurnoRepository.js';
 import { UsuarioRepository } from '../repositories/UsuarioRepository.js';
+import { SedeRepository } from '../repositories/SedeRepository.js';
+import { EspecialidadRepository } from '../repositories/EspecialidadRepository.js';
+import { PracticaRepository } from '../repositories/PracticaRepository.js';
+import { MedicoRepository } from '../repositories/MedicoRepository.js';
 
 export class TurnoService
 {
@@ -20,7 +24,11 @@ export class TurnoService
 			turnoRepository = new TurnoRepository(),
 			pacienteRepository = new PacienteRepository(),
 			usuarioRepository = new UsuarioRepository(),
-			notificacionRepository = new NotificacionRepository(Notificacion)
+			notificacionRepository = new NotificacionRepository(Notificacion),
+			sedeRepository = new SedeRepository(),
+			especialidadRepository = new EspecialidadRepository(),
+			practicaRepository = new PracticaRepository(),
+			medicoRepository = new MedicoRepository()
 		} = {}
 	)
 	{
@@ -28,6 +36,10 @@ export class TurnoService
 		this.pacienteRepository = pacienteRepository;
 		this.usuarioRepository = usuarioRepository;
 		this.notificacionRepository = notificacionRepository;
+		this.sedeRepository = sedeRepository;
+		this.especialidadRepository = especialidadRepository;
+		this.practicaRepository = practicaRepository;
+		this.medicoRepository = medicoRepository;
 	}
 
 	crearCambioFecha = async (pacienteId, turnoId, datosCambio) =>
@@ -283,15 +295,18 @@ export class TurnoService
 
 	async crearTurno(datosTurno)
 	{
-		this.validarDatosTurno(datosTurno);
+		this.validarDatosTurno(datosTurno); 
+
+		const medico = await this.medicoRepository.getById(datosTurno.medico);
+		const sede = await this.sedeRepository.getById(datosTurno.sede);
+		const practica = await this.practicaRepository.getById(datosTurno.practica);
+		const especialidad = await this.especialidadRepository.getById(datosTurno.especialidad);
 
 		const turno = new Turno({
-			medico: datosTurno.medico,
-			paciente: datosTurno.paciente,
-			sede: datosTurno.sede,
-			practica: datosTurno.practica,
-			especialidad: datosTurno.especialidad,
-			fechaHora: new Date(datosTurno.fechaHora)
+			medico: medico,
+			fechaHora: new Date(datosTurno.fechaHora),
+			sede: sede,
+			servicio: especialidad || practica
 		});
 
 		await this.turnoRepository.guardarTurno(turno);
@@ -359,13 +374,9 @@ export class TurnoService
 		{
 			this.throwError('Debe especificar una sede.', 400);
 		}
-		if (practica === undefined)
+		if (practica === undefined && especialidad === undefined)
 		{
-			this.throwError('Debe especificar una practica.', 400);
-		}
-		if (especialidad == undefined)
-		{
-			this.throwError('Debe especificar una practica.', 400);
+			this.throwError('Debe especificar una practica o una especialidad.', 400);
 		}
 	}
 

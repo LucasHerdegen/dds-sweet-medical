@@ -1,15 +1,19 @@
 'use client';
 
+import { ReactNode } from 'react';
+
 interface Props
 {
 	onClick?: (e: React.MouseEvent<HTMLButtonElement>) => void;
 	text: string;
+	icono?: ReactNode;
 	className?: string;
 	type?: 'button' | 'submit' | 'reset';
 	disabled?: boolean;
+	icono?: ReactNode;
 }
 
-export default function Button({ text, onClick, className = '', type = 'button', disabled = false }: Props)
+export default function Button({ text, onClick, className = '', type = 'button', disabled = false, icono }: Props)
 {
 	return (
 		<button
@@ -20,6 +24,7 @@ export default function Button({ text, onClick, className = '', type = 'button',
                 ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90 hover:cursor-pointer'} 
                 ${className}`}
 		>
+			{icono}
 			{text}
 		</button>
 	);
