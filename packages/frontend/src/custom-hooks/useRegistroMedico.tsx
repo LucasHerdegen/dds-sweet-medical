@@ -1,0 +1,97 @@
+import { medicosService } from '@/services/medicos.service';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
+import { useFieldArray, useForm } from 'react-hook-form';
+import z from 'zod';
+
+const especialidadSchema = z.object({
+	nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres'),
+	costoConsulta: z.number().positive('El costo debe ser mayor a 0'),
+	duracionEnMins: z.number().int().positive('La duración debe ser mayor a 0')
+});
+
+const practicaSchema = z.object({
+	nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres'),
+	costoConsulta: z.number().positive('El costo debe ser mayor a 0'),
+	duracionEnMins: z.number().int().positive('La duración debe ser mayor a 0'),
+	codigo: z.string().min(1, 'El código es obligatorio')
+});
+
+const medicoRegistroSchema = z.object({
+	username: z.string().min(3, 'El nombre de usuario debe tener al menos 3 caracteres'),
+	password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
+	nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres'),
+	matricula: z.string().min(3, 'La matrícula debe tener al menos 3 caracteres'),
+	especialidades: z.array(especialidadSchema).min(0),
+	practicas: z.array(practicaSchema).min(0),
+	sedes: z.array(z.string()).min(1, 'Debe pertenecer al menos a una sede')
+});
+
+export type MedicoData = z.infer<typeof medicoRegistroSchema>;
+
+export function useRegistroMedico()
+{
+	const [loading, setIsLoading] = useState<boolean>(false);
+	const [error, setError] = useState<string | null>(null);
+	const [success, setSuccess] = useState<boolean>(false);
+
+	const {
+		register,
+		handleSubmit,
+		control,
+		formState: { errors },
+		reset
+	} = useForm<MedicoData>({
+		resolver: zodResolver(medicoRegistroSchema),
+		defaultValues: {
+			especialidades: [],
+			practicas: [],
+			sedes: []
+		}
+	});
+
+	const especialidadesArray = useFieldArray({
+		control,
+		name: 'especialidades'
+	});
+
+	const practicasArray = useFieldArray({
+		control,
+		name: 'practicas'
+	});
+
+	const onSubmit = async (data: MedicoData) =>
+	{
+		setIsLoading(true);
+		setError(null);
+		setSuccess(false);
+
+		try
+		{
+			const responseData = await medicosService.register(data);
+			setSuccess(true);
+			reset();
+			console.log('Médico registrado exitosamente:', responseData);
+		} catch (err)
+		{
+			console.error(err);
+			const backendReason = (err as { response?: { data?: { reason?: string; }; }; })?.response?.data?.reason;
+			setError(backendReason ? `Error: ${backendReason}` : 'Error al registrar el médico');
+		} finally
+		{
+			setIsLoading(false);
+		}
+	};
+
+	return {
+		register,
+		handleSubmit,
+		errors,
+		loading,
+		error,
+		success,
+		onSubmit,
+		especialidadesArray,
+		practicasArray
+	};
+}

@@ -29,6 +29,7 @@ export class DisponibilidadHorariaMapper
 	static toPersist(disponibilidad)
 	{
 		return ({
+			_id: disponibilidad.id,
 			diaSemana: disponibilidad.diaSemana,
 			horaDesde: disponibilidad.horaDesde,
 			horaHasta: disponibilidad.horaHasta,

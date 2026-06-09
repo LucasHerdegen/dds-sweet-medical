@@ -122,7 +122,7 @@ describe('Creacion de turnos ', () =>
 			paciente: idValido,
 			sede: idValido,
 			practica: undefined,
-			especialidad: idValido,
+			especialidad: undefined,
 			fechaHora: new Date()
 		};
 
@@ -137,7 +137,7 @@ describe('Creacion de turnos ', () =>
 			medico: idValido,
 			paciente: idValido,
 			sede: idValido,
-			practica: idValido,
+			practica: undefined,
 			especialidad: undefined,
 			fechaHora: new Date()
 		};

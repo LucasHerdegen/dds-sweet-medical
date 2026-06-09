@@ -1,13 +1,19 @@
+import mongoose from 'mongoose';
 import { Medico } from '../models/usuarios/Medico.js';
 import { Sede } from '../mongoose-schemas/establecimientos/sedeSchema.js';
 import { Especialidad } from '../mongoose-schemas/prestaciones/especialidadSchema.js';
 import { Practica } from '../mongoose-schemas/prestaciones/practicaSchema.js';
+import { Usuario } from '../mongoose-schemas/usuarios/usuarioSchema.js';
 import { MedicoMapper } from './mappers/MedicoMapper.js';
 
 export class MedicoRepository
 {
 	/** @type {import('mongoose').Model} */
 	medicoModel;
+
+	especialidadRepository;
+
+	practicaRepository;
 
 	constructor(model)
 	{
@@ -45,7 +51,7 @@ export class MedicoRepository
 	getById = async (id, filtros = {}) =>
 	{
 		const documentoMongo = await this.medicoModel.findById(id).populate(
-			'sedes disponibilidades.sede especialidades practicas disponibilidades.practica disponibilidades.especialidad'
+			'sedes disponibilidades.sede especialidades practicas disponibilidades.practica disponibilidades.especialidad usuario'
 		);
 
 		if (!documentoMongo)
@@ -91,5 +97,89 @@ export class MedicoRepository
 		const medicoActualizado = await this.getById(medico.id);
 
 		return medicoActualizado;
+	};
+
+	getByUser = async userId =>
+	{
+		const documentoMonto = await this.medicoModel.findOne({ usuario: userId }).lean();
+
+		return MedicoMapper.toDomain(documentoMonto);
+	};
+
+	existeUsername = async username =>
+	{
+		const usuario = await Usuario.findOne({ nombreUsuario: username });
+		return !!usuario;
+	};
+
+	crearMedicoConUsuarioYServicios = async (datosUsuario, datosMedico, servicios) =>
+	{
+		const session = await mongoose.startSession();
+		session.startTransaction();
+
+		try
+		{
+			const [nuevoUsuarioMongo] = await Usuario.create([datosUsuario], { session });
+
+			const especialidadesIds = [];
+			if (servicios.especialidades && servicios.especialidades.length > 0)
+			{
+				for (const esp of servicios.especialidades)
+				{
+					const especialidadGuardada = await Especialidad.create(
+						[{
+							nombre: esp.nombre,
+							costoConsulta: esp.costoConsulta,
+							duracionEnMins: esp.duracionEnMins
+						}],
+						{ session }
+					);
+					especialidadesIds.push(especialidadGuardada[0]._id);
+				}
+			}
+
+			const practicasIds = [];
+			if (servicios.practicas && servicios.practicas.length > 0)
+			{
+				for (const prac of servicios.practicas)
+				{
+					const practicaGuardada = await Practica.create(
+						[{
+							nombre: prac.nombre,
+							costoConsulta: prac.costoConsulta,
+							duracionEnMins: prac.duracionEnMins,
+							codigo: prac.codigo
+						}],
+						{ session }
+					);
+					practicasIds.push(practicaGuardada[0]._id);
+				}
+			}
+
+			const medicoAInsertar = {
+				usuario: nuevoUsuarioMongo._id,
+				nombre: datosMedico.nombre,
+				matricula: datosMedico.matricula,
+				sedes: datosMedico.sedes,
+				especialidades: especialidadesIds,
+				practicas: practicasIds,
+				agenda: {
+					proximaFecha: new Date(),
+					ultimaFecha: new Date()
+				}
+			};
+
+			const [nuevoMedicoMongo] = await this.medicoModel.create([medicoAInsertar], { session });
+
+			await session.commitTransaction();
+			return await this.getById(nuevoMedicoMongo._id.toString());
+		} catch (error)
+		{
+			await session.abortTransaction();
+			throw error;
+		} finally
+		{
+			session.endSession();
+		}
 	};
 }

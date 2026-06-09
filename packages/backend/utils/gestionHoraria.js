@@ -62,3 +62,25 @@ export const convertirADiaDeSemanaNumero = numero =>
 			return 'sabado';
 	}
 };
+
+/**
+ * @param { Date } dia
+ * @returns Date
+ */
+export const obtenerDiaProximoMes = dia =>
+{
+	const diaActual = new Date(dia);
+	diaActual.setMonth(diaActual.getMonth() + 1);
+	return new Date(diaActual);
+};
+
+/**
+ * @param { Date } dia
+ * @retruns Date
+ */
+export const obtenerDiaProximaSemana = dia =>
+{
+	const diaActual = new Date(dia);
+	diaActual.setDate(diaActual.getDate() + 7);
+	return new Date(diaActual);
+};

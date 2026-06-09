@@ -2,6 +2,7 @@ import { Agenda } from '../models/turnos/Agenda.js';
 import { Medico } from '../models/usuarios/Medico.js';
 import { MedicoRepository } from '../repositories/MedicoRepository.js';
 import { TurnoRepository } from '../repositories/TurnoRepository.js';
+import { obtenerDiaProximaSemana, obtenerDiaProximoMes } from '../utils/gestionHoraria.js';
 
 /**
  * @param { MedicoRepository } medicosRepository
@@ -19,30 +20,23 @@ export const generarTurnosDiarios = async (medicosRepository, turnosRepository) 
 				await turnosRepository.eliminarTurnosConEstadoDisponible(medico);
 
 			const desde = new Date();
-			const hasta = new Date(desde);
-			hasta.setMonth(hasta.getMonth() + 1);
+			const hasta = obtenerDiaProximoMes(desde);
 
 			const turnos = medico.agenda.generarTurnosHasta(medico, desde, hasta);
 
-			desde.setDate(desde.getDate() + 7);
-
-			medico.agenda.proximaFecha = desde;
+			medico.agenda.proximaFecha = obtenerDiaProximaSemana(desde);
 			medico.agenda.ultimaFecha = hasta;
 
 			await turnosRepository.guardarTurnos(turnos);
 		} else if (medico.agenda.debeGenerarTurnos())
 		{
 			const desde = medico.agenda.ultimaFecha;
-			const hasta = new Date(desde);
-			hasta.setDate(hasta.setDate() + 7);
+			const hasta = obtenerDiaProximaSemana(desde);
 
 			const turnos = medico.agenda.generarTurnosHasta(medico, desde, hasta);
 
-			const proximaFecha = new Date();
-			proximaFecha.setDate(proximaFecha.getDate() + 7);
-
 			medico.agenda.ultimaFecha = hasta;
-			medico.agenda.proximaFecha = proximaFecha;
+			medico.agenda.proximaFecha = obtenerDiaProximaSemana(new Date());
 			await turnosRepository.guardarTurnos(turnos);
 		}
 		await medicosRepository.save(medico);

@@ -27,7 +27,7 @@ import { sedeSchema } from '../sedeSchema.js';
  *               type: string
  *               example: practica
  *         sede:
- *           $ref: '#/components/schemas/Sede'
+ *           type: string
  */
 
 export const disponibilidadSchema = z.object(
@@ -39,6 +39,6 @@ export const disponibilidadSchema = z.object(
 			nombre: z.string(),
 			tipo: z.enum(['practica', 'especialidad'])
 		}),
-		sede: sedeSchema
+		sede: z.string()
 	}
 );

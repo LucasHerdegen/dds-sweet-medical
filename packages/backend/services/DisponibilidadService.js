@@ -1,7 +1,6 @@
 /**
  * @author LFC
  */
-
 import { DisponibilidadHoraria } from '../models/turnos/DisponibilidadHoraria.js';
 import { EspecialidadRepository } from '../repositories/EspecialidadRepository.js';
 import { MedicoRepository } from '../repositories/MedicoRepository.js';
@@ -31,45 +30,11 @@ export class DisponibilidadService
 
 		for (const disponibilidad of disponibilidades)
 		{
-			const sede = await this.sedeRepository.findOrCreate(disponibilidad.sede);
+			const disponibilidadHoraria = await this.construirDisponibilidad(disponibilidad, medico);
 
-			let servicio;
-			if (disponibilidad.servicio.tipo === 'practica')
-				servicio = medico.obtenerPracticaPorNombre(disponibilidad.servicio.nombre);
+			if (disponibilidadHoraria.success === false)
+				return disponibilidadHoraria;
 
-			if (disponibilidad.servicio.tipo === 'especialidad')
-				servicio = medico.obtenerEspecialidadPorNombre(disponibilidad.servicio.nombre);
-
-			if (servicio == undefined)
-				return {
-					success: false,
-					reason: 'NOT_FOUND',
-					message: 'No se encontró el servicio ' + disponibilidad.servicio
-				};
-
-			const disponibilidadHoraria = new DisponibilidadHoraria(
-				{
-					diaSemana: disponibilidad.dia,
-					horaDesde: disponibilidad.desde,
-					horaHasta: disponibilidad.hasta,
-					sede,
-					servicio
-				}
-			);
-
-			const disponibilidadAntigua = medico.seSuperponeAlgunaDisponiblidad(disponibilidadHoraria);
-			if (disponibilidadAntigua !== undefined)
-			{
-				return {
-					success: false,
-					reason: 'CONFLICT',
-					message: {
-						message: 'La disponibilidad nueva se superpone con una disponibilidad ya guardada',
-						disponibilidadNueva: disponibilidadHoraria,
-						disponibilidadAntigua: disponibilidadAntigua
-					}
-				};
-			}
 			medico.agregarDisponibilidad(disponibilidadHoraria);
 		}
 
@@ -95,34 +60,6 @@ export class DisponibilidadService
 		if (!medico)
 			return { success: false, reason: 'NOT_FOUND', message: 'No se encontró el medico con ID ' + medicoId };
 
-		const sede = await this.sedeRepository.findOrCreate(nuevaDisponibilidad.sede);
-
-		let servicio;
-		if (nuevaDisponibilidad.servicio.tipo === 'practica')
-			servicio = medico.obtenerPracticaPorNombre(nuevaDisponibilidad.servicio.nombre);
-
-		if (nuevaDisponibilidad.servicio.tipo === 'especialidad')
-			servicio = medico.obtenerEspecialidadPorNombre(nuevaDisponibilidad.servicio.nombre);
-
-		if (servicio == undefined)
-			return {
-				success: false,
-				reason: 'NOT_FOUND',
-				message: 'No se encontró el servicio ' + nuevaDisponibilidad.servicio
-			};
-
-		const disponibilidadHoraria = new DisponibilidadHoraria(
-			{
-				diaSemana: nuevaDisponibilidad.dia,
-				horaDesde: nuevaDisponibilidad.desde,
-				horaHasta: nuevaDisponibilidad.hasta,
-				sede,
-				servicio
-			}
-		);
-
-		disponibilidadHoraria.id = disponibilidadId;
-
 		if (!medico.tieneDisponiblidadHoraria(disponibilidadId))
 			return {
 				success: false,
@@ -130,18 +67,12 @@ export class DisponibilidadService
 				message: 'No se encotró la disponibilidad horaria con ID' + disponibilidadId
 			};
 
-		const disponibilidadSuperpuesta = medico.seSuperponeAlgunaDisponiblidad(disponibilidadHoraria);
+		const disponibilidadHoraria = await this.construirDisponibilidad(nuevaDisponibilidad, medico);
 
-		if (disponibilidadSuperpuesta !== undefined)
-			return {
-				success: false,
-				reason: 'CONFLICT',
-				message: {
-					message: 'La disponibilidad modificada se superpone con una disponibilidad ya guardada',
-					disponibilidadModificada: disponibilidadHoraria,
-					disponibilidadSuperpuesta: disponibilidadSuperpuesta
-				}
-			};
+		if (disponibilidadHoraria.success === false)
+			return disponibilidadHoraria;
+
+		disponibilidadHoraria.id = disponibilidadId;
 
 		medico.modificarDisponibilidad(disponibilidadHoraria);
 
@@ -169,5 +100,62 @@ export class DisponibilidadService
 		const nuevoMedico = await this.medicoRepository.save(medico);
 
 		return { success: true, disponibilidades: nuevoMedico.disponibilidades };
+	};
+
+	/**
+	 * @param { any } disponibilidad
+	 * @param { Medico } medico
+	 * @returns DisponibilidadHoraria
+	 */
+	construirDisponibilidad = async (disponibilidad, medico) =>
+	{
+		const sede = await this.sedeRepository.getById(disponibilidad.sede);
+
+		if (!sede)
+			return {
+				success: false,
+				reason: 'NOT_FOUND',
+				message: 'No se encontro la sede con ID ' + disponibilidad.sede
+			};
+
+		let servicio;
+		if (disponibilidad.servicio.tipo === 'practica')
+			servicio = medico.obtenerPracticaPorNombre(disponibilidad.servicio.nombre);
+
+		if (disponibilidad.servicio.tipo === 'especialidad')
+			servicio = medico.obtenerEspecialidadPorNombre(disponibilidad.servicio.nombre);
+
+		if (servicio == undefined)
+			return {
+				success: false,
+				reason: 'NOT_FOUND',
+				message: 'No se encontró el servicio ' + disponibilidad.servicio
+			};
+
+		const disponibilidadHoraria = new DisponibilidadHoraria(
+			{
+				diaSemana: disponibilidad.dia,
+				horaDesde: disponibilidad.desde,
+				horaHasta: disponibilidad.hasta,
+				sede,
+				servicio
+			}
+		);
+
+		const disponibilidadAntigua = medico.seSuperponeAlgunaDisponiblidad(disponibilidadHoraria);
+		if (disponibilidadAntigua !== undefined)
+		{
+			return {
+				success: false,
+				reason: 'CONFLICT',
+				message: {
+					message: 'La disponibilidad nueva se superpone con una disponibilidad ya guardada',
+					disponibilidadNueva: disponibilidadHoraria,
+					disponibilidadSuperpuesta: disponibilidadAntigua
+				}
+			};
+		}
+
+		return disponibilidadHoraria;
 	};
 }

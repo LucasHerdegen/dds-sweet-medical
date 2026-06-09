@@ -61,12 +61,10 @@ class Agenda
 {
 	- proximaFecha : Date
 	- ultimaFecha : Date
-	+ generarTurnosPara(medico: Medico) : Turno[]
-	+ refrescarTurnosSegunDisponibilidadDe(medico : Medico) : Turno[]
+	+ debeGenerarTurnos() : bool
+	+ generarTurnosHasta(medico : Medico, desde : Date, hasta : Date) : Turno[]
+	- generarTurnosDelDia(dia : Date, disponibilidad : DisponibilidadHoraria, medico : Medico) : Turno[]
 }
-Agenda ...> Turno
-Agenda ...> Medico
-
 
 class Paciente
 {
@@ -99,6 +97,7 @@ Medico -->"*" DisponibilidadHoraria
 Medico --> Usuario
 Medico -->"*" Practica
 Medico --> "*" Especialidad
+Medico --> Agenda
 
 class Sede 
 {

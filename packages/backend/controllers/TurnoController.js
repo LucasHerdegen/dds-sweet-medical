@@ -168,7 +168,7 @@ export class TurnoController
 		try
 		{
 			const paginacion = this.extraerPaginacion(req.query);
-			const pacienteId = req.params.pacienteId;
+			const pacienteId = req.params.id;
 			const criterio = req.query.criterio;
 			if (!criterio)
 				return res.status(400).json({
@@ -187,7 +187,7 @@ export class TurnoController
 			return res.status(200).json(resultado);
 		} catch (error)
 		{
-			return next(error);
+			next(error);
 		}
 	};
 
@@ -196,7 +196,7 @@ export class TurnoController
 		try
 		{
 			const paginacion = this.extraerPaginacion(req.query);
-			const pacienteId = req.params.pacienteId;
+			const pacienteId = req.params.id;
 			const inicio = req.query.inicio;
 			const fin = req.query.fin;
 			const resultado = await this.service.obtenerPorRangoDeFechas({
@@ -276,6 +276,7 @@ export class TurnoController
 			paciente: body.paciente,
 			sede: body.sede,
 			practica: body.practica,
+			especialidad: body.especialidad,
 			fechaHora: body.fechaHora
 		};
 	}
