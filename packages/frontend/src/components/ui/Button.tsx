@@ -10,7 +10,6 @@ interface Props
 	className?: string;
 	type?: 'button' | 'submit' | 'reset';
 	disabled?: boolean;
-	icono?: ReactNode;
 }
 
 export default function Button({ text, onClick, className = '', type = 'button', disabled = false, icono }: Props)
