@@ -9,6 +9,7 @@ import { AppError } from '@/errors/base.errors';
 import { NotificationInstance } from 'antd/es/notification/interface';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import DropDown from '../basicos/DropDown';
+import { cargarDisponibilidades, removerDisponibilidad } from '../clientWrapper';
 import TarjetaDisponibilidad from '../tarjetaDisponibilidad/TarjetaDisponibilidad';
 import { State } from '../utils/types';
 import ColumnaDia from './ColumnaDia';
@@ -23,36 +24,6 @@ interface GrillaDiasProps
 	setEstadoModal: Dispatch<SetStateAction<boolean>>;
 }
 
-const removerDisponibilidad = (
-	disponibilidad: DisponibilidadHoraria,
-	estadoCarga: State<boolean>,
-	notificacion: NotificationInstance,
-	estadoDisponibilidades: State<DisponibilidadHoraria[]>
-) =>
-async () =>
-{
-	estadoCarga.setValor(true);
-	let disponibilidades;
-	try
-	{
-		disponibilidades = await eliminarDisponibilidad(disponibilidad);
-		estadoDisponibilidades.setValor(disponibilidades);
-	} catch (error: any)
-	{
-		if (error instanceof AppError)
-		{
-			notificacion.error({
-				title: 'Error a la hora de Eliminar Disponibilidades',
-				description: error.message,
-				placement: 'bottomRight'
-			});
-		}
-	} finally
-	{
-		estadoCarga.setValor(false);
-	}
-};
-
 function GrillaDias(
 	{
 		estadoCarga,
@@ -66,30 +37,7 @@ function GrillaDias(
 {
 	useEffect(() =>
 	{
-		const cargarDisponibilidades = async () =>
-		{
-			estadoCarga.setValor(true);
-			try
-			{
-				const disponibilidadesObtenidas = await obtenerDisponibilidades();
-				estadoDisponibilidades.setValor(disponibilidadesObtenidas);
-			} catch (error: any)
-			{
-				if (error instanceof AppError)
-				{
-					notificacion.error({
-						title: 'Error a la hora de obtener disponibilidades',
-						description: error.message,
-						placement: 'bottomRight'
-					});
-				}
-			} finally
-			{
-				estadoCarga.setValor(false);
-			}
-		};
-
-		cargarDisponibilidades();
+		cargarDisponibilidades(estadoCarga, estadoDisponibilidades, notificacion);
 	}, []);
 
 	const diasDeLaSemana = [
@@ -144,8 +92,8 @@ function GrillaDias(
 									removerDisponibilidad={removerDisponibilidad(
 										disponibilidad,
 										estadoCarga,
-										notificacion,
-										estadoDisponibilidades
+										estadoDisponibilidades,
+										notificacion
 									)}
 								/>
 							)
@@ -186,8 +134,8 @@ function GrillaDias(
 									removerDisponibilidad={removerDisponibilidad(
 										disponibilidad,
 										estadoCarga,
-										notificacion,
-										estadoDisponibilidades
+										estadoDisponibilidades,
+										notificacion
 									)}
 								/>
 							)

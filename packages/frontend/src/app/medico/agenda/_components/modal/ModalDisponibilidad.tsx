@@ -10,6 +10,7 @@ import { NotificationInstance } from 'antd/es/notification/interface';
 import { useEffect, useState } from 'react';
 import { convertirAMinutos, haySolapamiento } from '../utils/horarios';
 
+import { guardarDisponibilidad } from '../clientWrapper';
 import { HORARIOS, State } from '../utils/types';
 import ModalItem from './ModalItem';
 import ModalSelect from './ModalSelect';
@@ -23,74 +24,6 @@ interface ModalProps
 	estadoCargando: State<boolean>;
 	notificacion: NotificationInstance;
 }
-
-const guardarDisponibilidad = (
-	estadoCargando: State<boolean>,
-	estadoModal: State<boolean>,
-	estadoDisponibilidades: State<DisponibilidadHoraria[]>,
-	disponibilidad: DisponibilidadHoraria,
-	notificacion: NotificationInstance
-) =>
-async () =>
-{
-	if (
-		disponibilidad.id === ''
-		&& estadoDisponibilidades.valor.some(d =>
-			d.dia == disponibilidad.dia
-			&& haySolapamiento(d.horaDesde, d.horaHasta, disponibilidad.horaDesde, disponibilidad.horaHasta)
-		)
-	)
-	{
-		notificacion.error({
-			title: 'Error',
-			description: 'Existe un solapamiento entre disponibilidades',
-			placement: 'bottomRight'
-		});
-		return;
-	}
-	estadoCargando.setValor(true);
-	estadoModal.setValor(false);
-
-	let disponibilidadesActualizadas;
-
-	const operarDisponibilidad = disponibilidad.id !== '' ? modificarDisponibilidad : definirDisponibilidad;
-
-	try
-	{
-		disponibilidadesActualizadas = await operarDisponibilidad(disponibilidad);
-		estadoDisponibilidades.setValor(disponibilidadesActualizadas);
-	} catch (error)
-	{
-		if (error instanceof AppError)
-		{
-			notificacion.error({
-				title: 'Error',
-				description: error.message,
-				placement: 'bottomRight'
-			});
-			estadoModal.setValor(true);
-		}
-	} finally
-	{
-		estadoCargando.setValor(false);
-	}
-
-	if (
-		estadoDisponibilidades.valor.some(d =>
-			d.dia === disponibilidad.dia
-			&& (d.horaDesde == disponibilidad.horaHasta || d.horaHasta == disponibilidad.horaDesde)
-			&& d.sede !== disponibilidad.sede
-		)
-	)
-	{
-		notificacion.warning({
-			title: 'Advertencia',
-			description: 'Existen dos disponibilidades continuas en distintas sedes',
-			duration: 15,
-			placement: 'bottomRight'
-		});
-	}
-};
 
 function ModalDisponibilidad(
 	{ estadoModal, estadoDisponibilidades, estadoCargando, estadoNuevaDisponibilidad, notificacion }: ModalProps
