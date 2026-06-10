@@ -32,7 +32,7 @@ export default function agenda()
 	useEffect(() =>
 	{
 		estadoTelefono.setValor(tamanioVentana.width < limiteAncho ? true : false);
-	}, [tamanioVentana]);
+	}, [tamanioVentana.width]);
 
 	return (
 		<ConfigProvider theme={{ token: { colorPrimary: '#D31245', borderRadius: 8, fontFamily: 'inherit' } }}>

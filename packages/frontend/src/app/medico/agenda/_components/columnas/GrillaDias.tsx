@@ -116,6 +116,7 @@ function GrillaDias(
 						>
 						</DropDown>
 					}
+					nombreDia={diaSeleccionado}
 					onClick={horario => e =>
 					{
 						estadoNuevaDisponibilidad.setValor({
@@ -158,6 +159,7 @@ function GrillaDias(
 					<ColumnaDia
 						key={dia}
 						dia={dia}
+						nombreDia={dia}
 						onClick={horario => e =>
 						{
 							setEstadoModal(true);
