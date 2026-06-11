@@ -2,12 +2,12 @@ import { Router } from 'express';
 import { turnoController } from '../config/turnoDependencies.js';
 import { validateSchema } from '../middlewares/schemaValidator.js';
 import { validateId } from '../middlewares/validateId.js';
+import { turnoPostSchema } from '../zod-schemas/turnoPostSchema.js';
 import { cancelarTurnoSchema } from '../zod-schemas/turnosSchemas/cancelarTurnoMedicoSchema.js';
 import { propuestaFechaPatchSchema } from '../zod-schemas/turnosSchemas/propuestaFechaPatchSchema.js';
 import { propuestaFechaPostSchema } from '../zod-schemas/turnosSchemas/propuestaFechaPostSchema.js';
 import { turnoDeleteSchema } from '../zod-schemas/turnosSchemas/turnoDeleteSchema.js';
 import { turnoPatchSchema } from '../zod-schemas/turnosSchemas/turnoPatchSchema.js';
-import { turnoPostSchema } from '../zod-schemas/turnoPostSchema.js';
 
 const router = Router({ mergeParams: true });
 
@@ -81,6 +81,71 @@ const router = Router({ mergeParams: true });
 router.route('/')
 	.post(validateSchema(turnoPostSchema), turnoController.crearTurno)
 	.get(validateId('id'), turnoController.getTurnosPaciente);
+
+/**
+ * @swagger
+ * /api/pacientes/{id}/turnos/criterios:
+ *   get:
+ *     summary: Obtener criterios de búsqueda
+ *     description: Devuelve los criterios disponibles para búsqueda de turnos (médicos, sedes, especialidades y prácticas) con su nombre e ID
+ *     tags:
+ *       - Turnos - Búsqueda
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: ID del paciente
+ *     responses:
+ *       200:
+ *         description: Criterios de búsqueda obtenidos exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 medicos:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       nombre:
+ *                         type: string
+ *                       _id:
+ *                         type: string
+ *                 sedes:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       nombre:
+ *                         type: string
+ *                       _id:
+ *                         type: string
+ *                 especialidades:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       nombre:
+ *                         type: string
+ *                       _id:
+ *                         type: string
+ *                 practicas:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       nombre:
+ *                         type: string
+ *                       _id:
+ *                         type: string
+ *       500:
+ *         description: Error interno del servidor
+ */
+router.route('/criterios')
+	.get(turnoController.getCriterios);
 
 /**
  * @swagger
@@ -432,6 +497,5 @@ router.route('/:turnoId')
 	.delete(validateSchema(turnoDeleteSchema), turnoController.cancelarTurno)
 	.get(turnoController.consultarTurno)
 	.patch(validateSchema(turnoPatchSchema), turnoController.marcarRealizadoTurno);
-
 
 export default router;

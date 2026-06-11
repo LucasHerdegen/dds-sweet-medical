@@ -61,6 +61,23 @@ export class TurnoRepository
 		);
 	};
 
+	getCriterios = async () =>
+	{
+		const [medicos, sedes, especialidades, practicas] = await Promise.all([
+			mongoose.model('Medico').find().select('nombre _id').lean(),
+			mongoose.model('Sede').find().select('nombre _id').lean(),
+			mongoose.model('Especialidad').find().select('nombre _id').lean(),
+			mongoose.model('Practica').find().select('nombre _id').lean()
+		]);
+
+		return {
+			medicos: medicos.map(m => ({ nombre: m.nombre, _id: m._id })),
+			sedes: sedes.map(s => ({ nombre: s.nombre, _id: s._id })),
+			especialidades: especialidades.map(e => ({ nombre: e.nombre, _id: e._id })),
+			practicas: practicas.map(p => ({ nombre: p.nombre, _id: p._id }))
+		};
+	};
+
 	obtenerPorCriterio = async (criterio, numeroDePagina = 1, cantidadPorPagina = 10, pacienteId) =>
 	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
@@ -73,19 +90,19 @@ export class TurnoRepository
 			mongoose.model('Especialidad').find({ nombre: regex }).select('_id'),
 			mongoose.model('Practica').find({ nombre: regex }).select('_id')
 		]);
-		
+
 		const medicoIds = medicos.map(m => m._id);
 		const sedeIds = sedes.map(s => s._id);
 		const especialidadIds = especialidades.map(e => e._id);
 		const practicaIds = practicas.map(p => p._id);
-		
+
 		const condiciones = [
 			{ medico: { $in: medicoIds } },
 			{ sede: { $in: sedeIds } },
 			{ especialidad: { $in: especialidadIds } },
 			{ practica: { $in: practicaIds } }
 		];
-		
+
 		const esObjectId = mongoose.Types.ObjectId.isValid(criterio);
 		if (esObjectId)
 		{
@@ -96,7 +113,7 @@ export class TurnoRepository
 				{ practica: criterio }
 			);
 		}
-		
+
 		const criterioMongo = {
 			$or: condiciones,
 			fechaHora: { $gte: fechaActual },

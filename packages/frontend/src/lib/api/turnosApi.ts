@@ -43,3 +43,27 @@ export async function reservarTurno(
 		data: null
 	};
 }
+
+export interface CriterioOption
+{
+	_id: string;
+	nombre: string;
+}
+export async function getCriterios(tipo: string, pacienteId: string): Promise<CriterioOption[]>
+{
+	const { data } = await axiosClient.get(`/pacientes/${pacienteId}/turnos/criterios`, {
+		params: { tipo }
+	});
+
+	const listasBackend = data?.data?.data || {};
+
+	const propertyMap: Record<string, string[]> = {
+		'medico': ['medicos'],
+		'sede': ['sedes'],
+		'especialidad': ['especialidades', 'practicas'] 
+	};
+
+	const propertiesToExtract = propertyMap[tipo] || [];
+
+	return propertiesToExtract.flatMap(prop => listasBackend[prop] || []);
+}

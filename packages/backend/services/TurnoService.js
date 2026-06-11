@@ -8,14 +8,14 @@ import { PropuestaFechaTurno } from '../models/turnos/PropuestaFechaTurno.js';
 import { Turno } from '../models/turnos/Turno.js';
 import { Paciente } from '../models/usuarios/Paciente.js';
 import { Notificacion } from '../mongoose-schemas/notificaciones/notificacionSchema.js';
+import { EspecialidadRepository } from '../repositories/EspecialidadRepository.js';
+import { MedicoRepository } from '../repositories/MedicoRepository.js';
 import { NotificacionRepository } from '../repositories/NotificacionRepository.js';
 import { PacienteRepository } from '../repositories/PacienteRepository.js';
+import { PracticaRepository } from '../repositories/PracticaRepository.js';
+import { SedeRepository } from '../repositories/SedeRepository.js';
 import { TurnoRepository } from '../repositories/TurnoRepository.js';
 import { UsuarioRepository } from '../repositories/UsuarioRepository.js';
-import { SedeRepository } from '../repositories/SedeRepository.js';
-import { EspecialidadRepository } from '../repositories/EspecialidadRepository.js';
-import { PracticaRepository } from '../repositories/PracticaRepository.js';
-import { MedicoRepository } from '../repositories/MedicoRepository.js';
 
 export class TurnoService
 {
@@ -233,6 +233,13 @@ export class TurnoService
 		return { success: true, data: turnos };
 	}
 
+	async obtenerCriterios()
+	{
+		const criterios = await this.turnoRepository.getCriterios();
+
+		return { success: true, data: criterios };
+	}
+
 	async obtenerPorCriterio({ numeroDePagina = 1, cantidadPorPagina = 10, criterio, pacienteId })
 	{
 		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
@@ -295,7 +302,7 @@ export class TurnoService
 
 	async crearTurno(datosTurno)
 	{
-		this.validarDatosTurno(datosTurno); 
+		this.validarDatosTurno(datosTurno);
 
 		const medico = await this.medicoRepository.getById(datosTurno.medico);
 		const sede = await this.sedeRepository.getById(datosTurno.sede);

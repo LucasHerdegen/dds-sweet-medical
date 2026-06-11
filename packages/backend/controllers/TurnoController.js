@@ -163,6 +163,18 @@ export class TurnoController
 		}
 	};
 
+	getCriterios = async (req, res, next) =>
+	{
+		try
+		{
+			const criterios = await this.service.obtenerCriterios();
+			return res.status(200).json({ data: criterios });
+		} catch (error)
+		{
+			next(error);
+		}
+	};
+
 	buscarTurnosPorCriterio = async (req, res, next) =>
 	{
 		try
@@ -179,7 +191,7 @@ export class TurnoController
 
 			const resultado = await this.service.obtenerPorCriterio({
 				numeroDePagina: paginacion.numeroPagina,
-				cantidadPorPagina: paginacion.cantidadPorPagina,
+				cantidadPorPagina: paginacion.limitePorPagina,
 				criterio: criterio,
 				pacienteId: pacienteId
 			});
@@ -201,7 +213,7 @@ export class TurnoController
 			const fin = req.query.fin;
 			const resultado = await this.service.obtenerPorRangoDeFechas({
 				numeroDePagina: paginacion.numeroPagina,
-				cantidadPorPagina: paginacion.cantidadPorPagina,
+				cantidadPorPagina: paginacion.limitePorPagina,
 				inicio: inicio,
 				fin: fin,
 				pacienteId: pacienteId
