@@ -3,9 +3,10 @@ import { Turno } from '@/app/types/Turno';
 import Button from '@/components/ui/Button';
 import IconTextItem from '@/components/ui/IconTextItem';
 import ModalConfirmacion from '@/components/ui/Modal';
+import Popup from '@/components/ui/Popup';
 import TurnoCard from '@/components/ui/TurnoCard';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { FaCheckCircle } from 'react-icons/fa';
 import { IoCalendarClearOutline } from 'react-icons/io5';
 import { IoAddCircle } from 'react-icons/io5';
@@ -14,19 +15,34 @@ import { TbCancel } from 'react-icons/tb';
 import { turnosEj } from '../mis-turnos/mockdata/TurnosEj';
 import { colorPorEstado } from '../utils/ColorPorEstado';
 
+interface PopupProps
+{
+	open: boolean;
+	title: string;
+	descripcion?: string;
+	onConfirm: () => void;
+	icono?: ReactNode;
+}
+
 export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string; })
 {
 	const [turno, setTurno] = useState<Turno | null>(null);
-	const [abierto, setAbierto] = useState(false);
-	const [tituloModal, setTituloModal] = useState('');
 	const [fecha, setFecha] = useState('');
+	const [popupProps, setPopupProps] = useState<PopupProps>({
+		open: false,
+		title: '',
+		onConfirm: () =>
+		{}
+	});
 
 	const router = useRouter();
 
-	const handleModal = (titulo: string) =>
+	const cerrarPopup = () =>
 	{
-		setAbierto(true);
-		setTituloModal(titulo);
+		setPopupProps(prev => ({
+			...prev,
+			open: false
+		}));
 	};
 
 	function formatearFecha(fechaISO: string): string
@@ -80,92 +96,123 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 			<hr />
 			<br />
 
-			<h2 className='text-lg font-bold text-gray-800 mb-3'>Modificar la fecha del turno</h2>
+			{turno.estado != 'cancelado' && turno.estado != 'realizado' && (
+						<>
+							<h2 className='text-lg font-bold text-gray-800 mb-3'>Modificar la fecha del turno</h2>
 
-			<h1 className='text-sm mt-3 mb-3 text-muted'>Seleccione una nueva fecha:</h1>
-			<div className='flex items-center gap-x-2 '>
-				<input
-					id='fecha-fin'
-					type='datetime-local'
-					value={fecha}
-					onChange={e =>
+							<h1 className='text-sm mt-3 mb-3 text-muted'>Seleccione una nueva fecha:</h1>
+							<div className='flex items-center gap-x-2 '>
+								<input
+									id='fecha-fin'
+									type='datetime-local'
+									value={fecha}
+									onChange={e =>
+									{
+										setFecha(e.target.value);
+									}}
+									className='w-full px-4 py-3 rounded-xl border border-border bg-white text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-swiss/40 focus:border-swiss disabled:opacity-60 disabled:cursor-not-allowed transition-all'
+								/>
+								<Button
+									icono={<IoAddCircle />}
+									text=''
+									disabled={fecha == ''}
+									onClick={() =>
+										setPopupProps({
+											open: true,
+											title: '¿Proponer una nueva fecha?',
+											onConfirm: () =>
+											{}
+										})}
+								/>
+							</div>
+							<h2 className='text-lg mt-3 mb-3'>Propuestas pendientes de confirmación</h2>
+
+							{turno.propuestasFecha.filter(p => p.confirmador.id == turno.paciente?.usuario.id).length == 0
+								? <h1 className='text-sm text-muted'>No hay propuestas de fechas</h1>
+								: turno.propuestasFecha.filter(p => p.confirmador.id == turno.paciente?.usuario.id).map(p =>
+								{
+									return (
+										<IconTextItem
+											key={p.id}
+											textoPrincipal={formatearFecha(p.fechaPropuesta)}
+											textoSecundario={formatearHora(p.fechaPropuesta)}
+											Icon={IoCalendarClearOutline}
+										>
+											<Button
+												text=''
+												className='bg-green-500'
+												icono={<FaCheckCircle />}
+												onClick={() =>
+													setPopupProps({
+														open: true,
+														title: '¿Aceptar esta propuesta?',
+														onConfirm: () =>
+														{}
+													})}
+											/>
+											<Button
+												text=''
+												icono={<TbCancel />}
+												onClick={() =>
+													setPopupProps({
+														open: true,
+														title: '¿Rechazar esta propuesta?',
+														onConfirm: () =>
+														{}
+													})}
+											/>
+										</IconTextItem>
+									);
+								})}
+
+							<h2 className='text-lg mt-5 mb-3'>Tus propuestas</h2>
+
+							{turno.propuestasFecha.filter(p => p.propuestoPor.id == turno.paciente?.usuario.id).length == 0
+								? <h1 className='text-sm text-muted'>No hay propuestas de fechas</h1>
+								: turno.propuestasFecha.filter(p => p.propuestoPor.id == turno.paciente?.usuario.id).map(p =>
+								{
+									return (
+										<IconTextItem
+											key={p.id}
+											textoPrincipal={formatearFecha(p.fechaPropuesta)}
+											textoSecundario={formatearHora(p.fechaPropuesta)}
+											Icon={IoCalendarClearOutline}
+										>
+											<Button
+												text='Eliminar'
+												icono={<RiCloseCircleFill />}
+												onClick={() =>
+													setPopupProps({
+														open: true,
+														title: '¿Eliminar esta propuesta?',
+														onConfirm: () =>
+														{}
+													})}
+											/>
+										</IconTextItem>
+									);
+								})}
+							<br />
+							<hr />
+							<br />
+						</>
+					)}
+
+			<Popup
+				isOpen={popupProps.open}
+				title={popupProps.title}
+				buttons={[
+					{ text: 'Volver', onClick: cerrarPopup, className: '!bg-gray-200 !text-gray-700' },
 					{
-						setFecha(e.target.value);
-					}}
-					className='w-full px-4 py-3 rounded-xl border border-border bg-white text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-swiss/40 focus:border-swiss disabled:opacity-60 disabled:cursor-not-allowed transition-all'
-				/>
-				<Button
-					icono={<IoAddCircle />}
-					text=''
-					disabled={fecha == ''}
-					onClick={() => handleModal('¿Proponer nueva fecha?')}
-				/>
-			</div>
-
-			<h2 className='text-lg mt-3 mb-3'>Propuestas pendientes de confirmación</h2>
-
-			{turno.propuestasFecha.filter(p => p.confirmador.id == turno.paciente?.usuario.id).length == 0
-				? <h1 className='text-sm text-muted'>No hay propuestas de fechas</h1>
-				: turno.propuestasFecha.filter(p => p.confirmador.id == turno.paciente?.usuario.id).map(p =>
-				{
-					return (
-						<IconTextItem
-							key={p.id}
-							textoPrincipal={formatearFecha(p.fechaPropuesta)}
-							textoSecundario={formatearHora(p.fechaPropuesta)}
-							Icon={IoCalendarClearOutline}
-						>
-							<Button
-								text=''
-								className='bg-green-500'
-								icono={<FaCheckCircle />}
-								onClick={() => handleModal('¿Aceptar Fecha?')}
-							/>
-							<Button text='' icono={<TbCancel />} onClick={() => handleModal('¿Rechazar Fecha?')} />
-						</IconTextItem>
-					);
-				})}
-
-			<h2 className='text-lg mt-5 mb-3'>Tus propuestas</h2>
-
-			{turno.propuestasFecha.filter(p => p.propuestoPor.id == turno.paciente?.usuario.id).length == 0
-				? <h1 className='text-sm text-muted'>No hay propuestas de fechas</h1>
-				: turno.propuestasFecha.filter(p => p.propuestoPor.id == turno.paciente?.usuario.id).map(p =>
-				{
-					return (
-						<IconTextItem
-							key={p.id}
-							textoPrincipal={formatearFecha(p.fechaPropuesta)}
-							textoSecundario={formatearHora(p.fechaPropuesta)}
-							Icon={IoCalendarClearOutline}
-						>
-							<Button
-								text='Eliminar'
-								icono={<RiCloseCircleFill />}
-								onClick={() => handleModal('¿Eliminar Propuesta?')}
-							/>
-						</IconTextItem>
-					);
-				})}
-
-			<ModalConfirmacion
-				estaAbierto={abierto}
-				titulo={tituloModal}
-				onCancelar={() => setAbierto(false)}
-				onConfirmar={() => setAbierto(false)}
+						text: 'Confirmar',
+						onClick: () =>
+						{
+							cerrarPopup();
+							popupProps.onConfirm();
+						}
+					}
+				]}
 			/>
-
-			<ModalConfirmacion
-				estaAbierto={false}
-				titulo='Proponer nueva fecha'
-				onCancelar={() => setAbierto(false)}
-				onConfirmar={() => setAbierto(false)}
-			>
-			</ModalConfirmacion>
-
-			<br />
-			<hr />
-			<br />
 
 			<h2 className='text-lg font-bold text-gray-800 mb-5'>Historial de cambios</h2>
 
