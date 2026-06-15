@@ -13,7 +13,7 @@ import { DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
 import { HORARIOS } from '@/utils/gestionHorarios';
 import { Sede } from '@/utils/Sede';
 import { State } from '@/utils/State';
-import { guardarDisponibilidad } from '../clientWrapper';
+import { DisponibilidadesClientWrapper } from '../clientWrapper';
 import ModalAdevertenciaSedes from './ModalAdvertenciaSedes';
 import ModalErrorDeSolapamiento, { existeErrorDeSolapamiento } from './ModalErrorDeSolapamiento';
 import ModalItem from './ModalItem';
@@ -25,12 +25,12 @@ interface ModalProps
 	estadoModal: State<boolean>;
 	estadoDisponibilidades: State<DisponibilidadHoraria[]>;
 	estadoNuevaDisponibilidad: State<DisponibilidadHoraria>;
-	estadoCargando: State<boolean>;
+	disponibilidadesClient: DisponibilidadesClientWrapper;
 	notificacion: NotificationInstance;
 }
 
 function ModalDisponibilidad(
-	{ estadoModal, estadoDisponibilidades, estadoCargando, estadoNuevaDisponibilidad, notificacion }: ModalProps
+	{ estadoModal, estadoDisponibilidades, estadoNuevaDisponibilidad, notificacion, disponibilidadesClient }: ModalProps
 )
 {
 	const estadoMontado = new State(useState(false));
@@ -91,13 +91,7 @@ function ModalDisponibilidad(
 		<Modal
 			title={<span className='text-lg font-bold'>Definir Disponibilidad</span>}
 			open={estadoModal.valor}
-			onOk={guardarDisponibilidad(
-				estadoCargando,
-				estadoModal,
-				estadoDisponibilidades,
-				estadoNuevaDisponibilidad.valor,
-				notificacion
-			)}
+			onOk={() => disponibilidadesClient.guardar(estadoNuevaDisponibilidad.valor, estadoModal)}
 			onCancel={() => estadoModal.setValor(false)}
 			okText='Guardar Disponibilidad'
 			cancelText='Cancelar'

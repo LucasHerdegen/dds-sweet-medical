@@ -4,7 +4,7 @@ import { State } from '@/utils/State';
 import { NotificationInstance } from 'antd/es/notification/interface';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import DropDown from '../basicos/DropDown';
-import { cargarDisponibilidades, removerDisponibilidad } from '../clientWrapper';
+import { DisponibilidadesClientWrapper } from '../clientWrapper';
 import TarjetaDisponibilidad from '../tarjetaDisponibilidad/TarjetaDisponibilidad';
 import ColumnaDia from './ColumnaDia';
 
@@ -12,17 +12,15 @@ interface GrillaDiasProps
 {
 	estadoDisponibilidades: State<DisponibilidadHoraria[]>;
 	estadoNuevaDisponibilidad: State<DisponibilidadHoraria>;
-	estadoCarga: State<boolean>;
+	disponibilidadesClient: DisponibilidadesClientWrapper;
 	esTelefono: boolean;
-	notificacion: NotificationInstance;
 	setEstadoModal: Dispatch<SetStateAction<boolean>>;
 }
 
 function GrillaDias(
 	{
-		estadoCarga,
-		notificacion,
 		estadoDisponibilidades,
+		disponibilidadesClient,
 		esTelefono,
 		setEstadoModal,
 		estadoNuevaDisponibilidad
@@ -31,7 +29,7 @@ function GrillaDias(
 {
 	useEffect(() =>
 	{
-		cargarDisponibilidades(estadoCarga, estadoDisponibilidades, notificacion);
+		disponibilidadesClient.cargar();
 	}, []);
 
 	const diasDeLaSemana = [
@@ -83,12 +81,7 @@ function GrillaDias(
 									}}
 									key={disponibilidad.id}
 									disponibilidadHoraria={disponibilidad}
-									removerDisponibilidad={removerDisponibilidad(
-										disponibilidad,
-										estadoCarga,
-										estadoDisponibilidades,
-										notificacion
-									)}
+									removerDisponibilidad={() => disponibilidadesClient.remover(disponibilidad)}
 								/>
 							)
 						)}
@@ -125,12 +118,7 @@ function GrillaDias(
 									}}
 									key={disponibilidad.id}
 									disponibilidadHoraria={disponibilidad}
-									removerDisponibilidad={removerDisponibilidad(
-										disponibilidad,
-										estadoCarga,
-										estadoDisponibilidades,
-										notificacion
-									)}
+									removerDisponibilidad={() => disponibilidadesClient.remover(disponibilidad)}
 								/>
 							)
 						)}

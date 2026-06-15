@@ -29,7 +29,6 @@ function TarjetaDisponibilidad({ disponibilidadHoraria, removerDisponibilidad, o
 			style={{ top: `${posicionTop + 2}px`, height: `${altura - 4}px`, zIndex: 5 }}
 			onClick={onClick}
 		>
-			{/* Cabecera: Horario y Botón de Eliminar */}
 			<div className='flex justify-between items-start gap-1'>
 				<Text strong ellipsis style={{ color: 'white', fontSize: '12px', width: '100%' }}>
 					{disponibilidadHoraria.horaDesde} ({duracion >= 60 ? `${duracion / 60}h` : `${duracion}m`})

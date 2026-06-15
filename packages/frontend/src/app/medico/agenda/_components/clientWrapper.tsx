@@ -9,99 +9,60 @@ import { DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
 import { State } from '@/utils/State';
 import { NotificationInstance } from 'antd/es/notification/interface';
 
-export async function cargarDisponibilidades(
-	estadoCarga: State<boolean>,
-	estadoDisponibilidades: State<DisponibilidadHoraria[]>,
-	notificacion: NotificationInstance
-)
+export class DisponibilidadesClientWrapper
 {
-	estadoCarga.setValor(true);
-	try
+	constructor(
+		private estadoCarga: State<boolean>,
+		private estadoDisponibilidades: State<DisponibilidadHoraria[]>,
+		private notificacion: NotificationInstance
+	)
 	{
-		const disponibilidadesObtenidas = await obtenerDisponibilidades();
-		estadoDisponibilidades.setValor(disponibilidadesObtenidas);
-	} catch (error: any)
-	{
-		if (error instanceof AppError)
-		{
-			notificacion.error({
-				title: 'Error a la hora de obtener disponibilidades',
-				description: error.message,
-				placement: 'bottomRight'
-			});
-		}
-	} finally
-	{
-		estadoCarga.setValor(false);
 	}
-}
 
-export function removerDisponibilidad(
-	disponibilidad: DisponibilidadHoraria,
-	estadoCarga: State<boolean>,
-	estadoDisponibilidades: State<DisponibilidadHoraria[]>,
-	notificacion: NotificationInstance
-)
-{
-	return async () =>
+	public cargar()
 	{
-		estadoCarga.setValor(true);
+		this.callClient(obtenerDisponibilidades);
+	}
+
+	public remover(disponibilidad: DisponibilidadHoraria)
+	{
+		this.callClient(() => eliminarDisponibilidad(disponibilidad));
+	}
+
+	public guardar(disponibilidadHoraria: DisponibilidadHoraria, estadoModal: State<boolean>)
+	{
+		estadoModal.setValor(false);
+
+		const operacion = disponibilidadHoraria.id === '' ? definirDisponibilidad : modificarDisponibilidad;
+		this.callClient(() => operacion(disponibilidadHoraria), () => estadoModal.setValor(true));
+	}
+
+	private async callClient(
+		clientCallback: () => Promise<DisponibilidadHoraria[]>,
+		errorCallback?: (error: AppError) => void
+	)
+	{
+		this.estadoCarga.setValor(true);
 		try
 		{
-			const disponibilidades = await eliminarDisponibilidad(disponibilidad);
-			estadoDisponibilidades.setValor(disponibilidades);
+			const disponibilidades = await clientCallback();
+			this.estadoDisponibilidades.setValor(disponibilidades);
 		} catch (error: any)
 		{
 			if (error instanceof AppError)
 			{
-				notificacion.error({
-					title: 'Error a la hora de Eliminar Disponibilidades',
+				this.notificacion.error({
+					title: 'Error a la hora de obtener disponibilidades',
 					description: error.message,
 					placement: 'bottomRight'
 				});
 			}
+
+			if (errorCallback)
+				errorCallback(error);
 		} finally
 		{
-			estadoCarga.setValor(false);
+			this.estadoCarga.setValor(false);
 		}
-	};
-}
-
-export function guardarDisponibilidad(
-	estadoCargando: State<boolean>,
-	estadoModal: State<boolean>,
-	estadoDisponibilidades: State<DisponibilidadHoraria[]>,
-	disponibilidad: DisponibilidadHoraria,
-	notificacion: NotificationInstance
-)
-{
-	return async () =>
-	{
-		estadoCargando.setValor(true);
-		estadoModal.setValor(false);
-
-		let disponibilidadesActualizadas;
-
-		const operarDisponibilidad = disponibilidad.id !== '' ? modificarDisponibilidad : definirDisponibilidad;
-
-		try
-		{
-			disponibilidadesActualizadas = await operarDisponibilidad(disponibilidad);
-			estadoDisponibilidades.setValor(disponibilidadesActualizadas);
-		} catch (error)
-		{
-			if (error instanceof AppError)
-			{
-				notificacion.error({
-					title: 'Error',
-					description: error.message,
-					placement: 'bottomRight'
-				});
-				estadoModal.setValor(true);
-			}
-		} finally
-		{
-			estadoCargando.setValor(false);
-		}
-	};
+	}
 }

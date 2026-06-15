@@ -5,6 +5,7 @@ import { State } from '@/utils/State';
 import { ConfigProvider, notification, Spin } from 'antd';
 import { useEffect, useState } from 'react';
 import Cabecera from './_components/Cabecera';
+import { DisponibilidadesClientWrapper } from './_components/clientWrapper';
 import ColumnaHorarios from './_components/columnas/ColumnaHorarios';
 import GrillaDias from './_components/columnas/GrillaDias';
 import ModalDisponibilidad from './_components/modal/ModalDisponibilidad';
@@ -24,6 +25,8 @@ export default function agenda()
 	const estadoModal = new State(useState(false));
 
 	const [notificacion, contextHolder] = notification.useNotification();
+
+	const disponibilidadesClient = new DisponibilidadesClientWrapper(estadoCargado, estadoDisponibilidades, notificacion);
 
 	const estadoTelefono = new State(useState(false));
 	const tamanioVentana = useWindowSize();
@@ -46,12 +49,11 @@ export default function agenda()
 								<ColumnaHorarios />
 
 								<GrillaDias
-									estadoCarga={estadoCargado}
+									disponibilidadesClient={disponibilidadesClient}
 									estadoDisponibilidades={estadoDisponibilidades}
 									estadoNuevaDisponibilidad={estadoNuevaDisponibilidad}
 									setEstadoModal={estadoModal.setValor}
 									esTelefono={estadoTelefono.valor}
-									notificacion={notificacion}
 								>
 								</GrillaDias>
 							</div>
@@ -59,7 +61,7 @@ export default function agenda()
 					</div>
 				</Spin>
 				<ModalDisponibilidad
-					estadoCargando={estadoCargado}
+					disponibilidadesClient={disponibilidadesClient}
 					estadoDisponibilidades={estadoDisponibilidades}
 					estadoModal={estadoModal}
 					notificacion={notificacion}
