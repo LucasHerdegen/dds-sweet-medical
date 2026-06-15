@@ -1,7 +1,7 @@
 'use client';
 
-import { defaultUser, Rol, User } from '@/utils/User';
-import { UserContext } from '@/utils/UserContext';
+import { UserContext } from '@/context/UserContext';
+import { defaultUser, Rol, User } from '@/utils/types/User';
 import { useContext, useEffect, useState } from 'react';
 
 export const useUserLogic = () =>

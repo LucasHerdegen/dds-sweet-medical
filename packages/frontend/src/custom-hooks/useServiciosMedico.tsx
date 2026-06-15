@@ -2,7 +2,7 @@ import { useUser } from '@/custom-hooks/useUser';
 import { mockMedicoData } from '@/mock/medicoMockData';
 import { medicosService } from '@/services/medicos.service';
 import { servicesService } from '@/services/services.service';
-import { Medico } from '@/utils/Medico';
+import { Medico } from '@/utils/types/Medico';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { ServiceData } from './useServiceForm';

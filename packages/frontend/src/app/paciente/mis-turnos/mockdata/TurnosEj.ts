@@ -1,4 +1,4 @@
-import { Turno } from '@/app/types/Turno';
+import { Turno } from '@/utils/types/Turno';
 
 export const turnosEj: Turno[] = [
 	{

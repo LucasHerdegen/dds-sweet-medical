@@ -1,6 +1,5 @@
 'use client';
 import { HORARIOS, LONGITUD_TIEMPO } from '@/utils/gestionHorarios';
-import { State } from '@/utils/State';
 import { ReactNode } from 'react';
 import Columna from '../basicos/Columna';
 import EntradaColumna from '../basicos/EntradaColumna';

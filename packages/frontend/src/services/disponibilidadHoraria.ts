@@ -1,6 +1,6 @@
 'use client';
 import { AppError } from '@/errors/base.errors';
-import { DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
+import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
 
 let id = 0;
 let disponibilidadesMock: DisponibilidadHoraria[] = [];

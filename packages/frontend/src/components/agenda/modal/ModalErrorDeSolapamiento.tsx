@@ -1,5 +1,5 @@
-import { DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
 import { haySolapamiento } from '@/utils/gestionHorarios';
+import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
 import { Alert } from 'antd';
 import { BsExclamationCircle } from 'react-icons/bs';
 

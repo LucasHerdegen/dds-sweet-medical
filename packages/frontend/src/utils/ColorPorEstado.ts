@@ -1,4 +1,4 @@
-import { Estado } from '@/app/types/Turno';
+import { Estado } from '@/utils/types/Turno';
 
 export const colorPorEstado: Record<Estado, { punto: string; texto: string; }> = {
 	confirmado: { punto: 'bg-green-500', texto: 'text-green-600' },

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Notificacion } from '../../app/types/notificacion';
+import { Notificacion } from '../../utils/types/notificacion';
 import { TarjetaNotificacion } from './TarjetaNotificacion';
 
 interface ListaNotificacionesProps

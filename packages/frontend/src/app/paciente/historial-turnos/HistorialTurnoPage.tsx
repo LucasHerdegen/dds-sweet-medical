@@ -1,10 +1,9 @@
 'use client';
-import { Turno } from '@/app/types/Turno';
 import Button from '@/components/ui/Button';
 import IconTextItem from '@/components/ui/IconTextItem';
-import ModalConfirmacion from '@/components/ui/Modal';
 import Popup from '@/components/ui/Popup';
 import TurnoCard from '@/components/ui/TurnoCard';
+import { Turno } from '@/utils/types/Turno';
 import { useRouter } from 'next/navigation';
 import { ReactNode, useEffect, useState } from 'react';
 import { FaCheckCircle } from 'react-icons/fa';
@@ -12,8 +11,8 @@ import { IoCalendarClearOutline } from 'react-icons/io5';
 import { IoAddCircle } from 'react-icons/io5';
 import { RiCloseCircleFill } from 'react-icons/ri';
 import { TbCancel } from 'react-icons/tb';
+import { colorPorEstado } from '../../../utils/ColorPorEstado';
 import { turnosEj } from '../mis-turnos/mockdata/TurnosEj';
-import { colorPorEstado } from '../utils/ColorPorEstado';
 
 interface PopupProps
 {
@@ -97,106 +96,106 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 			<br />
 
 			{turno.estado != 'cancelado' && turno.estado != 'realizado' && (
-						<>
-							<h2 className='text-lg font-bold text-gray-800 mb-3'>Modificar la fecha del turno</h2>
+				<>
+					<h2 className='text-lg font-bold text-gray-800 mb-3'>Modificar la fecha del turno</h2>
 
-							<h1 className='text-sm mt-3 mb-3 text-muted'>Seleccione una nueva fecha:</h1>
-							<div className='flex items-center gap-x-2 '>
-								<input
-									id='fecha-fin'
-									type='datetime-local'
-									value={fecha}
-									onChange={e =>
-									{
-										setFecha(e.target.value);
-									}}
-									className='w-full px-4 py-3 rounded-xl border border-border bg-white text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-swiss/40 focus:border-swiss disabled:opacity-60 disabled:cursor-not-allowed transition-all'
-								/>
-								<Button
-									icono={<IoAddCircle />}
-									text=''
-									disabled={fecha == ''}
-									onClick={() =>
-										setPopupProps({
-											open: true,
-											title: '¿Proponer una nueva fecha?',
-											onConfirm: () =>
-											{}
-										})}
-								/>
-							</div>
-							<h2 className='text-lg mt-3 mb-3'>Propuestas pendientes de confirmación</h2>
-
-							{turno.propuestasFecha.filter(p => p.confirmador.id == turno.paciente?.usuario.id).length == 0
-								? <h1 className='text-sm text-muted'>No hay propuestas de fechas</h1>
-								: turno.propuestasFecha.filter(p => p.confirmador.id == turno.paciente?.usuario.id).map(p =>
-								{
-									return (
-										<IconTextItem
-											key={p.id}
-											textoPrincipal={formatearFecha(p.fechaPropuesta)}
-											textoSecundario={formatearHora(p.fechaPropuesta)}
-											Icon={IoCalendarClearOutline}
-										>
-											<Button
-												text=''
-												className='bg-green-500'
-												icono={<FaCheckCircle />}
-												onClick={() =>
-													setPopupProps({
-														open: true,
-														title: '¿Aceptar esta propuesta?',
-														onConfirm: () =>
-														{}
-													})}
-											/>
-											<Button
-												text=''
-												icono={<TbCancel />}
-												onClick={() =>
-													setPopupProps({
-														open: true,
-														title: '¿Rechazar esta propuesta?',
-														onConfirm: () =>
-														{}
-													})}
-											/>
-										</IconTextItem>
-									);
+					<h1 className='text-sm mt-3 mb-3 text-muted'>Seleccione una nueva fecha:</h1>
+					<div className='flex items-center gap-x-2 '>
+						<input
+							id='fecha-fin'
+							type='datetime-local'
+							value={fecha}
+							onChange={e =>
+							{
+								setFecha(e.target.value);
+							}}
+							className='w-full px-4 py-3 rounded-xl border border-border bg-white text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-swiss/40 focus:border-swiss disabled:opacity-60 disabled:cursor-not-allowed transition-all'
+						/>
+						<Button
+							icono={<IoAddCircle />}
+							text=''
+							disabled={fecha == ''}
+							onClick={() =>
+								setPopupProps({
+									open: true,
+									title: '¿Proponer una nueva fecha?',
+									onConfirm: () =>
+									{}
 								})}
+						/>
+					</div>
+					<h2 className='text-lg mt-3 mb-3'>Propuestas pendientes de confirmación</h2>
 
-							<h2 className='text-lg mt-5 mb-3'>Tus propuestas</h2>
+					{turno.propuestasFecha.filter(p => p.confirmador.id == turno.paciente?.usuario.id).length == 0
+						? <h1 className='text-sm text-muted'>No hay propuestas de fechas</h1>
+						: turno.propuestasFecha.filter(p => p.confirmador.id == turno.paciente?.usuario.id).map(p =>
+						{
+							return (
+								<IconTextItem
+									key={p.id}
+									textoPrincipal={formatearFecha(p.fechaPropuesta)}
+									textoSecundario={formatearHora(p.fechaPropuesta)}
+									Icon={IoCalendarClearOutline}
+								>
+									<Button
+										text=''
+										className='bg-green-500'
+										icono={<FaCheckCircle />}
+										onClick={() =>
+											setPopupProps({
+												open: true,
+												title: '¿Aceptar esta propuesta?',
+												onConfirm: () =>
+												{}
+											})}
+									/>
+									<Button
+										text=''
+										icono={<TbCancel />}
+										onClick={() =>
+											setPopupProps({
+												open: true,
+												title: '¿Rechazar esta propuesta?',
+												onConfirm: () =>
+												{}
+											})}
+									/>
+								</IconTextItem>
+							);
+						})}
 
-							{turno.propuestasFecha.filter(p => p.propuestoPor.id == turno.paciente?.usuario.id).length == 0
-								? <h1 className='text-sm text-muted'>No hay propuestas de fechas</h1>
-								: turno.propuestasFecha.filter(p => p.propuestoPor.id == turno.paciente?.usuario.id).map(p =>
-								{
-									return (
-										<IconTextItem
-											key={p.id}
-											textoPrincipal={formatearFecha(p.fechaPropuesta)}
-											textoSecundario={formatearHora(p.fechaPropuesta)}
-											Icon={IoCalendarClearOutline}
-										>
-											<Button
-												text='Eliminar'
-												icono={<RiCloseCircleFill />}
-												onClick={() =>
-													setPopupProps({
-														open: true,
-														title: '¿Eliminar esta propuesta?',
-														onConfirm: () =>
-														{}
-													})}
-											/>
-										</IconTextItem>
-									);
-								})}
-							<br />
-							<hr />
-							<br />
-						</>
-					)}
+					<h2 className='text-lg mt-5 mb-3'>Tus propuestas</h2>
+
+					{turno.propuestasFecha.filter(p => p.propuestoPor.id == turno.paciente?.usuario.id).length == 0
+						? <h1 className='text-sm text-muted'>No hay propuestas de fechas</h1>
+						: turno.propuestasFecha.filter(p => p.propuestoPor.id == turno.paciente?.usuario.id).map(p =>
+						{
+							return (
+								<IconTextItem
+									key={p.id}
+									textoPrincipal={formatearFecha(p.fechaPropuesta)}
+									textoSecundario={formatearHora(p.fechaPropuesta)}
+									Icon={IoCalendarClearOutline}
+								>
+									<Button
+										text='Eliminar'
+										icono={<RiCloseCircleFill />}
+										onClick={() =>
+											setPopupProps({
+												open: true,
+												title: '¿Eliminar esta propuesta?',
+												onConfirm: () =>
+												{}
+											})}
+									/>
+								</IconTextItem>
+							);
+						})}
+					<br />
+					<hr />
+					<br />
+				</>
+			)}
 
 			<Popup
 				isOpen={popupProps.open}

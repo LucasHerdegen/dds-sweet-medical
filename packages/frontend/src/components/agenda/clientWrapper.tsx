@@ -1,12 +1,12 @@
+import { AppError } from '@/errors/base.errors';
 import {
 	definirDisponibilidad,
 	eliminarDisponibilidad,
 	modificarDisponibilidad,
 	obtenerDisponibilidades
-} from '@/clients/disponibilidadHoraria';
-import { AppError } from '@/errors/base.errors';
-import { DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
+} from '@/services/disponibilidadHoraria';
 import { State } from '@/utils/State';
+import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
 import { NotificationInstance } from 'antd/es/notification/interface';
 
 export class DisponibilidadesClientWrapper

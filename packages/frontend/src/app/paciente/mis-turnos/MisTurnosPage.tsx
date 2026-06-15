@@ -1,10 +1,10 @@
 'use client';
-import { CambioEstadoTurno } from '@/app/types/Turno';
 import Button from '@/components/ui/Button';
 import { Toast } from '@/components/ui/CustomToast';
 import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
 import TurnoCard from '@/components/ui/TurnoCard';
+import { CambioEstadoTurno } from '@/utils/types/Turno';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { turnosEj } from './mockdata/TurnosEj';

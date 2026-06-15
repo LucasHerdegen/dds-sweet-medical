@@ -1,7 +1,6 @@
 'use client';
-import { DiaSemana, DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
 import { State } from '@/utils/State';
-import { NotificationInstance } from 'antd/es/notification/interface';
+import { DiaSemana, DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import DropDown from '../basicos/DropDown';
 import { DisponibilidadesClientWrapper } from '../clientWrapper';

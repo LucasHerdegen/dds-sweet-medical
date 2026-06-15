@@ -1,5 +1,5 @@
 'use client';
-import { Turno } from '@/app/types/Turno';
+import { Turno } from '@/utils/types/Turno';
 import { createContext, ReactNode, useEffect, useState } from 'react';
 
 type CarritoContextType = {

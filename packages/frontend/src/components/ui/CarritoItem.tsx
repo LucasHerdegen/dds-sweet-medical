@@ -1,5 +1,5 @@
-import { Turno } from '@/app/types/Turno';
 import { useCarrito } from '@/custom-hooks/useCarrito';
+import { Turno } from '@/utils/types/Turno';
 import { Dispatch, SetStateAction, useContext, useState } from 'react';
 import { MdCheckBox } from 'react-icons/md';
 import { RiCloseCircleFill } from 'react-icons/ri';

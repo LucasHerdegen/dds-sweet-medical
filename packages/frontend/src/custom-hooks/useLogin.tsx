@@ -1,5 +1,5 @@
 import { usersService } from '@/services/users.service';
-import { Rol } from '@/utils/User';
+import { Rol } from '@/utils/types/User';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { jwtDecode } from 'jwt-decode';
 import { useRouter } from 'next/navigation';

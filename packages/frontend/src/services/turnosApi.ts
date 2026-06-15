@@ -1,5 +1,5 @@
-import { BusquedaTurnosResponse, ReservarTurnoResponse } from '@/app/types/Turno';
-import axiosClient from './axiosClient';
+import { BusquedaTurnosResponse, ReservarTurnoResponse } from '@/utils/types/Turno';
+import axiosClient from '../../services/axiosClient';
 
 export async function buscarTurnosPorCriterio(
 	pacienteId: string,
@@ -60,7 +60,7 @@ export async function getCriterios(tipo: string, pacienteId: string): Promise<Cr
 	const propertyMap: Record<string, string[]> = {
 		'medico': ['medicos'],
 		'sede': ['sedes'],
-		'especialidad': ['especialidades', 'practicas'] 
+		'especialidad': ['especialidades', 'practicas']
 	};
 
 	const propertiesToExtract = propertyMap[tipo] || [];

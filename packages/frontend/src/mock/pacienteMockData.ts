@@ -1,4 +1,4 @@
-import { Paciente } from '@/utils/Paciente';
+import { Paciente } from '@/utils/types/Paciente';
 
 export const mockPacienteData: Paciente = {
 	id: 'mock-id-321',

@@ -1,4 +1,4 @@
-import { Servicio } from '@/clients/servicios';
+import { Servicio } from '@/services/servicios';
 import { Sede } from './Sede';
 
 export type DiaSemana = 'lunes' | 'martes' | 'miercoles' | 'jueves' | 'viernes' | 'sabado' | 'domingo';

@@ -2,7 +2,7 @@
 
 import FormRegistroMedico from '@/components/forms/FormRegistroMedico';
 import FormRegistroPaciente from '@/components/forms/FormRegistroPaciente';
-import { Rol } from '@/utils/User';
+import { Rol } from '@/utils/types/User';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';

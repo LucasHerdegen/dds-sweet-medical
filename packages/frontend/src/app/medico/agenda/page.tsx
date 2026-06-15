@@ -1,14 +1,14 @@
 'use client';
-import { useWindowSize } from '@/hooks/useWindowSize';
-import { DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
+import Cabecera from '@/components/agenda/Cabecera';
+import ModalDisponibilidad from '@/components/agenda/modal/ModalDisponibilidad';
+import { useWindowSize } from '@/custom-hooks/useWindowSize';
 import { State } from '@/utils/State';
+import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
 import { ConfigProvider, notification, Spin } from 'antd';
 import { useEffect, useState } from 'react';
-import Cabecera from './_components/Cabecera';
-import { DisponibilidadesClientWrapper } from './_components/clientWrapper';
-import ColumnaHorarios from './_components/columnas/ColumnaHorarios';
-import GrillaDias from './_components/columnas/GrillaDias';
-import ModalDisponibilidad from './_components/modal/ModalDisponibilidad';
+import { DisponibilidadesClientWrapper } from '../../../components/agenda/clientWrapper';
+import ColumnaHorarios from '../../../components/agenda/columnas/ColumnaHorarios';
+import GrillaDias from '../../../components/agenda/columnas/GrillaDias';
 
 export default function agenda()
 {

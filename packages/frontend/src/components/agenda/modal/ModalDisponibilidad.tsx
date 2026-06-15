@@ -1,19 +1,18 @@
 'use client';
-import { obtenerSedes } from '@/clients/sedes';
-import { obtenerServicios, Servicio } from '@/clients/servicios';
 import { AppError } from '@/errors/base.errors';
-import { convertirAMinutos, haySolapamiento } from '@/utils/gestionHorarios';
+import { obtenerSedes } from '@/services/sedes';
+import { obtenerServicios, Servicio } from '@/services/servicios';
+import { convertirAMinutos } from '@/utils/gestionHorarios';
+import { HORARIOS } from '@/utils/gestionHorarios';
+import { State } from '@/utils/State';
+import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
+import { Sede } from '@/utils/types/Sede';
 import { AppstoreOutlined, EnvironmentOutlined } from '@ant-design/icons';
-import { Alert, Modal } from 'antd';
+import { Modal } from 'antd';
 import { Select } from 'antd';
 import { NotificationInstance } from 'antd/es/notification/interface';
 import { useEffect, useState } from 'react';
-
-import { DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
-import { HORARIOS } from '@/utils/gestionHorarios';
-import { Sede } from '@/utils/Sede';
-import { State } from '@/utils/State';
-import { DisponibilidadesClientWrapper } from '../clientWrapper';
+import type { DisponibilidadesClientWrapper } from '../clientWrapper';
 import ModalAdevertenciaSedes from './ModalAdvertenciaSedes';
 import ModalErrorDeSolapamiento, { existeErrorDeSolapamiento } from './ModalErrorDeSolapamiento';
 import ModalItem from './ModalItem';

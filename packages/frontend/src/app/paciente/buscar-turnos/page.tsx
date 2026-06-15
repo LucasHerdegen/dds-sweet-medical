@@ -1,6 +1,5 @@
 'use client';
 
-import type { Turno } from '@/app/types/Turno';
 import EmptyState from '@/components/ui/EmptyState';
 import ErrorMessage from '@/components/ui/ErrorMessage';
 import DateRangeFilter from '@/components/ui/FiltroRangoFechas';
@@ -9,6 +8,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Pagination from '@/components/ui/Paginacion';
 import SearchBar from '@/components/ui/SearchBar';
 import { buscarTurnosPorCriterio, buscarTurnosPorPeriodo } from '@/lib/api/turnosApi';
+import type { Turno } from '@/utils/types/Turno';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
@@ -26,7 +26,7 @@ export default function BuscarTurnosPage()
 	const initialPage = Number(searchParams.get('page')) || 1;
 	const initialLimit = Number(searchParams.get('limit')) || 10;
 
-	const [sortBy, setSortBy] = useState<string>(''); 
+	const [sortBy, setSortBy] = useState<string>('');
 	const [searchMode, setSearchMode] = useState<SearchMode>('criterio');
 	const [turnos, setTurnos] = useState<Turno[]>([]);
 	const [loading, setLoading] = useState(false);
@@ -184,18 +184,21 @@ export default function BuscarTurnosPage()
 		setTotalTurnos(0);
 	};
 
-	const getSortedTurnos = () => {
-		if (!sortBy) return turnos; 
-		return [...turnos].sort((a, b) => {
-			switch (sortBy) {
+	const getSortedTurnos = () =>
+	{
+		if (!sortBy) return turnos;
+		return [...turnos].sort((a, b) =>
+		{
+			switch (sortBy)
+			{
 				case 'precioAsc':
-					return a.costo - b.costo; 
+					return a.costo - b.costo;
 				case 'precioDesc':
-					return b.costo - a.costo; 
+					return b.costo - a.costo;
 				case 'alfaAsc':
-					return a.medico.nombre.localeCompare(b.medico.nombre); 
+					return a.medico.nombre.localeCompare(b.medico.nombre);
 				case 'alfaDesc':
-					return b.medico.nombre.localeCompare(a.medico.nombre); 
+					return b.medico.nombre.localeCompare(a.medico.nombre);
 				default:
 					return 0;
 			}
@@ -256,25 +259,26 @@ export default function BuscarTurnosPage()
 
 				{!loading && !error && turnos.length > 0 && (
 					<>
-						<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-4">
-							<p className="text-sm text-muted">
-								Se encontraron <span className="font-semibold text-foreground">{totalTurnos}</span> turno(s) disponible(s)
+						<div className='flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-4'>
+							<p className='text-sm text-muted'>
+								Se encontraron <span className='font-semibold text-foreground'>{totalTurnos}</span>{' '}
+								turno(s) disponible(s)
 							</p>
-							<div className="flex items-center gap-2">
-								<label htmlFor="sort-select" className="text-sm font-medium text-muted whitespace-nowrap">
+							<div className='flex items-center gap-2'>
+								<label htmlFor='sort-select' className='text-sm font-medium text-muted whitespace-nowrap'>
 									Ordenar por:
 								</label>
 								<select
-									id="sort-select"
+									id='sort-select'
 									value={sortBy}
-									onChange={(e) => setSortBy(e.target.value)}
-									className="px-3 py-1.5 text-sm border border-border rounded-lg bg-white text-foreground focus:outline-none focus:ring-2 focus:ring-swiss/40 cursor-pointer"
+									onChange={e => setSortBy(e.target.value)}
+									className='px-3 py-1.5 text-sm border border-border rounded-lg bg-white text-foreground focus:outline-none focus:ring-2 focus:ring-swiss/40 cursor-pointer'
 								>
-									<option value="">Relevancia (Por defecto)</option>
-									<option value="precioAsc">Menor Precio</option>
-									<option value="precioDesc">Mayor Precio</option>
-									<option value="alfaAsc">Médico (A-Z)</option>
-									<option value="alfaDesc">Médico (Z-A)</option>
+									<option value=''>Relevancia (Por defecto)</option>
+									<option value='precioAsc'>Menor Precio</option>
+									<option value='precioDesc'>Mayor Precio</option>
+									<option value='alfaAsc'>Médico (A-Z)</option>
+									<option value='alfaDesc'>Médico (Z-A)</option>
 								</select>
 							</div>
 						</div>

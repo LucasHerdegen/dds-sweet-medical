@@ -2,7 +2,7 @@
 
 import { useUserLogic } from '@/custom-hooks/useUser';
 import { createContext } from 'react';
-import { Rol, User } from './User';
+import { Rol, User } from '../utils/types/User';
 
 type UserContextType = {
 	user: User;

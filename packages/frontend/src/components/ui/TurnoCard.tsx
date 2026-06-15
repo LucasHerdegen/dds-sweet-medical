@@ -1,7 +1,7 @@
 'use client';
 
-import { colorPorEstado } from '@/app/paciente/utils/ColorPorEstado';
-import { Turno } from '@/app/types/Turno';
+import { colorPorEstado } from '@/utils/ColorPorEstado';
+import { Turno } from '@/utils/types/Turno';
 
 import { useCarrito } from '@/custom-hooks/useCarrito';
 

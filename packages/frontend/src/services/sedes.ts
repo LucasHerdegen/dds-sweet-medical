@@ -1,4 +1,4 @@
-import { Sede } from '@/utils/Sede';
+import { Sede } from '@/utils/types/Sede';
 
 const timeoutMock: number = 2000;
 const sedes: Sede[] = [

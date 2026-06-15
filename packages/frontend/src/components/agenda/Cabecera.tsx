@@ -1,6 +1,6 @@
 import { Typography } from 'antd';
 import IconoCalendario from './basicos/IconoCalendario';
-const { Title, Text } = Typography;
+const { Title } = Typography;
 
 function Cabecera()
 {

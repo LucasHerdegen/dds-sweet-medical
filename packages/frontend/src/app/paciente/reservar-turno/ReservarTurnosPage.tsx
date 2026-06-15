@@ -1,12 +1,12 @@
 'use client';
-import { NivelCobertura } from '@/app/types/Turno';
-import { Turno } from '@/app/types/Turno';
 import Button from '@/components/ui/Button';
 import { Toast } from '@/components/ui/CustomToast';
 import EmptyState from '@/components/ui/EmptyState';
 import TurnoCard from '@/components/ui/TurnoCard';
 import { formatearCosto } from '@/components/ui/TurnoCard';
 import { useCarrito } from '@/custom-hooks/useCarrito';
+import { NivelCobertura } from '@/utils/types/Turno';
+import { Turno } from '@/utils/types/Turno';
 import { useRouter } from 'next/navigation';
 import { FaCartPlus } from 'react-icons/fa';
 import { TurnosDisponibles } from './TurnosDisponibles';

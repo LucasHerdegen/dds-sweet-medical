@@ -1,6 +1,6 @@
-import { DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
 import { convertirAMinutos } from '@/utils/gestionHorarios';
 import { INTERVALO_HORARIO, LONGITUD_TIEMPO } from '@/utils/gestionHorarios';
+import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
 import { AppstoreOutlined, DeleteOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import { Button, Popconfirm, Typography } from 'antd';
 import EntradaTarjeta from './EntradaTarjeta';
