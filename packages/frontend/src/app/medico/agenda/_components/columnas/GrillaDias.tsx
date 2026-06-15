@@ -1,17 +1,11 @@
 'use client';
-import {
-	DiaSemana,
-	DisponibilidadHoraria,
-	eliminarDisponibilidad,
-	obtenerDisponibilidades
-} from '@/clients/disponibilidadHoraria';
-import { AppError } from '@/errors/base.errors';
+import { DiaSemana, DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
+import { State } from '@/utils/State';
 import { NotificationInstance } from 'antd/es/notification/interface';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import DropDown from '../basicos/DropDown';
 import { cargarDisponibilidades, removerDisponibilidad } from '../clientWrapper';
 import TarjetaDisponibilidad from '../tarjetaDisponibilidad/TarjetaDisponibilidad';
-import { State } from '../utils/types';
 import ColumnaDia from './ColumnaDia';
 
 interface GrillaDiasProps

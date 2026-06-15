@@ -1,5 +1,4 @@
 import { Dispatch, SetStateAction } from 'react';
-import { generarHorarioPorIntervalo } from './horarios';
 
 export class State<T>
 {
@@ -11,7 +10,3 @@ export class State<T>
 		this.setValor = setValor;
 	}
 }
-
-export const INTERVALO_HORARIO = 30;
-export const HORARIOS = generarHorarioPorIntervalo(INTERVALO_HORARIO);
-export const LONGITUD_TIEMPO = 80;

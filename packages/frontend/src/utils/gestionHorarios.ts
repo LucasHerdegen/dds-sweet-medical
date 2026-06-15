@@ -37,3 +37,7 @@ export const haySolapamiento = (
 
 	return inicio1 < fin2 && inicio2 < fin1;
 };
+
+export const INTERVALO_HORARIO = 30;
+export const HORARIOS = generarHorarioPorIntervalo(INTERVALO_HORARIO);
+export const LONGITUD_TIEMPO = 80;

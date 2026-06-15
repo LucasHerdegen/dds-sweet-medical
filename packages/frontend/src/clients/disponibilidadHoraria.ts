@@ -1,19 +1,7 @@
 'use client';
 import { AppError } from '@/errors/base.errors';
-import { Sede } from './sedes';
-import { Servicio } from './servicios';
+import { DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
 
-export type DiaSemana = 'lunes' | 'martes' | 'miercoles' | 'jueves' | 'viernes' | 'sabado' | 'domingo';
-
-export interface DisponibilidadHoraria
-{
-	id: string;
-	dia: DiaSemana;
-	horaDesde: string;
-	horaHasta: string;
-	sede: Sede;
-	servicio: Servicio;
-}
 let id = 0;
 let disponibilidadesMock: DisponibilidadHoraria[] = [];
 const timeoutMock: number = 2000;

@@ -1,8 +1,8 @@
-import { DisponibilidadHoraria, eliminarDisponibilidad } from '@/clients/disponibilidadHoraria';
+import { DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
+import { convertirAMinutos } from '@/utils/gestionHorarios';
+import { INTERVALO_HORARIO, LONGITUD_TIEMPO } from '@/utils/gestionHorarios';
 import { AppstoreOutlined, DeleteOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import { Button, Popconfirm, Typography } from 'antd';
-import { convertirAMinutos } from '../utils/horarios';
-import { INTERVALO_HORARIO, LONGITUD_TIEMPO } from '../utils/types';
 import EntradaTarjeta from './EntradaTarjeta';
 
 const { Text } = Typography;

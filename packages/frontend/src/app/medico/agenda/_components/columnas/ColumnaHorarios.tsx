@@ -1,6 +1,6 @@
+import { HORARIOS, LONGITUD_TIEMPO } from '@/utils/gestionHorarios';
 import Columna from '../basicos/Columna';
 import EntradaColumna from '../basicos/EntradaColumna';
-import { HORARIOS, LONGITUD_TIEMPO } from '../utils/types';
 
 function ColumnaHorarios()
 {

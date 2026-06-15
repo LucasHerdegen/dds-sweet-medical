@@ -1,4 +1,4 @@
-import { Button, ConfigProvider, Input, Modal, notification, Select, Space, Spin, Typography } from 'antd';
+import { Typography } from 'antd';
 import IconoCalendario from './basicos/IconoCalendario';
 const { Title, Text } = Typography;
 

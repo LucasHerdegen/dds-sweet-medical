@@ -1,13 +1,13 @@
 'use client';
-import { DisponibilidadHoraria } from '@/clients/disponibilidadHoraria';
 import { useWindowSize } from '@/hooks/useWindowSize';
+import { DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
+import { State } from '@/utils/State';
 import { ConfigProvider, notification, Spin } from 'antd';
 import { useEffect, useState } from 'react';
 import Cabecera from './_components/Cabecera';
 import ColumnaHorarios from './_components/columnas/ColumnaHorarios';
 import GrillaDias from './_components/columnas/GrillaDias';
 import ModalDisponibilidad from './_components/modal/ModalDisponibilidad';
-import { State } from './_components/utils/types';
 
 export default function agenda()
 {

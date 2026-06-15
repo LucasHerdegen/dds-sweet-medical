@@ -1,3 +1,5 @@
+import { Sede } from '@/utils/Sede';
+
 const timeoutMock: number = 2000;
 const sedes: Sede[] = [
 	{
@@ -21,13 +23,6 @@ const sedes: Sede[] = [
 		direccion: 'Av Cobol'
 	}
 ];
-
-export interface Sede
-{
-	id: string;
-	nombre: string;
-	direccion: string;
-}
 
 export async function obtenerSedes(): Promise<Sede[]>
 {

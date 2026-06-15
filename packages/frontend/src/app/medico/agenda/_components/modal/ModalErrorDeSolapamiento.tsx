@@ -1,7 +1,7 @@
-import { DisponibilidadHoraria } from '@/clients/disponibilidadHoraria';
+import { DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
+import { haySolapamiento } from '@/utils/gestionHorarios';
 import { Alert } from 'antd';
 import { BsExclamationCircle } from 'react-icons/bs';
-import { haySolapamiento } from '../utils/horarios';
 
 interface ModalErrorDeSolapamientoProps
 {

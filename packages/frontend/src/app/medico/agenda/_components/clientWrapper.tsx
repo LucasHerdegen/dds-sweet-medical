@@ -1,14 +1,13 @@
 import {
 	definirDisponibilidad,
-	DisponibilidadHoraria,
 	eliminarDisponibilidad,
 	modificarDisponibilidad,
 	obtenerDisponibilidades
 } from '@/clients/disponibilidadHoraria';
 import { AppError } from '@/errors/base.errors';
+import { DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
+import { State } from '@/utils/State';
 import { NotificationInstance } from 'antd/es/notification/interface';
-import { haySolapamiento } from './utils/horarios';
-import { State } from './utils/types';
 
 export async function cargarDisponibilidades(
 	estadoCarga: State<boolean>,
@@ -78,21 +77,6 @@ export function guardarDisponibilidad(
 {
 	return async () =>
 	{
-		if (
-			disponibilidad.id === ''
-			&& estadoDisponibilidades.valor.some(d =>
-				d.dia == disponibilidad.dia
-				&& haySolapamiento(d.horaDesde, d.horaHasta, disponibilidad.horaDesde, disponibilidad.horaHasta)
-			)
-		)
-		{
-			notificacion.error({
-				title: 'Error',
-				description: 'Existe un solapamiento entre disponibilidades',
-				placement: 'bottomRight'
-			});
-			return;
-		}
 		estadoCargando.setValor(true);
 		estadoModal.setValor(false);
 

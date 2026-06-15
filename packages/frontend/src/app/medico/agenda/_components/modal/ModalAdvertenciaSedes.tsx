@@ -1,4 +1,4 @@
-import { DisponibilidadHoraria } from '@/clients/disponibilidadHoraria';
+import { DisponibilidadHoraria } from '@/utils/DisponibilidadHoraria';
 import { Alert } from 'antd';
 
 interface ModalAdevertenciaSedesProps
