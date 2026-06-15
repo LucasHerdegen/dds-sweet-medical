@@ -1,9 +1,7 @@
 import { ReservaTurno } from '@/utils/types/Turno';
 import { FaCheckCircle } from 'react-icons/fa';
 import { MdError } from 'react-icons/md';
-import { RiCloseCircleFill } from 'react-icons/ri';
 
-import Button from './Button';
 import Modal from './Modal';
 
 interface Props

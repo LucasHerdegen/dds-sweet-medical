@@ -3,11 +3,7 @@
 import { colorPorEstado } from '@/utils/ColorPorEstado';
 import { Turno } from '@/utils/types/Turno';
 
-import { useCarrito } from '@/custom-hooks/useCarrito';
-
 import { ReactNode } from 'react';
-import { FaCartPlus } from 'react-icons/fa';
-import Button from './Button';
 
 interface Props
 {

@@ -1,5 +1,5 @@
+import axiosClient from '@/services/axiosClient';
 import { BusquedaTurnosResponse, ReservarTurnoResponse } from '@/utils/types/Turno';
-import axiosClient from '../../services/axiosClient';
 
 export async function buscarTurnosPorCriterio(
 	pacienteId: string,

@@ -7,10 +7,10 @@ import TurnoList from '@/components/ui/ListaTurnos';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Pagination from '@/components/ui/Paginacion';
 import SearchBar from '@/components/ui/SearchBar';
-import { buscarTurnosPorCriterio, buscarTurnosPorPeriodo } from '@/lib/api/turnosApi';
 import type { Turno } from '@/utils/types/Turno';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
+import { buscarTurnosPorCriterio, buscarTurnosPorPeriodo } from '../../../services/turnosApi';
 
 // TODO: Reemplazar con el ID real del paciente logueado
 const PACIENTE_ID = '6a14a66c93c749b2b2e26630';

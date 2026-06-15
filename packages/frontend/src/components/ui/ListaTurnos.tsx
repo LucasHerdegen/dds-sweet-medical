@@ -1,12 +1,7 @@
 'use client';
 
-import { useCarrito } from '@/custom-hooks/useCarrito';
 import { Turno } from '@/utils/types/Turno';
-import { FaCartPlus } from 'react-icons/fa';
 // import { toast, ToastContainer } from 'react-toastify';
-import Swal from 'sweetalert2';
-import Button from './Button';
-import { Toast } from './CustomToast';
 import TurnoCard from './TurnoCard';
 
 interface Props

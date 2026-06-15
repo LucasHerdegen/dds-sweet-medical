@@ -6,11 +6,11 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Popup from '@/components/ui/Popup';
 import ResumenReserva from '@/components/ui/ResumenReserva';
 import { useCarrito } from '@/custom-hooks/useCarrito';
-import { reservarTurno } from '@/lib/api/turnosApi';
 import { ReservaTurno, Turno } from '@/utils/types/Turno';
 import { ReactNode, useEffect, useState } from 'react';
 import { FaTrashAlt } from 'react-icons/fa';
 import { FaCheckCircle } from 'react-icons/fa';
+import { reservarTurno } from '../../../services/turnosApi';
 
 interface PopupProps
 {

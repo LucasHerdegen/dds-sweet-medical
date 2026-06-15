@@ -1,9 +1,9 @@
 'use client';
 
-import { CriterioOption, getCriterios } from '@/lib/api/turnosApi';
+import { CriterioOption, getCriterios } from '@/services/turnosApi';
 import { useEffect, useRef, useState } from 'react';
 
-const PACIENTE_ID = '6a14a66c93c749b2b2e26630'; //TODO: tengo que cambiar esto, esta de prueba
+const PACIENTE_ID = '6a14a66c93c749b2b2e26630'; // TODO: tengo que cambiar esto, esta de prueba
 interface Props
 {
 	onSearch: (criterioId: string) => void;
@@ -12,7 +12,7 @@ interface Props
 
 export default function SearchBar({ onSearch, loading = false }: Props)
 {
-	const [tipo, setTipo] = useState<string>(''); 
+	const [tipo, setTipo] = useState<string>('');
 
 	const [opciones, setOpciones] = useState<CriterioOption[]>([]);
 	const [isLoadingOpciones, setIsLoadingOpciones] = useState(false);
@@ -21,7 +21,6 @@ export default function SearchBar({ onSearch, loading = false }: Props)
 	const [selectedOption, setSelectedOption] = useState<CriterioOption | null>(null);
 
 	const dropdownRef = useRef<HTMLDivElement>(null);
-
 
 	useEffect(() =>
 	{
@@ -100,7 +99,7 @@ export default function SearchBar({ onSearch, loading = false }: Props)
 					{
 						setSearchTerm(e.target.value);
 						setIsOpen(true);
-						setSelectedOption(null); 
+						setSelectedOption(null);
 					}}
 					onClick={() => setIsOpen(true)}
 					placeholder={!tipo

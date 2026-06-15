@@ -1,6 +1,6 @@
-import { getNotifications, markAllNotificationsAsRead, markNotificationAsRead } from '@/lib/api/notificacionApi';
 import { Notificacion } from '@/utils/types/notificacion';
 import React, { useCallback, useEffect, useState } from 'react';
+import { getNotifications, markAllNotificationsAsRead, markNotificationAsRead } from '../../services/notificacionApi';
 import { ListaNotificaciones } from './ListaNotificaciones';
 import { ModalNotificacion } from './ModalNotificacion';
 import { PaginacionNotificacion } from './PaginacionNotificacion';

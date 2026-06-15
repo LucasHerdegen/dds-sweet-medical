@@ -1,10 +1,8 @@
 import { useCarrito } from '@/custom-hooks/useCarrito';
 import { Turno } from '@/utils/types/Turno';
-import { Dispatch, SetStateAction, useContext, useState } from 'react';
-import { MdCheckBox } from 'react-icons/md';
+import { Dispatch, SetStateAction, useState } from 'react';
 import { RiCloseCircleFill } from 'react-icons/ri';
 import Button from './Button';
-import InformationSpan from './InformationSpan';
 import Popup from './Popup';
 import TurnoCard from './TurnoCard';
 

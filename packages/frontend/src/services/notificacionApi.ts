@@ -1,5 +1,5 @@
-import axiosClient from '../../services/axiosClient';
-import { MarkAsReadResponse, NotificacionResponse } from '../../utils/notificacion';
+import axiosClient from '@/services/axiosClient';
+import { MarkAsReadResponse, NotificacionResponse } from '../utils/types/notificacion';
 
 export async function getNotifications(
 	userId: string,
