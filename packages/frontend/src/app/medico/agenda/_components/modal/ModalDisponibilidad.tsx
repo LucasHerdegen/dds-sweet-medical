@@ -4,7 +4,7 @@ import { obtenerSedes, Sede } from '@/clients/sedes';
 import { obtenerServicios, Servicio } from '@/clients/servicios';
 import { AppError } from '@/errors/base.errors';
 import { AppstoreOutlined, EnvironmentOutlined } from '@ant-design/icons';
-import { Modal } from 'antd';
+import { Alert, Modal } from 'antd';
 import { Select } from 'antd';
 import { NotificationInstance } from 'antd/es/notification/interface';
 import { useEffect, useState } from 'react';
@@ -12,6 +12,8 @@ import { convertirAMinutos, haySolapamiento } from '../utils/horarios';
 
 import { guardarDisponibilidad } from '../clientWrapper';
 import { HORARIOS, State } from '../utils/types';
+import ModalAdevertenciaSedes from './ModalAdvertenciaSedes';
+import ModalErrorDeSolapamiento, { existeErrorDeSolapamiento } from './ModalErrorDeSolapamiento';
 import ModalItem from './ModalItem';
 import ModalSelect from './ModalSelect';
 import SelectLabel from './SelectLabel';
@@ -81,7 +83,8 @@ function ModalDisponibilidad(
 		&& estadoNuevaDisponibilidad.valor.horaHasta !== ''
 		&& estadoNuevaDisponibilidad.valor.sede.nombre !== ''
 		&& estadoNuevaDisponibilidad.valor.servicio.nombre !== ''
-		&& estadoNuevaDisponibilidad.valor.horaDesde !== estadoNuevaDisponibilidad.valor.horaHasta;
+		&& estadoNuevaDisponibilidad.valor.horaDesde !== estadoNuevaDisponibilidad.valor.horaHasta
+		&& !existeErrorDeSolapamiento(estadoDisponibilidades.valor, estadoNuevaDisponibilidad.valor);
 	return (
 		<Modal
 			title={<span className='text-lg font-bold'>Definir Disponibilidad</span>}
@@ -102,6 +105,15 @@ function ModalDisponibilidad(
 			width={450}
 		>
 			<div className='py-4 space-y-4'>
+				<ModalAdevertenciaSedes
+					disponibilidades={estadoDisponibilidades.valor}
+					nuevaDisponibilidad={estadoNuevaDisponibilidad.valor}
+				/>
+				<ModalErrorDeSolapamiento
+					disponibildiades={estadoDisponibilidades.valor}
+					disponibilidad={estadoNuevaDisponibilidad.valor}
+				/>
+
 				<div className='p-3 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600 flex items-center gap-3'>
 					<span className='text-xl'>📅</span>
 					<div>

@@ -1,0 +1,38 @@
+import { DisponibilidadHoraria } from '@/clients/disponibilidadHoraria';
+import { Alert } from 'antd';
+import { BsExclamationCircle } from 'react-icons/bs';
+import { haySolapamiento } from '../utils/horarios';
+
+interface ModalErrorDeSolapamientoProps
+{
+	disponibildiades: DisponibilidadHoraria[];
+	disponibilidad: DisponibilidadHoraria;
+}
+
+export function existeErrorDeSolapamiento(
+	disponibilidades: DisponibilidadHoraria[],
+	disponibilidad: DisponibilidadHoraria
+): boolean
+{
+	return disponibilidades.some(d =>
+		d.dia == disponibilidad.dia
+		&& haySolapamiento(d.horaDesde, d.horaHasta, disponibilidad.horaDesde, disponibilidad.horaHasta)
+		&& d.id !== disponibilidad.id
+	);
+}
+
+function ModalErrorDeSolapamiento({ disponibildiades, disponibilidad }: ModalErrorDeSolapamientoProps)
+{
+	return existeErrorDeSolapamiento(disponibildiades, disponibilidad) && (
+		<Alert
+			title='Conflicto con una disponibilidad existente'
+			description='La disponibilidad que se esta definiendo tiene un conflicto horario con una disponibilidad ya definida'
+			type='error'
+			showIcon
+			icon={<BsExclamationCircle />}
+			style={{ marginBottom: 24 }}
+		/>
+	);
+}
+
+export default ModalErrorDeSolapamiento;
