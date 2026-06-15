@@ -27,12 +27,12 @@ export class UsersService
 		const user = await this.usersRepository.getByUsername(username);
 
 		if (!user)
-			return { success: false, reason: 'NOT_FOUND', message: `The user ${username} was not found` };
+			return { success: false, reason: 'UNAUTHORIZED', message: 'Usuario o contraseña incorrectos' };
 
 		const valid = await compare(password, user.password);
 
 		if (!valid)
-			return { success: false, reason: 'UNAUTHORIZED', message: 'The user does not have authorization' };
+			return { success: false, reason: 'UNAUTHORIZED', message: 'Usuario o contraseña incorrectos' };
 
 		let rol = undefined;
 

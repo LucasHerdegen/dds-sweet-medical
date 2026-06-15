@@ -126,9 +126,10 @@ export default function ServiceForm({ onAdd }: ServiceFormProps)
 					{
 						text: 'Cancelar',
 						onClick: () => setConfirmData(null),
-						className: 'bg-gray-300! hover:bg-gray-400! text-gray-800!'
+						bgColor: 'bg-gray-300 hover:bg-gray-400',
+						textColor: 'text-gray-800'
 					},
-					{ text: 'Confirmar', onClick: handleConfirmSubmit, className: 'bg-swiss! hover:bg-swiss/90!' }
+					{ text: 'Confirmar', onClick: handleConfirmSubmit, bgColor: 'bg-swiss hover:bg-swiss/90' }
 				]}
 			/>
 		</>

@@ -1,8 +1,10 @@
 import { medicosService } from '@/services/medicos.service';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import z from 'zod';
+import { useUser } from './useUser';
 
 const especialidadSchema = z.object({
 	nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres'),
@@ -34,6 +36,14 @@ export function useRegistroMedico()
 	const [loading, setIsLoading] = useState<boolean>(false);
 	const [error, setError] = useState<string | null>(null);
 	const [success, setSuccess] = useState<boolean>(false);
+	const router = useRouter();
+	const { user, isLoaded } = useUser();
+
+	useEffect(() =>
+	{
+		if (isLoaded && user.logged)
+			router.push('/dashboard');
+	}, [isLoaded, user.logged, router]);
 
 	const {
 		register,
@@ -72,11 +82,15 @@ export function useRegistroMedico()
 			setSuccess(true);
 			reset();
 			console.log('Médico registrado exitosamente:', responseData);
+			setTimeout(() =>
+			{
+				router.push('/login');
+			}, 2500);
 		} catch (err)
 		{
 			console.error(err);
-			const backendReason = (err as { response?: { data?: { reason?: string; }; }; })?.response?.data?.reason;
-			setError(backendReason ? `Error: ${backendReason}` : 'Error al registrar el médico');
+			const backendMessage = (err as { response?: { data?: { message?: string; }; }; })?.response?.data?.message;
+			setError(backendMessage ? `Error: ${backendMessage}` : 'Error al registrar el médico');
 		} finally
 		{
 			setIsLoading(false);

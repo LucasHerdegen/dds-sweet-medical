@@ -63,8 +63,8 @@ export default function ServiceCard({ id, nombre, costoConsulta, duracionEnMins,
 					</div>
 				}
 				buttons={[
-					{ text: 'Cancelar', onClick: () => setShowConfirm(false), className: 'bg-gray-300! hover:bg-gray-400! text-gray-800!' },
-					{ text: 'Eliminar', onClick: () => { onDelete(id, tipo); setShowConfirm(false); }, className: 'bg-red-500! hover:bg-red-600!' }
+					{ text: 'Cancelar', onClick: () => setShowConfirm(false), bgColor: 'bg-gray-300 hover:bg-gray-400', textColor: 'text-gray-800' },
+					{ text: 'Eliminar', onClick: () => { onDelete(id, tipo); setShowConfirm(false); }, bgColor: 'bg-red-500 hover:bg-red-600', textColor: 'text-white' }
 				]}
 			/>
 		</div>

@@ -1,13 +1,14 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useUser } from './useUser';
 
 export function useDashboard()
 {
 	const { user, logout, isLoaded } = useUser();
 	const router = useRouter();
+	const [isLogoutPopupOpen, setIsLogoutPopupOpen] = useState(false);
 
 	useEffect(() =>
 	{
@@ -15,11 +16,15 @@ export function useDashboard()
 			router.push('/login');
 	}, [isLoaded, user.logged, router]);
 
-	const handleLogout = () =>
+	const handleLogoutClick = () => setIsLogoutPopupOpen(true);
+	const handleLogoutCancel = () => setIsLogoutPopupOpen(false);
+
+	const confirmLogout = () =>
 	{
 		logout();
+		setIsLogoutPopupOpen(false);
 		router.push('/login');
 	};
 
-	return { user, isLoaded, handleLogout };
+	return { user, isLoaded, handleLogoutClick, handleLogoutCancel, confirmLogout, isLogoutPopupOpen };
 }
