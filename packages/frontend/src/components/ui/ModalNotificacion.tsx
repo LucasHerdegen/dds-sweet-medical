@@ -56,7 +56,7 @@ export const ModalNotificacion: React.FC<ModalNotificacionProps> = ({ notificaci
 
 					<button
 						onClick={onClose}
-						className='bg-swiss text-white text-xs hover:text-gray-500 font-bold px-4 py-2 rounded transition-colors cursor-pointer'
+						className='bg-gray-100 text-gray-700 border border-gray-200 text-xs hover:bg-gray-200 hover:text-gray-900 font-bold px-4 py-2 rounded transition-colors cursor-pointer'
 					>
 						Cerrar
 					</button>

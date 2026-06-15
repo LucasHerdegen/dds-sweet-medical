@@ -1,4 +1,4 @@
-/*import { Notificacion } from '@/app/types/notificacion';
+import { Notificacion } from '@/app/types/notificacion';
 import { getNotifications, markAllNotificationsAsRead, markNotificationAsRead } from '@/lib/api/notificacionApi';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ListaNotificaciones } from './ListaNotificaciones';
@@ -54,7 +54,21 @@ export const BandejaNotificaciones: React.FC = () =>
 
 	useEffect(() =>
 	{
-		cargarNotificaciones();
+		let activo = true;
+
+		const timer = setTimeout(() =>
+		{
+			if (activo)
+			{
+				cargarNotificaciones();
+			}
+		}, 0);
+
+		return () =>
+		{
+			activo = false;
+			clearTimeout(timer);
+		};
 	}, [cargarNotificaciones]);
 
 	const handleMarkAsRead = async (id: string) =>
@@ -159,8 +173,9 @@ export const BandejaNotificaciones: React.FC = () =>
 			/>
 		</div>
 	);
-};*/
+};
 
+/*
 import { Notificacion } from '@/app/types/notificacion';
 import { mockNotificacion } from '@/mock/notificacionesMockData';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -330,3 +345,4 @@ export const BandejaNotificaciones: React.FC = () =>
 		</div>
 	);
 };
+*/
