@@ -1,6 +1,6 @@
 'use client';
 import { AppError } from '@/errors/base.errors';
-import { obtenerSedes } from '@/services/sedes';
+import { obtenerSedes } from '@/services/sedes.service';
 import { obtenerServicios, Servicio } from '@/services/servicios';
 import { convertirAMinutos } from '@/utils/gestionHorarios';
 import { HORARIOS } from '@/utils/gestionHorarios';

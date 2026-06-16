@@ -4,7 +4,7 @@ import {
 	eliminarDisponibilidad,
 	modificarDisponibilidad,
 	obtenerDisponibilidades
-} from '@/services/disponibilidadHoraria';
+} from '@/services/disponibilidadHoraria.service';
 import { State } from '@/utils/State';
 import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
 import { NotificationInstance } from 'antd/es/notification/interface';
