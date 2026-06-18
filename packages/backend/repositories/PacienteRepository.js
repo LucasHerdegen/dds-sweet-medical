@@ -1,4 +1,3 @@
-import mongoose from 'mongoose';
 import { Paciente } from '../mongoose-schemas/usuarios/pacienteSchema.js';
 import { Usuario } from '../mongoose-schemas/usuarios/usuarioSchema.js';
 import { PacienteMapper } from './mappers/PacienteMapper.js';
@@ -24,7 +23,9 @@ export class PacienteRepository
 
 	getByUser = async userId =>
 	{
-		const documentoMonto = await this.pacienteModel.findOne({ usuario: userId }).lean();
+		const documentoMonto = await this.pacienteModel.findOne({ usuario: userId })
+			.populate('usuario plan obraSocial')
+			.lean();
 
 		return PacienteMapper.toDomain(documentoMonto);
 	};
@@ -43,13 +44,10 @@ export class PacienteRepository
 
 	crearPacienteConUsuario = async (datosUsuario, datosPaciente) =>
 	{
-		const session = await mongoose.startSession();
-		session.startTransaction();
+		const nuevoUsuarioMongo = await Usuario.create(datosUsuario);
 
 		try
 		{
-			const [nuevoUsuarioMongo] = await Usuario.create([datosUsuario], { session });
-
 			const pacienteAInsertar = {
 				usuario: nuevoUsuarioMongo._id,
 				nombre: datosPaciente.nombre,
@@ -58,17 +56,13 @@ export class PacienteRepository
 				plan: datosPaciente.plan
 			};
 
-			const [nuevoPacienteMongo] = await this.pacienteModel.create([pacienteAInsertar], { session });
+			const nuevoPacienteMongo = await this.pacienteModel.create(pacienteAInsertar);
 
-			await session.commitTransaction();
 			return await this.getById(nuevoPacienteMongo._id.toString());
 		} catch (error)
 		{
-			await session.abortTransaction();
+			await Usuario.findByIdAndDelete(nuevoUsuarioMongo._id);
 			throw error;
-		} finally
-		{
-			session.endSession();
 		}
 	};
 }

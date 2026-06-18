@@ -1,4 +1,4 @@
-import axiosClient from '@/services/axiosClient';
+import { apiClient } from '@/utils/clients/apiClient';
 import { BusquedaTurnosResponse, ReservarTurnoResponse } from '@/utils/types/Turno';
 
 export async function buscarTurnosPorCriterio(
@@ -8,7 +8,7 @@ export async function buscarTurnosPorCriterio(
 	limit: number
 ): Promise<BusquedaTurnosResponse>
 {
-	const { data } = await axiosClient.get(
+	const { data } = await apiClient.get(
 		`/pacientes/${pacienteId}/turnos/disponibles`,
 		{ params: { criterio, page, limit } }
 	);
@@ -24,7 +24,7 @@ export async function buscarTurnosPorPeriodo(
 	limit: number
 ): Promise<BusquedaTurnosResponse>
 {
-	const { data } = await axiosClient.get(
+	const { data } = await apiClient.get(
 		`/pacientes/${pacienteId}/turnos/disponibles/periodo`,
 		{ params: { inicio, fin, page, limit } }
 	);
@@ -51,7 +51,7 @@ export interface CriterioOption
 }
 export async function getCriterios(tipo: string, pacienteId: string): Promise<CriterioOption[]>
 {
-	const { data } = await axiosClient.get(`/pacientes/${pacienteId}/turnos/criterios`, {
+	const { data } = await apiClient.get(`/pacientes/${pacienteId}/turnos/criterios`, {
 		params: { tipo }
 	});
 

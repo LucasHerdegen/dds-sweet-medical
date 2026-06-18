@@ -26,9 +26,9 @@ export const useUserLogic = () =>
 		setIsLoaded(true);
 	}, []);
 
-	const login = (rol: Rol, username: string, id: string) =>
+	const login = (rol: Rol, username: string, id: string, rolId: string) =>
 	{
-		const updatedUser: User = { ...user, logged: true, rol, username, id };
+		const updatedUser: User = { ...user, logged: true, rol, username, id, rolId };
 		setUser(updatedUser);
 		localStorage.setItem('user', JSON.stringify(updatedUser));
 	};

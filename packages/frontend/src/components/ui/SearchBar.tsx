@@ -1,9 +1,9 @@
 'use client';
 
-import { CriterioOption, getCriterios } from '@/services/turnosApi';
+import { CriterioOption, getCriterios } from '@/services/turnos.service';
 import { useEffect, useRef, useState } from 'react';
+import { useUser } from '@/custom-hooks/useUser';
 
-const PACIENTE_ID = '6a14a66c93c749b2b2e26630'; // TODO: tengo que cambiar esto, esta de prueba
 interface Props
 {
 	onSearch: (criterioId: string) => void;
@@ -13,6 +13,8 @@ interface Props
 export default function SearchBar({ onSearch, loading = false }: Props)
 {
 	const [tipo, setTipo] = useState<string>('');
+	const { user } = useUser();
+	const PACIENTE_ID = user?.rolId;
 
 	const [opciones, setOpciones] = useState<CriterioOption[]>([]);
 	const [isLoadingOpciones, setIsLoadingOpciones] = useState(false);

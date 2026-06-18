@@ -277,7 +277,9 @@ export class TurnoController
 	{
 		if (numero <= 0 || !Number.isInteger(numero))
 		{
-			throw new Error(`El campo ${campo} debe ser un entero positivo`);
+			const error = new Error(`El campo ${campo} debe ser un entero positivo`);
+			error.status = 400; 
+			throw error;
 		}
 	}
 

@@ -10,7 +10,7 @@ import { ReservaTurno, Turno } from '@/utils/types/Turno';
 import { ReactNode, useEffect, useState } from 'react';
 import { FaTrashAlt } from 'react-icons/fa';
 import { FaCheckCircle } from 'react-icons/fa';
-import { reservarTurno } from '../../../services/turnosApi';
+import { reservarTurno } from '../../../services/turnos.service';
 
 interface PopupProps
 {

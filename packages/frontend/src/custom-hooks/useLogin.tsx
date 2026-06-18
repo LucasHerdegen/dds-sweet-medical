@@ -19,6 +19,7 @@ interface LoginResponse
 {
 	rol: Rol;
 	id: string;
+	rolId: string;
 }
 
 export const useLogin = () =>
@@ -50,7 +51,7 @@ export const useLogin = () =>
 			localStorage.setItem('token', token);
 
 			const decodedToken = jwtDecode<LoginResponse>(token);
-			login(decodedToken.rol, data.username, decodedToken.id);
+			login(decodedToken.rol, data.username, decodedToken.id, decodedToken.rolId);
 
 			router.push('/dashboard');
 		} catch (err)

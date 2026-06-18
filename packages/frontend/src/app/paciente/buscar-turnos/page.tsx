@@ -10,15 +10,16 @@ import SearchBar from '@/components/ui/SearchBar';
 import type { Turno } from '@/utils/types/Turno';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { buscarTurnosPorCriterio, buscarTurnosPorPeriodo } from '../../../services/turnosApi';
+import { buscarTurnosPorCriterio, buscarTurnosPorPeriodo } from '../../../services/turnos.service';
+import { useUser } from '@/custom-hooks/useUser';
 
-// TODO: Reemplazar con el ID real del paciente logueado
-const PACIENTE_ID = '6a14a66c93c749b2b2e26630';
 
 type SearchMode = 'criterio' | 'periodo';
 
 export default function BuscarTurnosPage()
 {
+	const { user } = useUser();
+	const PACIENTE_ID = user?.rolId;
 	const router = useRouter();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();

@@ -9,6 +9,7 @@ import serviceRouter from './servicesRoutes.js';
 import turnoRouter from './turnoRoutes.js';
 import usersRouter from './usersRoutes.js';
 import usuarioNotificacionRouter from './usuarioNotificacionRoutes.js';
+import obraSocialRouter from './obraSocialRoutes.js';
 
 const router = express.Router();
 
@@ -31,5 +32,7 @@ router.use('/api/pacientes/:id/turnos', turnoRouter);
 router.use('/api/medicos/:id/turnos', medicoTurnoRouter);
 
 router.use('/api/usuarios', usersRouter);
+
+router.use('/api/obras-sociales', obraSocialRouter);
 
 export default router;

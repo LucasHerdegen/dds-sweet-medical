@@ -143,7 +143,11 @@ export class TurnoRepository
 
 		const paciente = await this.pacienteRepository.getById(pacienteId);
 		if (!paciente)
-			throw new Error('Paciente no encontrado');
+		{
+			const error = new Error('Paciente no encontrado');
+			error.status = 404; 
+			throw error;
+		}
 
 		if (paciente.obraSocial.planes[0].coberturaEspecialidad == undefined)
 		{
