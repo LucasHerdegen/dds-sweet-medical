@@ -15,6 +15,22 @@ export class ServicesController
 		this.service = service;
 	}
 
+	obtenerServices = async (req, res, next) =>
+	{
+		try
+		{
+			const serviceResponse = await this.service.obtenerServices(req.params.id);
+
+			if (!serviceResponse.success)
+				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
+
+			return res.status(200).json(serviceResponse);
+		} catch (error)
+		{
+			next(error);
+		}
+	};
+
 	createService = async (req, res, next) =>
 	{
 		try

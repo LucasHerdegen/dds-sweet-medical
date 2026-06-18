@@ -86,7 +86,8 @@ router.use(validateId('id'));
  *                   type: string
  */
 router.route('/')
-	.post(validateSchema(servicePostSchema), servicesController.createService);
+	.post(validateSchema(servicePostSchema), servicesController.createService)
+	.get(servicesController.obtenerServices);
 
 /**
  * @swagger

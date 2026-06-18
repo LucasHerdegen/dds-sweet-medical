@@ -2,6 +2,11 @@ import { ServiceData } from '@/custom-hooks/useServiceForm';
 import { apiClient } from '@/utils/clients/apiClient';
 
 export const servicesService = {
+	getServices: async (medicoId: string) =>
+	{
+		const response = await apiClient.get(`/medicos/${medicoId}/services`);
+		return response.data;
+	},
 	addService: async (medicoId: string, data: ServiceData) =>
 	{
 		const response = await apiClient.post(`/medicos/${medicoId}/services`, data);

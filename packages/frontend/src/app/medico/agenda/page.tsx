@@ -1,11 +1,12 @@
 'use client';
 import Cabecera from '@/components/agenda/Cabecera';
 import ModalDisponibilidad from '@/components/agenda/modal/ModalDisponibilidad';
+import { useUser } from '@/custom-hooks/useUser';
 import { useWindowSize } from '@/custom-hooks/useWindowSize';
 import { State } from '@/utils/State';
 import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
 import { ConfigProvider, notification, Spin } from 'antd';
-import { useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { DisponibilidadesClientWrapper } from '../../../components/agenda/clientWrapper';
 import ColumnaHorarios from '../../../components/agenda/columnas/ColumnaHorarios';
 import GrillaDias from '../../../components/agenda/columnas/GrillaDias';
@@ -25,8 +26,13 @@ export default function agenda()
 	const estadoModal = new State(useState(false));
 
 	const [notificacion, contextHolder] = notification.useNotification();
+	const { user, isLoaded } = useUser(); // TODO 404: Si no tiene la sesión iniciada
 
-	const disponibilidadesClient = new DisponibilidadesClientWrapper(estadoCargado, estadoDisponibilidades, notificacion);
+	const disponibilidadesClient = new DisponibilidadesClientWrapper(
+		estadoCargado,
+		estadoDisponibilidades,
+		notificacion
+	);
 
 	const estadoTelefono = new State(useState(false));
 	const tamanioVentana = useWindowSize();

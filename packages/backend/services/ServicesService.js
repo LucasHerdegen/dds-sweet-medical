@@ -22,6 +22,18 @@ export class ServicesService
 		this.especialidadRepository = especialidadRepository;
 	}
 
+	obtenerServices = async medicoId =>
+	{
+		const medico = await this.medicoRepository.getById(medicoId);
+
+		if (!medico)
+			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medicoId} no fue encontrado` };
+
+		const data = medico.obtenerServicios();
+
+		return { success: true, data };
+	};
+
 	createService = async (medicoId, postServiceSchema) =>
 	{
 		const medico = await this.medicoRepository.getById(medicoId);
