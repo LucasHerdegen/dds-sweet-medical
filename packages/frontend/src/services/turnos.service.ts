@@ -67,3 +67,14 @@ export async function getCriterios(tipo: string, pacienteId: string): Promise<Cr
 
 	return propertiesToExtract.flatMap(prop => listasBackend[prop] || []);
 }
+
+interface PropuestaPost{
+	fechaPropuesta: string,
+	usuario?: string
+}
+
+export async function proponerFecha(pacienteId: string, turnoId: string, body: PropuestaPost) {
+	const { data } = await apiClient.post(`/pacientes/${pacienteId}/turnos/${turnoId}/propuestas`, body);
+	
+	return data;
+}

@@ -1,8 +1,11 @@
 'use client';
 import Button from '@/components/ui/Button';
+import { Toast } from '@/components/ui/CustomToast';
 import IconTextItem from '@/components/ui/IconTextItem';
 import Popup from '@/components/ui/Popup';
 import TurnoCard from '@/components/ui/TurnoCard';
+import { useUser } from '@/custom-hooks/useUser';
+import { proponerFecha } from '@/services/turnos.service';
 import { Turno } from '@/utils/types/Turno';
 import { useRouter } from 'next/navigation';
 import { ReactNode, useEffect, useState } from 'react';
@@ -34,6 +37,9 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 		{}
 	});
 
+	const { user } = useUser();
+	const PACIENTE_ID = user.rolId ? user.rolId : '6a14a66c93c749b2b2e26630';
+
 	const router = useRouter();
 
 	const cerrarPopup = () =>
@@ -42,6 +48,27 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 			...prev,
 			open: false
 		}));
+	};
+
+	const agregarPropuesta = async () =>
+	{
+		const fechaPropuesta = new Date(fecha).toISOString();
+		try
+		{
+			const data = await proponerFecha(PACIENTE_ID, '6a067dc5a5b61603805a6d86', {
+				fechaPropuesta,
+				usuario: '6644f1e5e5e5e5e5e5e5e501' /* user.id */
+			});
+			console.log(data);
+			if (data.stat === 'success')
+				Toast.fire({ title: 'Propuesta añadida!', icon: 'success' });
+		} catch (error: any)
+		{
+			const data = error.response.data;
+
+			if(data.reason == 'CONFLICT')
+				Toast.fire({title: 'Tenés propuestas pendientes', icon: 'error'})
+		}
 	};
 
 	function formatearFecha(fechaISO: string): string
@@ -120,7 +147,9 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 									open: true,
 									title: '¿Proponer una nueva fecha?',
 									onConfirm: () =>
-									{}
+									{
+										agregarPropuesta();
+									}
 								})}
 						/>
 					</div>
