@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface PaginacionNotificacionProps
 {
 	paginaActual: number;
@@ -7,9 +5,7 @@ interface PaginacionNotificacionProps
 	onPageChange: (nuevaPagina: number) => void;
 }
 
-export const PaginacionNotificacion: React.FC<PaginacionNotificacionProps> = (
-	{ paginaActual, totalPaginas, onPageChange }
-) =>
+export default function PaginacionNotificacion({ paginaActual, totalPaginas, onPageChange }: PaginacionNotificacionProps)
 {
 	if (totalPaginas <= 1) return null;
 
@@ -37,4 +33,4 @@ export const PaginacionNotificacion: React.FC<PaginacionNotificacionProps> = (
 			</div>
 		</div>
 	);
-};
+}

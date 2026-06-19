@@ -1,4 +1,3 @@
-import React from 'react';
 import { Notificacion } from '../../utils/types/notificacion';
 
 interface TarjetaNotificacionProps
@@ -7,7 +6,7 @@ interface TarjetaNotificacionProps
 	onClick: () => void;
 }
 
-export const TarjetaNotificacion: React.FC<TarjetaNotificacionProps> = ({ notificacion, onClick }) =>
+export default function TarjetaNotificacion({ notificacion, onClick }: TarjetaNotificacionProps)
 {
 	const estiloFila = notificacion.leida ? 'bg-white text-gray-600' : 'bg-blue-50 font-bold text-gray-900';
 
@@ -31,7 +30,7 @@ export const TarjetaNotificacion: React.FC<TarjetaNotificacionProps> = ({ notifi
 				<span className='w-52 truncate'>{notificacion.remitente.nombreUsuario}</span>
 				<p className='truncate text-sm'>{notificacion.mensaje}</p>
 			</div>
-			<div className='text-xs text-gray-400 shrink-0'>{fechaFormateada}</div>
+			<div className='text-xs text-gray-400 whitespace-nowrap'>{fechaFormateada}</div>
 		</div>
 	);
-};
+}

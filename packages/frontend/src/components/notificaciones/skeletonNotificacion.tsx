@@ -1,11 +1,9 @@
-import React from 'react';
-
 interface SkeletonNotificacionProps
 {
 	cantidad?: number;
 }
 
-export const SkeletonNotificacion: React.FC<SkeletonNotificacionProps> = ({ cantidad = 10 }) =>
+export default function SkeletonNotificacion({ cantidad = 10 }: SkeletonNotificacionProps)
 {
 	const filas = Array.from({ length: cantidad });
 
@@ -21,4 +19,4 @@ export const SkeletonNotificacion: React.FC<SkeletonNotificacionProps> = ({ cant
 			))}
 		</div>
 	);
-};
+}

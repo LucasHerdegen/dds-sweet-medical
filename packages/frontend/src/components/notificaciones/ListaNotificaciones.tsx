@@ -1,6 +1,5 @@
-import React from 'react';
 import { Notificacion } from '../../utils/types/notificacion';
-import { TarjetaNotificacion } from './TarjetaNotificacion';
+import TarjetaNotificacion from './TarjetaNotificacion';
 
 interface ListaNotificacionesProps
 {
@@ -8,7 +7,7 @@ interface ListaNotificacionesProps
 	onNotificacionClick: (notificacion: Notificacion) => void;
 }
 
-export const ListaNotificaciones: React.FC<ListaNotificacionesProps> = ({ notificaciones, onNotificacionClick }) =>
+export default function ListaNotificaciones({ notificaciones, onNotificacionClick }: ListaNotificacionesProps)
 {
 	if (notificaciones.length === 0)
 	{
@@ -30,4 +29,4 @@ export const ListaNotificaciones: React.FC<ListaNotificacionesProps> = ({ notifi
 			))}
 		</div>
 	);
-};
+}

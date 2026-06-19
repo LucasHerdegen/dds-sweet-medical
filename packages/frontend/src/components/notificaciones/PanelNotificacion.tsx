@@ -1,5 +1,3 @@
-import React from 'react';
-
 interface PanelNotificacionProps
 {
 	filtroActual: 'todas' | 'leidas' | 'no-leidas';
@@ -14,7 +12,7 @@ interface PanelNotificacionProps
 	notificacionesNoLeidas: number;
 }
 
-export const PanelNotificacion: React.FC<PanelNotificacionProps> = ({
+export default function PanelNotificacion({
 	filtroActual,
 	onFiltroChange,
 	ordenActual,
@@ -25,7 +23,7 @@ export const PanelNotificacion: React.FC<PanelNotificacionProps> = ({
 	onLimiteChange,
 	onMarkAllAsRead,
 	notificacionesNoLeidas
-}) =>
+}: PanelNotificacionProps)
 {
 	return (
 		<div className='flex justify-between items-center p-4 bg-swiss border-b'>
@@ -117,4 +115,4 @@ export const PanelNotificacion: React.FC<PanelNotificacionProps> = ({
 			</div>
 		</div>
 	);
-};
+}

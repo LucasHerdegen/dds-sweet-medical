@@ -1,4 +1,3 @@
-import React from 'react';
 import { Notificacion } from '../../utils/types/notificacion';
 
 interface ModalNotificacionProps
@@ -8,7 +7,7 @@ interface ModalNotificacionProps
 	onMarkAsRead: (id: string) => Promise<void>;
 }
 
-export const ModalNotificacion: React.FC<ModalNotificacionProps> = ({ notificacion, onClose, onMarkAsRead }) =>
+export default function ModalNotificacion({ notificacion, onClose, onMarkAsRead }: ModalNotificacionProps)
 {
 	if (!notificacion) return null;
 
@@ -48,15 +47,14 @@ export const ModalNotificacion: React.FC<ModalNotificacionProps> = ({ notificaci
 					{!notificacion.leida && (
 						<button
 							onClick={() => onMarkAsRead(notificacion.id)}
-							className='bg-swiss text-white text-xs hover:text-gray-500 font-bold px-4 py-2 rounded transition-colors cursor-pointer'
+							className='bg-swiss text-white text-xs hover:bg-swiss/80 px-4 py-2 rounded font-medium transition-colors cursor-pointer'
 						>
 							Marcar como leída
 						</button>
 					)}
-
 					<button
 						onClick={onClose}
-						className='bg-gray-100 text-gray-700 border border-gray-200 text-xs hover:bg-gray-200 hover:text-gray-900 font-bold px-4 py-2 rounded transition-colors cursor-pointer'
+						className='bg-gray-100 text-gray-700 text-xs hover:bg-gray-200 px-4 py-2 rounded font-medium transition-colors cursor-pointer'
 					>
 						Cerrar
 					</button>
@@ -64,4 +62,4 @@ export const ModalNotificacion: React.FC<ModalNotificacionProps> = ({ notificaci
 			</div>
 		</div>
 	);
-};
+}
