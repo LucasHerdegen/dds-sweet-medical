@@ -13,6 +13,8 @@ import { NotificationInstance } from 'antd/es/notification/interface';
 
 export class DisponibilidadesClientWrapper
 {
+	public medicoId : string = "";
+
 	constructor(
 		private estadoCarga: State<boolean>,
 		private estadoDisponibilidades: State<DisponibilidadHoraria[]>,
@@ -20,15 +22,21 @@ export class DisponibilidadesClientWrapper
 	)
 	{
 	}
+	
+	public setMedicoId(id : string) 
+	{
+		this.medicoId = id; 
+	}
+
 
 	public cargar()
 	{
-		this.callClient(obtenerDisponibilidades);
+		this.callClient(() => obtenerDisponibilidades(this.medicoId));
 	}
 
 	public remover(disponibilidad: DisponibilidadHoraria)
 	{
-		this.callClient(() => eliminarDisponibilidad(disponibilidad));
+		this.callClient(() => eliminarDisponibilidad(this.medicoId, disponibilidad));
 	}
 
 	public guardar(disponibilidadHoraria: DisponibilidadHoraria, estadoModal: State<boolean>)
@@ -36,7 +44,7 @@ export class DisponibilidadesClientWrapper
 		estadoModal.setValor(false);
 
 		const operacion = disponibilidadHoraria.id === '' ? definirDisponibilidad : modificarDisponibilidad;
-		this.callClient(() => operacion(disponibilidadHoraria), () => estadoModal.setValor(true));
+		this.callClient(() => operacion(this.medicoId, disponibilidadHoraria), () => estadoModal.setValor(true));
 	}
 
 	private async callClient(

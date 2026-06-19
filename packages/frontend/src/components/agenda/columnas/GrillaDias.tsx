@@ -3,8 +3,8 @@ import { State } from '@/utils/State';
 import { DiaSemana, DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
 import DropDown from '../basicos/DropDown';
-import { DisponibilidadesClientWrapper } from '../clientWrapper';
 import TarjetaDisponibilidad from '../tarjetaDisponibilidad/TarjetaDisponibilidad';
+import { DisponibilidadesClientWrapper } from '../wrappers/DIsponibilidadesClientWrapper';
 import ColumnaDia from './ColumnaDia';
 
 interface GrillaDiasProps
@@ -28,6 +28,7 @@ function GrillaDias(
 {
 	useEffect(() =>
 	{
+
 		disponibilidadesClient.cargar();
 	}, []);
 

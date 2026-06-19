@@ -3,13 +3,13 @@ import disponibilidadRoute from './DisponibilidadRoutes.js';
 import medicosRouter from './medicosRoutes.js';
 import medicoTurnoRouter from './medicoTurnoRoutes.js';
 import notificacionRouter from './notificacionRoutes.js';
+import obraSocialRouter from './obraSocialRoutes.js';
 import pacientesRouter from './pacientesRoutes.js';
 import sedeRouter from './SedesRoutes.js';
 import serviceRouter from './servicesRoutes.js';
 import turnoRouter from './turnoRoutes.js';
 import usersRouter from './usersRoutes.js';
 import usuarioNotificacionRouter from './usuarioNotificacionRoutes.js';
-import obraSocialRouter from './obraSocialRoutes.js';
 
 const router = express.Router();
 
@@ -25,7 +25,7 @@ router.use('/api/notificaciones', notificacionRouter);
 
 router.use('/api/medicos/:id/disponibilidades', disponibilidadRoute);
 
-router.use('/api/medicos/:id/sedes', sedeRouter);
+router.use('/api/sedes', sedeRouter);
 
 router.use('/api/pacientes/:id/turnos', turnoRouter);
 

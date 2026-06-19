@@ -1,17 +1,20 @@
 'use client';
 import { AppError } from '@/errors/base.errors';
 import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
+import { apiClient } from '@/utils/clients/apiClient';
 
 let id = 0;
 let disponibilidadesMock: DisponibilidadHoraria[] = [];
 const timeoutMock: number = 2000;
 
-export async function obtenerDisponibilidades(): Promise<DisponibilidadHoraria[]>
+export async function obtenerDisponibilidades(medicoId : string): Promise<DisponibilidadHoraria[]>
 {
-	return new Promise(resolve => setTimeout(() => resolve(disponibilidadesMock), timeoutMock));
+	const request = await apiClient.get(`/medicos/${medicoId}/disponibilidades`)
+
+	return request.data.disponibilidades; 
 }
 
-export async function definirDisponibilidad(disponibildiadHoraria: DisponibilidadHoraria): Promise<DisponibilidadHoraria[]>
+export async function definirDisponibilidad(medicoId: string, disponibildiadHoraria: DisponibilidadHoraria): Promise<DisponibilidadHoraria[]>
 {
 	return new Promise(resolve =>
 		setTimeout(() =>
@@ -24,7 +27,7 @@ export async function definirDisponibilidad(disponibildiadHoraria: Disponibilida
 	);
 }
 
-export async function modificarDisponibilidad(disponibildiadHoraria: DisponibilidadHoraria): Promise<DisponibilidadHoraria[]>
+export async function modificarDisponibilidad(medicoId: string, disponibildiadHoraria: DisponibilidadHoraria): Promise<DisponibilidadHoraria[]>
 {
 	return new Promise(resolve =>
 		setTimeout(() =>
@@ -41,7 +44,7 @@ export async function modificarDisponibilidad(disponibildiadHoraria: Disponibili
 	);
 }
 
-export async function eliminarDisponibilidad(disponibildiadHoraria: DisponibilidadHoraria): Promise<DisponibilidadHoraria[]>
+export async function eliminarDisponibilidad(medicoId : string, disponibildiadHoraria: DisponibilidadHoraria): Promise<DisponibilidadHoraria[]>
 {
 	return new Promise(resolve =>
 		setTimeout(() =>

@@ -7,12 +7,13 @@ import { HORARIOS } from '@/utils/gestionHorarios';
 import { State } from '@/utils/State';
 import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
 import { Sede } from '@/utils/types/Sede';
+import { User } from '@/utils/types/User';
 import { AppstoreOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import { Modal } from 'antd';
 import { Select } from 'antd';
 import { NotificationInstance } from 'antd/es/notification/interface';
 import { useEffect, useState } from 'react';
-import type { DisponibilidadesClientWrapper } from '../clientWrapper';
+import type { DisponibilidadesClientWrapper } from '../wrappers/DIsponibilidadesClientWrapper';
 import ModalAdevertenciaSedes from './ModalAdvertenciaSedes';
 import ModalErrorDeSolapamiento, { existeErrorDeSolapamiento } from './ModalErrorDeSolapamiento';
 import ModalItem from './ModalItem';
@@ -21,6 +22,7 @@ import SelectLabel from './SelectLabel';
 
 interface ModalProps
 {
+	user: User;
 	estadoModal: State<boolean>;
 	estadoDisponibilidades: State<DisponibilidadHoraria[]>;
 	estadoNuevaDisponibilidad: State<DisponibilidadHoraria>;
@@ -29,7 +31,8 @@ interface ModalProps
 }
 
 function ModalDisponibilidad(
-	{ estadoModal, estadoDisponibilidades, estadoNuevaDisponibilidad, notificacion, disponibilidadesClient }: ModalProps
+	{ user, estadoModal, estadoDisponibilidades, estadoNuevaDisponibilidad, notificacion, disponibilidadesClient }:
+		ModalProps
 )
 {
 	const estadoMontado = new State(useState(false));

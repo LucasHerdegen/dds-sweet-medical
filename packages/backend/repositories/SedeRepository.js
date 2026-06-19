@@ -15,6 +15,12 @@ export class SedeRepository
 		this.modeloSede = modeloSede;
 	}
 
+	getSedes = async () =>
+	{
+		const sedes = await this.modeloSede.find().exec();
+
+		return sedes.map(SedeMapper.toDomain);
+	};
 	/**
 	 * @param { string } id
 	 * @returns

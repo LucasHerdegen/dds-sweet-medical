@@ -13,9 +13,7 @@ export class SedeController
 	{
 		try
 		{
-			const id = req.params.id;
-
-			const respuestaSedes = await this.sedeService.getSedes(id);
+			const respuestaSedes = await this.sedeService.getSedes();
 
 			if (!respuestaSedes.success)
 				return res.status(errorStatusCodes[respuestaSedes.reason]).json(respuestaSedes.message);
