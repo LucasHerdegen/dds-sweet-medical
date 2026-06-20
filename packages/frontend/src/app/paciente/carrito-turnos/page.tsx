@@ -1,10 +1,10 @@
 'use client';
 
+import CarritoCard from '@/components/carrito/CarritoItem';
+import ResumenReserva from '@/components/carrito/ResumenReserva';
 import Button from '@/components/ui/Button';
-import CarritoCard from '@/components/ui/CarritoItem';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Popup from '@/components/ui/Popup';
-import ResumenReserva from '@/components/ui/ResumenReserva';
 import { useCarrito } from '@/custom-hooks/useCarrito';
 import { ReservaTurno, Turno } from '@/utils/types/Turno';
 import { ReactNode, useEffect, useState } from 'react';

@@ -2,6 +2,7 @@
 import Button from '@/components/ui/Button';
 import { Toast } from '@/components/ui/CustomToast';
 import IconTextItem from '@/components/ui/IconTextItem';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Popup from '@/components/ui/Popup';
 import TurnoCard from '@/components/ui/TurnoCard';
 import { useUser } from '@/custom-hooks/useUser';
@@ -38,7 +39,6 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 	});
 
 	const { user } = useUser();
-	const PACIENTE_ID = user.rolId ? user.rolId : '6a14a66c93c749b2b2e26630';
 
 	const router = useRouter();
 
@@ -55,9 +55,9 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 		const fechaPropuesta = new Date(fecha).toISOString();
 		try
 		{
-			const data = await proponerFecha(PACIENTE_ID, '6a067dc5a5b61603805a6d86', {
+			const data = await proponerFecha(user.rolId || 'N/A', '6a067dc5a5b61603805a6d86', {
 				fechaPropuesta,
-				usuario: '6644f1e5e5e5e5e5e5e5e501' /* user.id */
+				usuario: user.id
 			});
 			console.log(data);
 			if (data.stat === 'success')
@@ -66,8 +66,8 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 		{
 			const data = error.response.data;
 
-			if(data.reason == 'CONFLICT')
-				Toast.fire({title: 'Tenés propuestas pendientes', icon: 'error'})
+			if (data.reason == 'CONFLICT')
+				Toast.fire({ title: 'Tenés propuestas pendientes', icon: 'error' });
 		}
 	};
 

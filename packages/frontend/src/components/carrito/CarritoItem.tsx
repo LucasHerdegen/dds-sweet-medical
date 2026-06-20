@@ -2,9 +2,9 @@ import { useCarrito } from '@/custom-hooks/useCarrito';
 import { Turno } from '@/utils/types/Turno';
 import { Dispatch, SetStateAction, useState } from 'react';
 import { RiCloseCircleFill } from 'react-icons/ri';
-import Button from './Button';
-import Popup from './Popup';
-import TurnoCard from './TurnoCard';
+import Button from '../ui/Button';
+import Popup from '../ui/Popup';
+import TurnoCard from '../ui/TurnoCard';
 
 interface Props
 {
