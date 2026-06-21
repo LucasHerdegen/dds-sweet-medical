@@ -1,5 +1,5 @@
 import { apiClient } from '@/utils/clients/apiClient';
-import { BusquedaTurnosResponse, ReservarTurnoResponse } from '@/utils/types/Turno';
+import { BusquedaTurnosResponse, getTurnoResponse, ReservarTurnoResponse } from '@/utils/types/Turno';
 
 export async function buscarTurnosPorCriterio(
 	pacienteId: string,
@@ -36,12 +36,18 @@ export async function reservarTurno(
 	turnoId: string
 ): Promise<ReservarTurnoResponse>
 {
-	await new Promise(resolve => setTimeout(resolve, 4000));
+	const { data } = await apiClient.post(`/pacientes/${pacienteId}/turnos/${turnoId}`);
 
-	return {
-		success: Math.random() < 0.5,
-		data: null
-	};
+	return data;
+}
+
+export async function getTurno(
+	pacienteId: string,
+	turnoId: string
+): Promise<getTurnoResponse>
+{
+	const { data } = await apiClient.get(`/pacientes/${pacienteId}/turnos/${turnoId}`);
+	return data;
 }
 
 export interface CriterioOption
@@ -68,13 +74,15 @@ export async function getCriterios(tipo: string, pacienteId: string): Promise<Cr
 	return propertiesToExtract.flatMap(prop => listasBackend[prop] || []);
 }
 
-interface PropuestaPost{
-	fechaPropuesta: string,
-	usuario?: string
+interface PropuestaPost
+{
+	fechaPropuesta: string;
+	usuario?: string;
 }
 
-export async function proponerFecha(pacienteId: string, turnoId: string, body: PropuestaPost) {
+export async function proponerFecha(pacienteId: string, turnoId: string, body: PropuestaPost)
+{
 	const { data } = await apiClient.post(`/pacientes/${pacienteId}/turnos/${turnoId}/propuestas`, body);
-	
+
 	return data;
 }

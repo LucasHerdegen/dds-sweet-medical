@@ -1,4 +1,5 @@
 import { success } from 'zod';
+import { NivelCobertura } from '../models/coberturas/NivelCobertura.js';
 import { Plan } from '../models/coberturas/Plan.js';
 import { FactoryNotificacion } from '../models/notificaciones/FactoryNotificacion.js';
 import { TraductorFacade } from '../models/notificaciones/TraductorFacade.js';
@@ -168,7 +169,7 @@ export class TurnoService
 			return { success: false, reason: 'CONFLICT', message: `El turno con id ${turno.id} ya fue reservado` };
 		}
 
-		turno.costo = paciente.plan.calcularCostoFinal(turno);
+		this.aplicarCobertura(turno, paciente);
 
 		turno.actualizarEstado(EstadoTurno.RESERVADO, paciente.usuario, 'Reserva confirmada');
 
@@ -220,10 +221,19 @@ export class TurnoService
 	{
 		const turno = await this.turnoRepository.getTurno(idTurno);
 
-		if (!turno || !this.validarTurnoPertenecePaciente(turno, idPaciente))
+		if (!turno)
+		{
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
+		}
+
+		if (turno.estado !== EstadoTurno.DISPONIBLE && !this.validarTurnoPertenecePaciente(turno, idPaciente))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
 
-		return { success: true, data: turno.historialEstados };
+		const paciente = await this.pacienteRepository.getById(idPaciente);
+
+		this.aplicarCobertura(turno, paciente);
+
+		return { success: true, data: turno };
 	}
 
 	async obtenerTodos(filtros = {})
@@ -247,14 +257,16 @@ export class TurnoService
 		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorCriterio(
 			criterio,
 			numeroDePagina,
-			cantidadPorPagina,
-			pacienteId
+			cantidadPorPagina
 		);
 		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
 		if (totalTurnos == 0)
 		{
 			this.throwError(`No se han encontrado turnos para el criterio ${criterio}`, 404);
 		}
+
+		const paciente = await this.pacienteRepository.getById(pacienteId);
+		turnos.forEach(turno => this.aplicarCobertura(turno, paciente));
 		return {
 			turnos,
 			numeroDePagina,
@@ -280,8 +292,7 @@ export class TurnoService
 			inicio,
 			fin,
 			numeroDePagina,
-			cantidadPorPagina,
-			pacienteId
+			cantidadPorPagina
 		);
 
 		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
@@ -290,6 +301,9 @@ export class TurnoService
 		{
 			this.throwError(`No se han encontrado turnos en el rango de fechas ${inicio} a ${fin}.`, 404);
 		}
+
+		const paciente = await this.pacienteRepository.getById(pacienteId);
+		turnos.forEach(turno => this.aplicarCobertura(turno, paciente));
 
 		return {
 			turnos,
@@ -431,5 +445,32 @@ export class TurnoService
 		const data = await this.turnoRepository.obtenerPorCriterio({ paciente: paciente.id });
 
 		return { success: true, data };
+	}
+
+	calcularCosto(nivelCobertura, costoBase)
+	{
+		let costoFinal;
+		switch (nivelCobertura)
+		{
+			case NivelCobertura.TOTAL:
+				costoFinal = 0;
+				break;
+			case NivelCobertura.PARCIAL:
+				costoFinal = costoBase * 0.5;
+				break;
+			case NivelCobertura.NO_CUBIERTA:
+				costoFinal = costoBase;
+				break;
+		}
+
+		return costoFinal;
+	}
+
+	aplicarCobertura(turno, paciente)
+	{
+		const servicio = turno.practica ?? turno.especialidad;
+		const nivelCobertura = paciente.plan.obtenerCobertura(servicio);
+		turno.nivelCobertura = nivelCobertura;
+		turno.costo = this.calcularCosto(nivelCobertura, turno.costoBase);
 	}
 }

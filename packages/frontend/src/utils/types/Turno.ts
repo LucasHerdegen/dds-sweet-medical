@@ -12,6 +12,7 @@ export interface Turno
 	costo: number;
 	nivelCobertura: NivelCobertura;
 	propuestasFecha: PropuestaFecha[];
+	costoBase: number;
 }
 
 export interface Medico
@@ -51,7 +52,7 @@ interface Practica
 	costo: number;
 }
 
-export type NivelCobertura = 'total' | 'parcial' | 'noCubierta';
+export type NivelCobertura = 'total' | 'parcial' | 'no_cubierta';
 
 export type Estado = 'disponible' | 'reservado' | 'confirmado' | 'cancelado' | 'realizado';
 
@@ -116,4 +117,10 @@ export interface ReservarTurnoResponse
 {
 	success: boolean;
 	data: Turno | null;
+}
+
+export interface getTurnoResponse
+{
+	success: boolean;
+	data: Turno;
 }

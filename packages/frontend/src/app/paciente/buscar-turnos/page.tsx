@@ -7,12 +7,11 @@ import TurnoList from '@/components/ui/ListaTurnos';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Pagination from '@/components/ui/Paginacion';
 import SearchBar from '@/components/ui/SearchBar';
+import { useUser } from '@/custom-hooks/useUser';
 import type { Turno } from '@/utils/types/Turno';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { buscarTurnosPorCriterio, buscarTurnosPorPeriodo } from '../../../services/turnos.service';
-import { useUser } from '@/custom-hooks/useUser';
-
 
 type SearchMode = 'criterio' | 'periodo';
 
@@ -283,7 +282,10 @@ export default function BuscarTurnosPage()
 								</select>
 							</div>
 						</div>
-						<TurnoList turnos={getSortedTurnos()} />
+						<TurnoList
+							turnos={getSortedTurnos()}
+							onTurnoClick={turno => router.push('/paciente/reservar-turno/' + turno.id)}
+						/>
 						<Pagination
 							currentPage={page}
 							totalPages={totalPages}

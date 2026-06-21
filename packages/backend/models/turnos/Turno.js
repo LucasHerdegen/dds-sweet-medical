@@ -18,7 +18,9 @@ export class Turno
 	/** @type {CambioEstadoTurno[]} */ historialEstados;
 	/** @type {Especialidad} */ especialidad;
 	/** @type {number} */ costo;
+	/** @type {number} */ costoBase;
 	/** @type {PropuestaFechaTurno[]} */ propuestasFecha;
+	/** @type {NivelCobertura} */ nivelCobertura;
 
 	constructor({ medico, fechaHora, sede, servicio })
 	{
@@ -34,11 +36,13 @@ export class Turno
 		if (servicio instanceof Especialidad)
 		{
 			this.especialidad = servicio;
+			this.costoBase = servicio.costo;
 			this.costo = servicio.costo;
 		}
 		if (servicio instanceof Practica)
 		{
 			this.practica = servicio;
+			this.costoBase = servicio.costo;
 			this.costo = servicio.costo;
 		}
 
@@ -126,16 +130,5 @@ export class Turno
 		const diferencia = this.fechaHora.getTime() - ahora.getTime();
 
 		return diferencia < unaHoraEnMs;
-	}
-
-	calcularCosto(cobertura)
-	{
-		if (cobertura == 'total')
-		{
-			this.costo = 0;
-		} else if (cobertura == 'parcial')
-		{
-			this.costo = this.practica.costo * 0.5;
-		}
 	}
 }

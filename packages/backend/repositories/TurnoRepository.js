@@ -78,7 +78,7 @@ export class TurnoRepository
 		};
 	};
 
-	obtenerPorCriterio = async (criterio, numeroDePagina = 1, cantidadPorPagina = 10, pacienteId) =>
+	obtenerPorCriterio = async (criterio, numeroDePagina = 1, cantidadPorPagina = 10) =>
 	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 		const fechaActual = new Date();
@@ -141,24 +141,9 @@ export class TurnoRepository
 			.limit(cantidadPorPagina)
 			.lean();
 
-		const paciente = await this.pacienteRepository.getById(pacienteId);
-		if (!paciente)
-		{
-			const error = new Error('Paciente no encontrado');
-			error.status = 404; 
-			throw error;
-		}
-
-		if (paciente.obraSocial.planes[0].coberturaEspecialidad == undefined)
-		{
-			var cobertura = paciente.obraSocial.planes[0].coberturaPractica;
-		} else
-			cobertura = paciente.obraSocial.planes[0].coberturaEspecialidad;
-
 		const totalTurnos = await this.turnoModel.countDocuments(criterioMongo);
 
 		const turnos = turnosMongo.map(doc => TurnoMapper.toDomain(doc));
-		turnos.map(t => t.calcularCosto(cobertura));
 
 		return {
 			turnos: turnos,
@@ -166,7 +151,7 @@ export class TurnoRepository
 		};
 	};
 
-	obtenerPorRangoDeFechas = async (inicio, fin, numeroDePagina = 1, cantidadPorPagina = 10, pacienteId) =>
+	obtenerPorRangoDeFechas = async (inicio, fin, numeroDePagina = 1, cantidadPorPagina = 10) =>
 	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 
@@ -194,19 +179,7 @@ export class TurnoRepository
 			.limit(cantidadPorPagina)
 			.lean();
 
-		const paciente = await this.pacienteRepository.getById(pacienteId);
-
-		if (!paciente)
-			throw new Error('Paciente no encontrado');
-
-		if (paciente.obraSocial.planes[0].coberturaEspecialidad == undefined)
-		{
-			var cobertura = paciente.obraSocial.planes[0].coberturaPractica;
-		} else
-			cobertura = paciente.obraSocial.planes[0].coberturaEspecialidad;
-
 		const turnos = turnosMongo.map(doc => TurnoMapper.toDomain(doc));
-		turnos.map(t => t.calcularCosto(cobertura));
 
 		const totalTurnos = await this.turnoModel.countDocuments({
 			fechaHora: { $gte: inicio, $lte: fin },

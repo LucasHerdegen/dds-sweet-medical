@@ -15,20 +15,18 @@ export class Plan
 		this.coberturasPractica = [];
 	}
 
-	obtenerCobertura(cobertura)
+	obtenerCobertura(servicio)
 	{
-		if (!(cobertura instanceof Practica) || (cobertura instanceof Especialidad))
-			throw new Error('Se esperaba una instancia de Practica o Especialidad');
+		const coberturaEsp = this.coberturasEspecialidad.find(c => c.especialidad.toString() === servicio.id.toString());
 
-		let laCobertura;
-		if (cobertura instanceof CoberturaEspecialidad)
+		const coberturaPrac = this.coberturasPractica.find(c => c.practica.toString() === servicio.id.toString());
+
+		if (!coberturaPrac && !coberturaEsp)
 		{
-			laCobertura = this.coberturasEspecialidad.find(c => c.id === cobertura.id);
-		} else
-		{
-			laCobertura = this.coberturasPractica.find(c => c.id === cobertura.id);
+			return NivelCobertura.NO_CUBIERTA;
 		}
-		return laCobertura ? laCobertura.nivel : undefined;
+
+		return coberturaEsp ? coberturaEsp.nivel : coberturaPrac.nivel;
 	}
 
 	validacion(nombre, coberturasEspecialidad, coberturasPractica)
@@ -40,31 +38,5 @@ export class Plan
 		{
 			throw new Error('Parametros invalidos a la hora de construir una instacia de Plan');
 		}
-	}
-
-	calcularCostoFinal(turno)
-	{
-		const nivelCobertura = this.obtenerCobertura(turno.practica);
-		const costoBase = turno.costo;
-		return this.criterioDeCobertura(nivelCobertura, costoBase);
-	}
-
-	criterioDeCobertura(nivelCobertura, costoBase)
-	{
-		let costoFinal;
-		switch (nivelCobertura)
-		{
-			case NivelCobertura.TOTAL:
-				costoFinal = 0;
-				break;
-			case NivelCobertura.PARCIAL:
-				costoFinal = costoBase * 0.5;
-				break;
-			case NivelCobertura.NO_CUBIERTA:
-				costoFinal = costoBase;
-				break;
-		}
-
-		return costoFinal;
 	}
 }
