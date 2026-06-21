@@ -18,7 +18,7 @@ type SearchMode = 'criterio' | 'periodo';
 export default function BuscarTurnosPage()
 {
 	const { user } = useUser();
-	const PACIENTE_ID = user?.rolId;
+	const PACIENTE_ID = user?.rolId || '';
 	const router = useRouter();
 	const pathname = usePathname();
 	const searchParams = useSearchParams();

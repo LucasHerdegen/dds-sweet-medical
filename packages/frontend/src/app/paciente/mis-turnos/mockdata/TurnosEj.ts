@@ -5,6 +5,7 @@ export const turnosEj: Turno[] = [
 		id: 'turno-001',
 		fechaHora: '2026-10-25T22:00:00Z',
 		estado: 'confirmado',
+		costoBase: 10000,
 		costo: 10000,
 		nivelCobertura: 'total',
 		propuestasFecha: [{
@@ -97,6 +98,7 @@ export const turnosEj: Turno[] = [
 		id: 'turno-002',
 		fechaHora: '2026-11-10T14:30:00Z',
 		estado: 'cancelado',
+		costoBase: 15000,
 		costo: 15000,
 		nivelCobertura: 'parcial',
 		propuestasFecha: [],
@@ -176,8 +178,9 @@ export const turnosEj: Turno[] = [
 		id: 'turno-003',
 		fechaHora: '2026-12-05T10:00:00Z',
 		estado: 'realizado',
+		costoBase: 8000,
 		costo: 8000,
-		nivelCobertura: 'noCubierta',
+		nivelCobertura: 'no_cubierta',
 		propuestasFecha: [],
 
 		// --- DATOS DEL MÉDICO ---

@@ -1,4 +1,6 @@
 import { medicosService } from '@/services/medicos.service';
+import { obtenerSedes } from '@/services/sedes.service';
+import { Sede } from '@/utils/types/Sede';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -36,6 +38,7 @@ export function useRegistroMedico()
 	const [loading, setIsLoading] = useState<boolean>(false);
 	const [error, setError] = useState<string | null>(null);
 	const [success, setSuccess] = useState<boolean>(false);
+	const [sedesList, setSedesList] = useState<Sede[]>([]);
 	const router = useRouter();
 	const { user, isLoaded } = useUser();
 
@@ -44,6 +47,18 @@ export function useRegistroMedico()
 		if (isLoaded && user.logged)
 			router.push('/dashboard');
 	}, [isLoaded, user.logged, router]);
+
+	useEffect(() => {
+		const fetchSedes = async () => {
+			try {
+				const sedes = await obtenerSedes();
+				setSedesList(sedes);
+			} catch (error) {
+				console.error('Error al obtener sedes:', error);
+			}
+		};
+		fetchSedes();
+	}, []);
 
 	const {
 		register,
@@ -106,6 +121,7 @@ export function useRegistroMedico()
 		success,
 		onSubmit,
 		especialidadesArray,
-		practicasArray
+		practicasArray,
+		sedesList
 	};
 }

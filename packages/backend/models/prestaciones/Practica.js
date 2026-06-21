@@ -18,7 +18,7 @@ export class Practica
 	duracionEnMins;
 
 	/** @type {number} */
-	costo;
+	costoConsulta;
 
 	/**
 	 * @param {string} codigo
@@ -33,7 +33,7 @@ export class Practica
 		this.codigo = codigo;
 		this.nombre = nombre;
 		this.duracionEnMins = duracionEnMins;
-		this.costo = costoConsulta;
+		this.costoConsulta = costoConsulta;
 	}
 
 	validate(codigo, nombre, duracionEnMins, costo)

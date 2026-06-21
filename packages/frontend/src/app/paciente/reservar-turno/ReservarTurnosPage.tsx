@@ -7,7 +7,6 @@ import { formatearCosto } from '@/components/ui/TurnoCard';
 import { useCarrito } from '@/custom-hooks/useCarrito';
 import { useUser } from '@/custom-hooks/useUser';
 import { getTurno } from '@/services/turnos.service';
-import { NivelCobertura } from '@/utils/types/Turno';
 import { Turno } from '@/utils/types/Turno';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -19,7 +18,7 @@ export default function ReservarTurnoPage({ id }: { id: string; })
 	const { user } = useUser();
 	const [turno, setTurno] = useState<Turno | null>(null);
 
-	const PACIENTE_ID = user.rolId;
+	const PACIENTE_ID = user.rolId || '';
 	const idReservado = id;
 
 	useEffect(() =>

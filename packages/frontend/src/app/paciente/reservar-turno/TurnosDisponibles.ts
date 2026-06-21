@@ -4,6 +4,7 @@ export const TurnosDisponibles: Turno[] = [
 		id: 'turno01',
 		fechaHora: '2026-10-26T09:00:00Z', // 9:00 AM
 		estado: 'disponible',
+		costoBase: 10000,
 		costo: 10000,
 		nivelCobertura: 'total',
 		propuestasFecha: [],
@@ -61,6 +62,7 @@ export const TurnosDisponibles: Turno[] = [
 		id: 'turno02',
 		fechaHora: '2026-10-26T09:30:00Z', // 9:30 AM (El siguiente turno del Dr. Bob)
 		estado: 'disponible',
+		costoBase: 10000,
 		costo: 10000,
 		nivelCobertura: 'parcial',
 		medico: {
@@ -104,8 +106,9 @@ export const TurnosDisponibles: Turno[] = [
 		id: 'turno03',
 		fechaHora: '2026-10-27T14:00:00Z', // 2:00 PM (Otro día, otro médico)
 		estado: 'disponible',
+		costoBase: 15000,
 		costo: 15000,
-		nivelCobertura: 'noCubierta',
+		nivelCobertura: 'no_cubierta',
 		medico: {
 			id: 'med-002',
 			matricula: 'MN-54321',

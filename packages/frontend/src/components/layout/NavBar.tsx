@@ -27,8 +27,8 @@ export default function Navbar()
 							/>
 						</Link>
 					</div>
-					<div className='hidden md:block'>
-						<div className='ml-10 flex items-baseline space-x-4'>
+					<div className='overflow-x-auto'>
+						<div className='ml-10 flex items-baseline space-x-4 whitespace-nowrap'>
 							<NavLink condition={true} href='/' text='Inicio' />
 
 							<NavLink condition={!user.logged} href='/about' text='Sobre nuestro trabajo' />

@@ -17,7 +17,7 @@ export const useServiciosMedico = () =>
 
 	const fetchMedico = useCallback(async () =>
 	{
-		if (!user.logged || !user.id) return;
+		if (!user.logged || !user.rolId) return;
 
 		setLoading(true);
 		setError(null);
@@ -35,7 +35,7 @@ export const useServiciosMedico = () =>
 				return;
 			}
 
-			const responseData = await medicosService.getById(user.id);
+			const responseData = await medicosService.getById(user.rolId);
 			if (!responseData.success)
 			{
 				setError(responseData.reason || 'Error al obtener datos del médico');
@@ -54,7 +54,7 @@ export const useServiciosMedico = () =>
 				setLoading(false);
 			}
 		}
-	}, [user.id, user.logged, user.username]);
+	}, [user.rolId, user.logged, user.username]);
 
 	useEffect(() =>
 	{
@@ -91,7 +91,7 @@ export const useServiciosMedico = () =>
 
 		try
 		{
-			await servicesService.addService(user.id!, data);
+			await servicesService.addService(user.rolId!, data);
 			await fetchMedico();
 			return { success: true };
 		} catch (err)
@@ -118,7 +118,7 @@ export const useServiciosMedico = () =>
 
 		try
 		{
-			await servicesService.deleteService(user.id!, serviceId, tipo);
+			await servicesService.deleteService(user.rolId!, serviceId, tipo);
 			await fetchMedico();
 			return { success: true };
 		} catch (err: unknown)

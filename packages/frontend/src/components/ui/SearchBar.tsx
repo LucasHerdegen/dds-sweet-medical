@@ -14,7 +14,7 @@ export default function SearchBar({ onSearch, loading = false }: Props)
 {
 	const [tipo, setTipo] = useState<string>('');
 	const { user } = useUser();
-	const PACIENTE_ID = user?.rolId;
+	const PACIENTE_ID = user?.rolId || '';
 
 	const [opciones, setOpciones] = useState<CriterioOption[]>([]);
 	const [isLoadingOpciones, setIsLoadingOpciones] = useState(false);

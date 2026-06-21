@@ -6,7 +6,7 @@ import { Rol, User } from '../utils/types/User';
 
 type UserContextType = {
 	user: User;
-	login: (rol: Rol, username: string, id: string) => void;
+	login: (rol: Rol, username: string, id: string, rolId: string) => void;
 	logout: () => void;
 	setUser: React.Dispatch<React.SetStateAction<User>>;
 	isLoaded: boolean;
