@@ -1,5 +1,6 @@
 'use client';
 
+import { useUser } from '@/custom-hooks/useUser';
 import { Notificacion } from '@/utils/types/notificacion';
 import { useCallback, useEffect, useState } from 'react';
 import ListaNotificaciones from '../../components/notificaciones/ListaNotificaciones';
@@ -9,10 +10,10 @@ import PanelNotificacion from '../../components/notificaciones/PanelNotificacion
 import SkeletonNotificacion from '../../components/notificaciones/skeletonNotificacion';
 import { getNotifications, markAllNotificationsAsRead, markNotificationAsRead } from '../../services/notificacion.service';
 
-const USER_ID = '66461a2b8f1a2c3d4e5f6011';
-
 export default function NotificacionesPage()
 {
+	const { user } = useUser();
+	const USER_ID = user?.id || '';
 	const [notificaciones, setNotificaciones] = useState<Notificacion[]>([]);
 	const [loading, setLoading] = useState<boolean>(true);
 	const [totalPaginas, setTotalPaginas] = useState<number>(1);
@@ -26,6 +27,12 @@ export default function NotificacionesPage()
 
 	const cargarNotificaciones = useCallback(async () =>
 	{
+		if (!USER_ID)
+		{
+			setLoading(false);
+			return;
+		}
+
 		try
 		{
 			setLoading(true);
@@ -35,7 +42,14 @@ export default function NotificacionesPage()
 
 			const sortParam = ordenActual === 'recientes' ? 'desc' : 'asc';
 
-			const resultado = await getNotifications(USER_ID, leidaParam, paginaActual, limitePorPagina, sortParam);
+			const resultado = await getNotifications(
+				USER_ID,
+				leidaParam,
+				paginaActual,
+				limitePorPagina,
+				sortParam,
+				busqueda
+			);
 
 			if (resultado.success)
 			{
@@ -52,7 +66,7 @@ export default function NotificacionesPage()
 		{
 			setLoading(false);
 		}
-	}, [paginaActual, filtroActual, ordenActual, limitePorPagina]);
+	}, [USER_ID, paginaActual, filtroActual, ordenActual, limitePorPagina, busqueda]);
 
 	useEffect(() =>
 	{
@@ -75,6 +89,8 @@ export default function NotificacionesPage()
 
 	const handleMarkAsRead = async (id: string) =>
 	{
+		if (!USER_ID) return;
+
 		try
 		{
 			const resultado = await markNotificationAsRead(id);
@@ -94,19 +110,10 @@ export default function NotificacionesPage()
 		}
 	};
 
-	const notificacionesFiltradas = notificaciones.filter(noti =>
-	{
-		const termino = busqueda.toLowerCase().trim();
-		if (!termino) return true;
-
-		const nombreRemitente = noti.remitente?.nombreUsuario?.toLowerCase() || '';
-		const mensajeTexto = noti.mensaje?.toLowerCase() || '';
-
-		return nombreRemitente.includes(termino) || mensajeTexto.includes(termino);
-	});
-
 	const handleMarkAllAsRead = async () =>
 	{
+		if (!USER_ID) return;
+
 		try
 		{
 			const resultado = await markAllNotificationsAsRead(USER_ID);
@@ -149,7 +156,11 @@ export default function NotificacionesPage()
 						setPaginaActual(1);
 					}}
 					busqueda={busqueda}
-					onBusquedaChange={setBusqueda}
+					onBusquedaChange={b =>
+					{
+						setBusqueda(b);
+						setPaginaActual(1);
+					}}
 					limiteActual={limitePorPagina}
 					onLimiteChange={l =>
 					{
@@ -162,7 +173,7 @@ export default function NotificacionesPage()
 
 				{loading ? <SkeletonNotificacion cantidad={limitePorPagina} /> : (
 					<ListaNotificaciones
-						notificaciones={notificacionesFiltradas}
+						notificaciones={notificaciones}
 						onNotificacionClick={setNotificacionSeleccionada}
 					/>
 				)}

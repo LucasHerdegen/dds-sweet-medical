@@ -50,6 +50,14 @@ const router = Router({ mergeParams: true });
  *           enum: [asc, desc]
  *           default: desc
  *
+ *       - in: query
+ *         name: search
+ *         required: false
+ *         description: Término de búsqueda para filtrar por texto en el mensaje o nombre de usuario del remitente
+ *         schema:
+ *           type: string
+ *           default: ''
+ *
  *     responses:
  *       200:
  *         description: Lista de notificaciones obtenida correctamente

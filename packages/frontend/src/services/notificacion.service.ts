@@ -6,11 +6,12 @@ export async function getNotifications(
 	leida?: boolean,
 	page: number = 1,
 	limit: number = 10,
-	sort: string = 'desc'
+	sort: string = 'desc',
+	search: string = ''
 ): Promise<NotificacionResponse>
 {
 	const { data } = await axiosClient.get(`/usuarios/${userId}/notificaciones`, {
-		params: { leida, page, limit, sort }
+		params: { leida, page, limit, sort, search }
 	});
 	return data;
 }

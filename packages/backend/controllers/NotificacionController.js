@@ -46,12 +46,16 @@ export class NotificacionController
 			let leida = undefined;
 			if (req.query.leida === 'true') leida = true;
 			if (req.query.leida === 'false') leida = false;
+
+			const search = req.query.search || '';
+
 			const notificationResponse = await this.service.getNotifications(
 				req.params.id,
 				leida,
 				numeroPagina,
 				limitePorPagina,
-				sort
+				sort,
+				search
 			);
 
 			if (!notificationResponse.success)

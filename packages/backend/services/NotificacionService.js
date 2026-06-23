@@ -9,9 +9,9 @@ export class NotificacionService
 		this.notificacionRepository = notificacionRepository;
 	}
 
-	getNotifications = async (userId, leida, page = 1, limit = 10, sort = 'desc') =>
+	getNotifications = async (userId, leida, page = 1, limit = 10, sort = 'desc', search = '') =>
 	{
-		const resultado = await this.notificacionRepository.getByUserId(userId, leida, page, limit, sort);
+		const resultado = await this.notificacionRepository.getByUserId(userId, leida, page, limit, sort, search);
 
 		if (!resultado || resultado.notificaciones.length === 0)
 			return {

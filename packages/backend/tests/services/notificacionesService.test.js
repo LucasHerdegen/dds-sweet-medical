@@ -54,7 +54,7 @@ describe('Capa de Service: Notificacion', () =>
 			expect(resultado.paginacion.totalPaginas).toBe(1);
 			expect(resultado.paginacion.paginaActual).toBe(1);
 			expect(resultado.paginacion.limitePorPagina).toBe(10);
-			expect(mockRepo.getByUserId).toHaveBeenCalledWith(idDestinatario, false, 1, 10, 'desc');
+			expect(mockRepo.getByUserId).toHaveBeenCalledWith(idDestinatario, false, 1, 10, 'desc', '');
 		});
 
 		test('Debe devolver notificaciones leidas con paginacion correcta', async () =>
@@ -89,7 +89,7 @@ describe('Capa de Service: Notificacion', () =>
 			expect(resultado.paginacion.totalPaginas).toBe(1);
 			expect(resultado.paginacion.paginaActual).toBe(1);
 			expect(resultado.paginacion.limitePorPagina).toBe(10);
-			expect(mockRepo.getByUserId).toHaveBeenCalledWith(idDestinatario, true, 1, 10, 'desc');
+			expect(mockRepo.getByUserId).toHaveBeenCalledWith(idDestinatario, true, 1, 10, 'desc', '');
 		});
 
 		test('Debe devolver todas las notificaciones si no se especifica el filtro leida', async () =>
@@ -127,7 +127,7 @@ describe('Capa de Service: Notificacion', () =>
 
 			expect(resultado.success).toBe(true);
 			expect(resultado.data).toHaveLength(2);
-			expect(mockRepo.getByUserId).toHaveBeenCalledWith(idDestinatario, undefined, 1, 10, 'desc');
+			expect(mockRepo.getByUserId).toHaveBeenCalledWith(idDestinatario, undefined, 1, 10, 'desc', '');
 		});
 
 		test('Debe devolver NOT_FOUND si no se encontraron notificaciones', async () =>
@@ -146,6 +146,21 @@ describe('Capa de Service: Notificacion', () =>
 			expect(resultado.success).toBe(false);
 			expect(resultado.reason).toBe('NOT_FOUND');
 			expect(resultado.message).toContain(idDestinatario);
+		});
+
+		test('Debe pasar el termino de busqueda al repositorio si se proporciona', async () =>
+		{
+			const mockRepo = {
+				getByUserId: jest.fn().mockResolvedValue({
+					notificaciones: [],
+					totalNotificaciones: 0
+				})
+			};
+
+			const service = new NotificacionService(mockRepo);
+			await service.getNotifications(idDestinatario, false, 1, 10, 'desc', 'senku');
+
+			expect(mockRepo.getByUserId).toHaveBeenCalledWith(idDestinatario, false, 1, 10, 'desc', 'senku');
 		});
 	});
 
