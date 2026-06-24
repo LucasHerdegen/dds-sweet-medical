@@ -6,7 +6,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Popup from '@/components/ui/Popup';
 import TurnoCard from '@/components/ui/TurnoCard';
 import { useUser } from '@/custom-hooks/useUser';
-import { proponerFecha } from '@/services/turnos.service';
+import { eliminarFecha, getTurno, modificarFecha, proponerFecha } from '@/services/turnos.service';
 import { Turno } from '@/utils/types/Turno';
 import { useRouter } from 'next/navigation';
 import { ReactNode, useEffect, useState } from 'react';
@@ -38,7 +38,7 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 		{}
 	});
 
-	const { user } = useUser();
+	const { user, isLoaded } = useUser();
 
 	const router = useRouter();
 
@@ -71,6 +71,46 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 		}
 	};
 
+	const aceptarPropuesta = async (idPropuesta: string) =>
+	{
+		try
+		{
+			const data = await modificarFecha(user.rolId || 'N/A', turno?.id || '', idPropuesta, true);
+
+			if (data.stat === 'success')
+				Toast.fire({ title: 'Propuesta aceptada!', icon: 'success' });
+		} catch (error: any)
+		{
+			console.log(error);
+		}
+	};
+
+	const rechazarPropuesta = async (idPropuesta: string) =>
+	{
+		try
+		{
+			const data = await modificarFecha(user.rolId || '', turno?.id || '', idPropuesta, false);
+
+			if (data.stat === 'success')
+				Toast.fire({ title: 'Propuesta rechazada.', icon: 'success' });
+		} catch (error: any)
+		{
+			console.log(error);
+		}
+	};
+
+	const eliminarPropuesta = async (idPropuesta: string) =>
+	{
+		try
+		{
+			const data = await eliminarFecha(user.rolId || '', turno?.id || '', idPropuesta);
+			Toast.fire({ title: 'Propuesta eliminada!', icon: 'success' });
+		} catch (error: any)
+		{
+			console.log(error);
+		}
+	};
+
 	function formatearFecha(fechaISO: string): string
 	{
 		const fecha = new Date(fechaISO);
@@ -93,6 +133,20 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 			timeZone: 'America/Argentina/Buenos_Aires'
 		});
 	}
+
+	/* useEffect(() =>
+	{
+		if (!isLoaded || !user.rolId)
+			return;
+
+		const fetchTurno = async () =>
+		{
+			const turnoEncontrado = await getTurno(user.rolId || '', idDelTurno);
+			console.log(turnoEncontrado.data);
+			setTurno(turnoEncontrado.data);
+		};
+		fetchTurno();
+	}, [isLoaded, user, idDelTurno]); */
 
 	useEffect(() =>
 	{
@@ -140,7 +194,7 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 						/>
 						<Button
 							icono={<IoAddCircle />}
-							text=''
+							text='Agregar'
 							disabled={fecha == ''}
 							onClick={() =>
 								setPopupProps({
@@ -153,71 +207,79 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 								})}
 						/>
 					</div>
-					<h2 className='text-lg mt-3 mb-3'>Propuestas pendientes de confirmación</h2>
+					<h2 className='text-lg mt-3 mb-3'>Propuestas pendientes</h2>
 
-					{turno.propuestasFecha.filter(p => p.confirmador.id == turno.paciente?.usuario.id).length == 0
-						? <h1 className='text-sm text-muted'>No hay propuestas de fechas</h1>
-						: turno.propuestasFecha.filter(p => p.confirmador.id == turno.paciente?.usuario.id).map(p =>
+					{turno.propuestasFecha.filter(p => p.confirmador.id == user.id && p.pendiente).length == 0
+						? <h1 className='text-sm text-muted'>No hay propuestas pendientes de confirmacion</h1>
+						: turno.propuestasFecha.filter(p => p.confirmador.id == user.id && p.pendiente).map(p =>
 						{
 							return (
-								<IconTextItem
-									key={p.id}
-									textoPrincipal={formatearFecha(p.fechaPropuesta)}
-									textoSecundario={formatearHora(p.fechaPropuesta)}
-									Icon={IoCalendarClearOutline}
-								>
-									<Button
-										text=''
-										className='bg-green-500'
-										icono={<FaCheckCircle />}
-										onClick={() =>
-											setPopupProps({
-												open: true,
-												title: '¿Aceptar esta propuesta?',
-												onConfirm: () =>
-												{}
-											})}
-									/>
-									<Button
-										text=''
-										icono={<TbCancel />}
-										onClick={() =>
-											setPopupProps({
-												open: true,
-												title: '¿Rechazar esta propuesta?',
-												onConfirm: () =>
-												{}
-											})}
-									/>
-								</IconTextItem>
+								<div className='my-2' key={p.id}>
+									<IconTextItem
+										textoPrincipal={formatearFecha(p.fechaPropuesta)}
+										textoSecundario={formatearHora(p.fechaPropuesta)}
+										Icon={IoCalendarClearOutline}
+									>
+										<Button
+											text=''
+											className='!bg-green-400'
+											icono={<FaCheckCircle />}
+											onClick={() =>
+												setPopupProps({
+													open: true,
+													title: '¿Aceptar esta propuesta?',
+													onConfirm: () =>
+													{
+														aceptarPropuesta(p.id);
+													}
+												})}
+										/>
+										<Button
+											text=''
+											icono={<TbCancel />}
+											onClick={() =>
+												setPopupProps({
+													open: true,
+													title: '¿Rechazar esta propuesta?',
+													onConfirm: () =>
+													{
+														rechazarPropuesta(p.id);
+													}
+												})}
+										/>
+									</IconTextItem>
+								</div>
 							);
 						})}
 
 					<h2 className='text-lg mt-5 mb-3'>Tus propuestas</h2>
 
-					{turno.propuestasFecha.filter(p => p.propuestoPor.id == turno.paciente?.usuario.id).length == 0
-						? <h1 className='text-sm text-muted'>No hay propuestas de fechas</h1>
-						: turno.propuestasFecha.filter(p => p.propuestoPor.id == turno.paciente?.usuario.id).map(p =>
+					{turno.propuestasFecha.filter(p => p.propuestoPor.id == user.id && p.pendiente).length == 0
+						? <h1 className='text-sm text-muted'>No propusiste fechas todavía.</h1>
+						: turno.propuestasFecha.filter(p => p.propuestoPor.id == user.id && p.pendiente).map(p =>
 						{
 							return (
-								<IconTextItem
-									key={p.id}
-									textoPrincipal={formatearFecha(p.fechaPropuesta)}
-									textoSecundario={formatearHora(p.fechaPropuesta)}
-									Icon={IoCalendarClearOutline}
-								>
-									<Button
-										text='Eliminar'
-										icono={<RiCloseCircleFill />}
-										onClick={() =>
-											setPopupProps({
-												open: true,
-												title: '¿Eliminar esta propuesta?',
-												onConfirm: () =>
-												{}
-											})}
-									/>
-								</IconTextItem>
+								<div key={p.id} className='my-2'>
+									<IconTextItem
+										textoPrincipal={formatearFecha(p.fechaPropuesta)}
+										textoSecundario={formatearHora(p.fechaPropuesta)}
+										Icon={IoCalendarClearOutline}
+									>
+										<Button
+											text='Eliminar'
+											icono={<RiCloseCircleFill />}
+											onClick={() =>
+												setPopupProps({
+													open: true,
+													title: '¿Eliminar esta propuesta?',
+													onConfirm: () =>
+													{
+														eliminarPropuesta(p.id);
+													}
+												})}
+										/>
+									</IconTextItem>
+								</div>
 							);
 						})}
 					<br />

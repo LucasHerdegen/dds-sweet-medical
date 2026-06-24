@@ -86,3 +86,19 @@ export async function proponerFecha(pacienteId: string, turnoId: string, body: P
 
 	return data;
 }
+
+export async function modificarFecha(pacienteId: string, turnoId: string, propuestaId: string, aceptado: boolean)
+{
+	const { data } = await apiClient.patch(`/pacientes/${pacienteId}/turnos/${turnoId}/propuestas/${propuestaId}`, {
+		aceptado
+	});
+
+	return data;
+}
+
+export async function eliminarFecha(pacienteId: string, turnoId: string, propuestaId: string)
+{
+	const { data } = await apiClient.delete(`/pacientes/${pacienteId}/turnos/${turnoId}/propuestas/${propuestaId}`);
+
+	return data;
+}

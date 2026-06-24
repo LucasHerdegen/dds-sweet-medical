@@ -82,7 +82,7 @@ interface ObraSocial
 interface PropuestaFecha
 {
 	id: string;
-	cerrado: boolean;
+	pendiente: boolean;
 	aceptado: boolean;
 	propuestoPor: Usuario;
 	confirmador: Usuario;
