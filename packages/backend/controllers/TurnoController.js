@@ -278,7 +278,7 @@ export class TurnoController
 		if (numero <= 0 || !Number.isInteger(numero))
 		{
 			const error = new Error(`El campo ${campo} debe ser un entero positivo`);
-			error.status = 400; 
+			error.status = 400;
 			throw error;
 		}
 	}
@@ -304,7 +304,7 @@ export class TurnoController
 		return res.status(code).json({ stat: 'success', data: turnoServiceResponse.data });
 	}
 
-	getTurnosPaciente = async (res, req, next) =>
+	getTurnosPaciente = async (req, res, next) =>
 	{
 		try
 		{

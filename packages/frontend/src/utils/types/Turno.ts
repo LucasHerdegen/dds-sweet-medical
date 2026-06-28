@@ -124,3 +124,9 @@ export interface getTurnoResponse
 	success: boolean;
 	data: Turno;
 }
+
+export interface getTurnosResponse
+{
+	success: boolean;
+	data: Turno[];
+}

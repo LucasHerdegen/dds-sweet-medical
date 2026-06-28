@@ -44,10 +44,10 @@ export class TurnoMapper
 		turno.sede = SedeMapper.toDomain(documentoMongo.sede);
 		turno.practica = practicaInstanciada || null;
 		turno.especialidad = especialidadInstanciada || null;
-		turno.costoBase = (turno.practica ?? turno.especialidad)?.costo ?? null;
+		turno.costoBase = (turno.practica ?? turno.especialidad)?.costoConsulta ?? null;
 		turno.estado = documentoMongo.estado || null;
 		turno.historialEstados = (documentoMongo.historialEstados || []).map(CambioEstadoTurnoMapper.toDomain(turno));
-		turno.costo = documentoMongo.costo || null;
+		turno.costo = documentoMongo.costo ?? null;
 		turno.fechaHora = documentoMongo.fechaHora || null;
 		turno.propuestasFecha = documentoMongo.propuestasFecha.map(PropuestaMapper.toDomain) || null;
 

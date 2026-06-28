@@ -442,7 +442,7 @@ export class TurnoService
 		if (!paciente)
 			return { success: false, reason: 'NOT_FOUND', message: `El paciente con id ${pacienteId} no fue encontrado` };
 
-		const data = await this.turnoRepository.obtenerPorCriterio({ paciente: paciente.id });
+		const data = await this.turnoRepository.obtenerPorPaciente(paciente);
 
 		return { success: true, data };
 	}

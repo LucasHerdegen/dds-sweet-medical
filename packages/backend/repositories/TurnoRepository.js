@@ -296,4 +296,43 @@ export class TurnoRepository
 		});
 		return respuesta;
 	};
+
+	obtenerPorPaciente = async paciente =>
+	{
+		const turnos = await this.turnoModel.find({ paciente: paciente.id })
+			.populate([
+				{
+					path: 'medico',
+					populate: [
+						{ path: 'usuario' },
+						{ path: 'sedes' },
+						{ path: 'especialidades' },
+						{ path: 'practicas' },
+						{ path: 'disponibilidades.sede' },
+						{ path: 'disponibilidades.practica' },
+						{ path: 'disponibilidades.especialidad' },
+						{ path: 'agenda' }
+					]
+				},
+				{
+					path: 'paciente',
+					populate: [
+						{ path: 'usuario' },
+						{ path: 'obraSocial' },
+						{ path: 'plan' }
+					]
+				},
+				'paciente.usuario',
+				'paciente.obraSocial',
+				'paciente.plan',
+				'sede',
+				'practica',
+				'especialidad',
+				'historialEstados',
+				'historialEstados.usuario',
+				'propuestasFecha.propuestoPor',
+				'propuestasFecha.confirmador'
+			]).lean();
+		return turnos.map(t => TurnoMapper.toDomain(t));
+	};
 }

@@ -4,48 +4,64 @@ import { Toast } from '@/components/ui/CustomToast';
 import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
 import TurnoCard from '@/components/ui/TurnoCard';
-import { CambioEstadoTurno } from '@/utils/types/Turno';
+import { useUser } from '@/custom-hooks/useUser';
+import { cancelarTurno, getTurnosDelPaciente } from '@/services/turnos.service';
+import { CambioEstadoTurno, Turno } from '@/utils/types/Turno';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { turnosEj } from './mockdata/TurnosEj';
+import { useEffect, useState } from 'react';
 export default function MisTurnosPage()
 {
 	const router = useRouter();
 	const [motivo, setMotivo] = useState('');
 	const [idTurnoACancelar, setIdTurnoACancelar] = useState('');
-	const [turnos, setTurnos] = useState(turnosEj);
+	const [turnos, setTurnos] = useState<Turno[] | null>();
 	const [solapa, setSolapa] = useState<'activos' | 'terminados'>('activos');
 	const estadosVisibles = solapa === 'activos' ? ['reservado', 'confirmado'] : ['cancelado', 'realizado'];
 	const textoVacio = solapa === 'activos'
 		? { title: 'No tienes turnos activos', description: 'Reservá tu primer turno para verlo acá' }
 		: { title: 'No tienes turnos finalizados', description: 'Acá vas a ver tus turnos completados o cancelados' };
+	const { user } = useUser();
+
+	const PACIENTE_ID = user.rolId || '';
+	useEffect(() =>
+	{
+		if (!PACIENTE_ID)
+			return;
+		const fetchTurnos = async () =>
+		{
+			const turnosEncontrados = await getTurnosDelPaciente(PACIENTE_ID);
+			setTurnos(turnosEncontrados.data);
+		};
+		fetchTurnos();
+	}, [PACIENTE_ID]);
+
+	if (!turnos)
+	{
+		return (
+			<EmptyState
+				title={textoVacio.title}
+				description={textoVacio.description}
+			/>
+		);
+	}
 
 	const turnosVisibles = turnos
 		.filter(t => estadosVisibles.includes(t.estado))
 		.sort((a, b) => new Date(a.fechaHora).getTime() - new Date(b.fechaHora).getTime());
 
-	const cancelarTurno = (idACancelar: string, motivo: string) =>
+	const handleCancelarTurno = async (idACancelar: string, motivo: string) =>
 	{
-		const turnoEncontrado = turnosEj.find(t => t.id === idACancelar);
-		if (!turnoEncontrado)
+		try
 		{
-			return null;
+			await cancelarTurno(PACIENTE_ID, idACancelar, motivo);
+			const turnosActualizado = await getTurnosDelPaciente(PACIENTE_ID);
+			setTurnos(turnosActualizado.data);
+			Toast.fire({ title: 'Turno Cancelado', icon: 'success' });
+		} catch (error: any)
+		{
+			const mensaje = error?.response?.data?.message ?? 'No se pudo cancelar el turno';
+			Toast.fire({ title: mensaje, icon: 'error' });
 		}
-
-		const nuevoCambio: CambioEstadoTurno = {
-			fechaHoraIngreso: new Date().toISOString(),
-			estado: 'cancelado',
-			turno: null as any,
-			usuario: null as any,
-			motivo: motivo
-		};
-
-		turnoEncontrado.estado = 'cancelado';
-		turnoEncontrado.historialEstado.push(nuevoCambio);
-
-		sessionStorage.setItem(`${idACancelar}`, JSON.stringify(turnoEncontrado));
-
-		setTurnos([...turnosEj]);
 	};
 
 	return (
@@ -119,10 +135,9 @@ export default function MisTurnosPage()
 					}}
 					onConfirmar={() =>
 					{
-						cancelarTurno(idTurnoACancelar, motivo);
+						handleCancelarTurno(idTurnoACancelar, motivo);
 						setIdTurnoACancelar('');
 						setMotivo('');
-						Toast.fire({ title: 'Turno cancelado.', icon: 'success' });
 					}}
 					disabledConfirmar={motivo.trim() === ''}
 				>

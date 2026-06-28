@@ -1,5 +1,5 @@
 import { apiClient } from '@/utils/clients/apiClient';
-import { BusquedaTurnosResponse, getTurnoResponse, ReservarTurnoResponse } from '@/utils/types/Turno';
+import { BusquedaTurnosResponse, getTurnoResponse, getTurnosResponse, ReservarTurnoResponse } from '@/utils/types/Turno';
 
 export async function buscarTurnosPorCriterio(
 	pacienteId: string,
@@ -47,6 +47,23 @@ export async function getTurno(
 ): Promise<getTurnoResponse>
 {
 	const { data } = await apiClient.get(`/pacientes/${pacienteId}/turnos/${turnoId}`);
+	return data;
+}
+
+export async function cancelarTurno(
+	pacienteId: string,
+	turnoId: string,
+	motivo: string
+): Promise<void>
+{
+	await apiClient.delete(`/pacientes/${pacienteId}/turnos/${turnoId}`, { data: { motivo: motivo } });
+}
+
+export async function getTurnosDelPaciente(
+	pacienteId: string
+): Promise<getTurnosResponse>
+{
+	const { data } = await apiClient.get(`/pacientes/${pacienteId}/turnos`);
 	return data;
 }
 
