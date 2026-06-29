@@ -68,11 +68,10 @@ export class TurnoController
 	{
 		try
 		{
-			const turnoId = req.params.turnoId;
-			const pacienteId = req.params.id;
-			const medicoId = req.body.idMedico;
+			const turnoId = req.params.idTurno;
+			const medicoId = req.params.id;
 
-			const serviceResponse = await this.service.marcarRealizadoTurno(pacienteId, turnoId, medicoId);
+			const serviceResponse = await this.service.marcarRealizadoTurno(turnoId, medicoId);
 
 			if (!serviceResponse.success)
 				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);

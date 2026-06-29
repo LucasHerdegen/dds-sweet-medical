@@ -4,6 +4,7 @@ import { validateSchema } from '../middlewares/schemaValidator.js';
 import { validateId } from '../middlewares/validateId.js';
 import { cancelarTurnoSchema } from '../zod-schemas/turnosSchemas/cancelarTurnoMedicoSchema.js';
 
+
 const router = Router({ mergeParams: true });
 
 /**
@@ -56,5 +57,54 @@ router.route('/:idTurno/cancelar').patch(
 	validateSchema(cancelarTurnoSchema),
 	turnoController.cancelarTurnoMedico
 );
+
+/**
+ * @swagger
+ * /api/medicos/{id}/turnos/{idTurno}/realizar:
+ *   patch:
+ *     summary: Marcar como realizado un turno por parte del medico
+ *     description: Permite a un medico marcar como realizado un turno.
+ *     tags:
+ *       - Turnos - Acciones
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: ID del medico
+ *         schema:
+ *           type: string
+ *       - in: path
+ *         name: idTurno
+ *         required: true
+ *         description: ID del turno a cancelar
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - motivo
+ *             properties:
+ *               motivo:
+ *                 type: string
+ *                 minLength: 3
+ *                 description: Motivo o justificacion de la cancelacion del turno
+ *     responses:
+ *       200:
+ *         description: El turno fue marcado como realizado de forma exitosa
+ *       400:
+ *         description: Error de validacion o cancelacion fuera del tiempo permitido
+ *       404:
+ *         description: El turno no fue encontrado para el medico especificado
+ *       
+ */
+router.route('/:idTurno/realizar').patch(
+	validateId('id'),
+	validateId('idTurno'),
+	turnoController.marcarRealizadoTurno
+)
 
 export default router;

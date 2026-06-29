@@ -123,13 +123,12 @@ export class TurnoService
 		return { success: true, data };
 	};
 
-	marcarRealizadoTurno = async (pacienteId, turnoId, medicoId) =>
+	marcarRealizadoTurno = async (turnoId, medicoId) =>
 	{
 		const turnoExistente = await this.turnoRepository.getTurno(turnoId);
 
 		if (
-			!turnoExistente || !this.validarTurnoPertenecePaciente(turnoExistente, pacienteId)
-			|| turnoExistente.medico.id !== medicoId
+			!turnoExistente || turnoExistente.medico.id !== medicoId
 		)
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 

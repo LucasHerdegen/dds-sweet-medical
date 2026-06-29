@@ -48,7 +48,7 @@ export const TurnosDisponibles: Turno[] = [
 		especialidad: null as any,
 
 		// --- HISTORIAL (Solo tiene la creación del turno libre) ---
-		historialEstado: [
+		historialEstados: [
 			{
 				fechaHoraIngreso: '2026-10-01T08:00:00Z',
 				estado: 'disponible',
@@ -91,7 +91,7 @@ export const TurnosDisponibles: Turno[] = [
 			costo: 10000
 		},
 		especialidad: null as any,
-		historialEstado: [
+		historialEstados: [
 			{
 				fechaHoraIngreso: '2026-10-01T08:00:00Z',
 				estado: 'disponible',
@@ -129,7 +129,7 @@ export const TurnosDisponibles: Turno[] = [
 		sede: { id: 'sede-2', nombre: 'Centro Médico Central', direccion: 'Av. Corrientes 456' },
 		practica: { id: 'prac-2', codigo: 'CAR-01', nombre: 'Consulta Cardiológica', duracionTurnoEnMins: 45, costo: 15000 },
 		especialidad: null as any,
-		historialEstado: [
+		historialEstados: [
 			{
 				fechaHoraIngreso: '2026-10-01T08:00:00Z',
 				estado: 'disponible',

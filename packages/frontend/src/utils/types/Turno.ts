@@ -8,7 +8,7 @@ export interface Turno
 	practica: Practica;
 	especialidad: Especialidad;
 	estado: Estado;
-	historialEstado: CambioEstadoTurno[];
+	historialEstados: CambioEstadoTurno[];
 	costo: number;
 	nivelCobertura: NivelCobertura;
 	propuestasFecha: PropuestaFecha[];
@@ -54,7 +54,7 @@ interface Practica
 
 export type NivelCobertura = 'total' | 'parcial' | 'no_cubierta';
 
-export type Estado = 'disponible' | 'reservado' | 'confirmado' | 'cancelado' | 'realizado';
+export type Estado = 'disponible' | 'reservado' | 'confirmado' | 'cancelado' | 'realizado' | 'pendiente';
 
 export type DisponibilidadHoraria = 'LUNES' | 'MARTES' | 'MIERCOLES' | 'JUEVES' | 'VIERNES' | 'SABADO' | 'DOMINGO';
 

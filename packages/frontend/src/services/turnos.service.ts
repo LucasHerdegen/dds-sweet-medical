@@ -119,3 +119,9 @@ export async function eliminarFecha(pacienteId: string, turnoId: string, propues
 
 	return data;
 }
+
+export async function marcarTurnoRealizado(medicoId: string, turnoId: string) {
+	const { data } = await apiClient.patch(`/medicos/${medicoId}/turnos/${turnoId}/realizar`);
+
+	return data;
+}

@@ -7,7 +7,6 @@ import { cancelarTurnoSchema } from '../zod-schemas/turnosSchemas/cancelarTurnoM
 import { propuestaFechaPatchSchema } from '../zod-schemas/turnosSchemas/propuestaFechaPatchSchema.js';
 import { propuestaFechaPostSchema } from '../zod-schemas/turnosSchemas/propuestaFechaPostSchema.js';
 import { turnoDeleteSchema } from '../zod-schemas/turnosSchemas/turnoDeleteSchema.js';
-import { turnoPatchSchema } from '../zod-schemas/turnosSchemas/turnoPatchSchema.js';
 
 const router = Router({ mergeParams: true });
 
@@ -495,7 +494,6 @@ router.route('/:turnoId')
 	.all(validateId('turnoId'))
 	.post(turnoController.reservarTurno)
 	.delete(validateSchema(turnoDeleteSchema), turnoController.cancelarTurno)
-	.get(turnoController.consultarTurno)
-	.patch(validateSchema(turnoPatchSchema), turnoController.marcarRealizadoTurno);
+	.get(turnoController.consultarTurno);
 
 export default router;
