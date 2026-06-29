@@ -1,11 +1,19 @@
 import { beforeAll, describe, expect, jest, test } from '@jest/globals';
 import { DisponibilidadService } from '../../services/DisponibilidadService';
+import { Especialidad } from '../../models/prestaciones/Especialidad';
+import { Practica } from '../../models/prestaciones/Practica';
 
 describe('Definir disponibilidad horaria tests', () =>
 {
 	/**@type {DisponibilidadService} */ let service;
 	/**@type {string} */ let medicoId = '123456';
 	/**@type {number} */ let sedes;
+
+	const especialidadMock = new Especialidad({ nombre: 'Especialidad', duracionEnMins: 30, costoConsulta: 100 });
+	especialidadMock.id = 'especialidad-id';
+
+	const practicaMock = new Practica({ codigo: '123', nombre: 'Practica', duracionEnMins: 30, costoConsulta: 100 });
+	practicaMock.id = 'practica-id';
 
 	beforeAll(() =>
 	{
@@ -15,8 +23,8 @@ describe('Definir disponibilidad horaria tests', () =>
 			seSuperponeAlgunaDisponiblidad: jest.fn(disponibilidad =>
 				disponibilidad.diaSemana == 'domingo' ? {} : undefined
 			),
-			obtenerPracticaPorNombre: jest.fn(nombre => nombre == 'Practica' ? {} : undefined),
-			obtenerEspecialidadPorNombre: jest.fn(nombre => nombre == 'Especialidad' ? {} : undefined)
+			obtenerPracticaPorNombre: jest.fn(nombre => nombre == 'Practica' ? practicaMock : undefined),
+			obtenerEspecialidadPorNombre: jest.fn(nombre => nombre == 'Especialidad' ? especialidadMock : undefined)
 		};
 
 		const medicoRepositoryMock = {
@@ -26,18 +34,22 @@ describe('Definir disponibilidad horaria tests', () =>
 
 		sedes = [
 			{
+				id: '0',
 				nombre: 'Sanatorio Otamendi',
 				direccion: 'Azcuénaga 870, CABA'
 			},
 			{
+				id: '1',
 				nombre: 'Hospital Garrahan',
 				direccion: 'Combate de los Pozos 1881, CABA'
 			},
 			{
+				id: '2',
 				nombre: 'Hospital El Cruce',
 				direccion: 'Av. Calchaquí 5401, Florencio Varela'
 			},
 			{
+				id: '3',
 				nombre: 'Clínica Suizo Argentina',
 				direccion: 'Av. Pueyrredón 1461, CABA'
 			}
@@ -50,62 +62,27 @@ describe('Definir disponibilidad horaria tests', () =>
 		service = new DisponibilidadService(medicoRepositoryMock, sedeRepositoryMock, null, null);
 	});
 
-	test('Si yo le paso un id de un medico existente con una lista de disponibilidades horarias validas entonces debe devolver al medico con las nuevas disponibilidades', async () =>
+	test('Si yo le paso un id de un medico existente con una disponibilidad horaria valida entonces debe devolver al medico con la nueva disponibilidad', async () =>
 	{
-		const disponibilidades = [
-			{
-				dia: 'lunes',
-				desde: '08:00',
-				hasta: '12:00',
-				servicio: {
-					nombre: 'Especialidad',
-					tipo: 'especialidad'
-				},
-				sede: 0
+		const disponibilidad = {
+			dia: 'lunes',
+			desde: '08:00',
+			hasta: '12:00',
+			servicio: {
+				nombre: 'Especialidad',
+				tipo: 'especialidad'
 			},
-			{
-				dia: 'miercoles',
-				desde: '14:00',
-				hasta: '18:00',
-				servicio: {
-					nombre: 'Practica',
-					tipo: 'practica'
-				},
-				sede: 1
-			},
-			{
-				dia: 'jueves',
-				desde: '09:00',
-				hasta: '13:00',
-				servicio: {
-					nombre: 'Especialidad',
-					tipo: 'especialidad'
-				},
-				sede: 2
-			},
-			{
-				dia: 'viernes',
-				desde: '16:00',
-				hasta: '20:00',
-				servicio: {
-					nombre: 'Practica',
-					tipo: 'practica'
-				},
-				sede: 3
-			}
-		];
+			sede: 0
+		};
 
-		const estado = await service.definirDisponibilidadHoraria(medicoId, disponibilidades);
+		const estado = await service.definirDisponibilidadHoraria(medicoId, disponibilidad);
 
 		expect(estado.success).toBe(true);
-		for (let i = 0; i < estado.disponibilidades.length; i++)
-		{
-			expect(estado.disponibilidades[i].diaSemana).toBe(disponibilidades[i].dia);
-			expect(estado.disponibilidades[i].horaDesde).toBe(disponibilidades[i].desde);
-			expect(estado.disponibilidades[i].horaHasta).toBe(disponibilidades[i].hasta);
-			expect(estado.disponibilidades[i].sede).toBe(sedes[disponibilidades[i].sede]);
-			expect(estado.disponibilidades[i].usado).toBe(false);
-		}
+		expect(estado.disponibilidades.length).toBe(1);
+		expect(estado.disponibilidades[0].dia).toBe(disponibilidad.dia);
+		expect(estado.disponibilidades[0].horaDesde).toBe(disponibilidad.desde);
+		expect(estado.disponibilidades[0].horaHasta).toBe(disponibilidad.hasta);
+		expect(estado.disponibilidades[0].sede).toBe(sedes[disponibilidad.sede]);
 	});
 
 	test('Si yo le paso el id de un medico inexistente me debe devolver un error diciendo que no se encontro el medico', async () =>
@@ -122,20 +99,18 @@ describe('Definir disponibilidad horaria tests', () =>
 		'Si yo le paso una especialidad que no posee el medico me debe devolver un error diciendo que no se encontro la especialidad',
 		async () =>
 		{
-			const disponibilidades = [
-				{
-					dia: 'lunes',
-					desde: '08:00',
-					hasta: '12:00',
-					servicio: {
-						nombre: 'asdadweiuroweiurkwjehfjkhukfsd',
-						tipo: 'especialidad'
-					},
-					sede: 0
-				}
-			];
+			const disponibilidad = {
+				dia: 'lunes',
+				desde: '08:00',
+				hasta: '12:00',
+				servicio: {
+					nombre: 'asdadweiuroweiurkwjehfjkhukfsd',
+					tipo: 'especialidad'
+				},
+				sede: 0
+			};
 
-			const estado = await service.definirDisponibilidadHoraria(medicoId, disponibilidades);
+			const estado = await service.definirDisponibilidadHoraria(medicoId, disponibilidad);
 
 			expect(estado.success).toBe(false);
 			expect(estado.reason).toBe('NOT_FOUND');
@@ -146,20 +121,18 @@ describe('Definir disponibilidad horaria tests', () =>
 		'Si yo le paso una practica que no posee el medico me debe devolver un error diciendo que no se encontro la practica',
 		async () =>
 		{
-			const disponibilidades = [
-				{
-					dia: 'lunes',
-					desde: '08:00',
-					hasta: '12:00',
-					servicio: {
-						nombre: 'asdadweiuroweiurkwjehfjkhukfsd',
-						tipo: 'practica'
-					},
-					sede: 0
-				}
-			];
+			const disponibilidad = {
+				dia: 'lunes',
+				desde: '08:00',
+				hasta: '12:00',
+				servicio: {
+					nombre: 'asdadweiuroweiurkwjehfjkhukfsd',
+					tipo: 'practica'
+				},
+				sede: 0
+			};
 
-			const estado = await service.definirDisponibilidadHoraria(medicoId, disponibilidades);
+			const estado = await service.definirDisponibilidadHoraria(medicoId, disponibilidad);
 
 			expect(estado.success).toBe(false);
 			expect(estado.reason).toBe('NOT_FOUND');
@@ -170,20 +143,18 @@ describe('Definir disponibilidad horaria tests', () =>
 		'Si yo le paso una disponibilidad que se superpone con una disponibilidad ya planteada entonces me debe devolver que existe un conflicto',
 		async () =>
 		{
-			const disponibilidades = [
-				{
-					dia: 'domingo',
-					desde: '08:00',
-					hasta: '12:00',
-					servicio: {
-						nombre: 'Especialidad',
-						tipo: 'especialidad'
-					},
-					sede: 0
-				}
-			];
+			const disponibilidad = {
+				dia: 'domingo',
+				desde: '08:00',
+				hasta: '12:00',
+				servicio: {
+					nombre: 'Especialidad',
+					tipo: 'especialidad'
+				},
+				sede: 0
+			};
 
-			const estado = await service.definirDisponibilidadHoraria(medicoId, disponibilidades);
+			const estado = await service.definirDisponibilidadHoraria(medicoId, disponibilidad);
 
 			expect(estado.success).toBe(false);
 			expect(estado.reason).toBe('CONFLICT');
@@ -194,20 +165,18 @@ describe('Definir disponibilidad horaria tests', () =>
 		'Si yo le paso una sede inexistente al definir disponibilidad me debe devolver un error diciendo que no se encontro la sede',
 		async () =>
 		{
-			const disponibilidades = [
-				{
-					dia: 'lunes',
-					desde: '08:00',
-					hasta: '12:00',
-					servicio: {
-						nombre: 'Especialidad',
-						tipo: 'especialidad'
-					},
-					sede: 99 // ID/Índice inexistente en el mock de sedes
-				}
-			];
+			const disponibilidad = {
+				dia: 'lunes',
+				desde: '08:00',
+				hasta: '12:00',
+				servicio: {
+					nombre: 'Especialidad',
+					tipo: 'especialidad'
+				},
+				sede: 99 // ID/Índice inexistente en el mock de sedes
+			};
 
-			const estado = await service.definirDisponibilidadHoraria(medicoId, disponibilidades);
+			const estado = await service.definirDisponibilidadHoraria(medicoId, disponibilidad);
 
 			expect(estado.success).toBe(false);
 			expect(estado.reason).toBe('NOT_FOUND');
@@ -219,10 +188,27 @@ describe('Obtener disponibilidad horaria tests', () =>
 {
 	/** @type {string} */ const medicoId = '12345';
 	/** @type {DisponibilidadService} */ let service;
+
+	const especialidadMock = new Especialidad({ nombre: 'Especialidad', duracionEnMins: 30, costoConsulta: 100 });
+	especialidadMock.id = 'especialidad-id';
+
+	const dummySede = { id: 'sede-id', nombre: 'Sanatorio', direccion: 'Azcuenaga' };
+
+	const dispMock = {
+		id: 'disp-id',
+		diaSemana: 'lunes',
+		horaDesde: '08:00',
+		horaHasta: '12:00',
+		sede: dummySede,
+		especialidad: especialidadMock,
+		practica: undefined,
+		usado: false
+	};
+
 	beforeAll(() =>
 	{
 		const medicoMock = {
-			disponibilidades: 'Estas son disponibilidades'
+			disponibilidades: [dispMock]
 		};
 
 		const medicoRepositoryMock = {
@@ -242,7 +228,9 @@ describe('Obtener disponibilidad horaria tests', () =>
 		const estado = await service.obtenerDisponibilidadHoraria(medicoId);
 
 		expect(estado.success).toBe(true);
-		expect(estado.disponibilidades).toBe('Estas son disponibilidades');
+		expect(estado.disponibilidades.length).toBe(1);
+		expect(estado.disponibilidades[0].id).toBe('disp-id');
+		expect(estado.disponibilidades[0].dia).toBe('lunes');
 	});
 
 	test('Si yo le paso un medico con un id invalido entonces debido obtener un error diciendo que no se encontro el medico', async () =>
@@ -260,10 +248,27 @@ describe('Eliminar disponibilidad horaria tests', () =>
 	/** @type {string} */ const medicoId = '12345';
 	/** @type {string} */ const disponibilidadId = '2134234';
 	/** @type {DisponibilidadService} */ let service;
+
+	const especialidadMock = new Especialidad({ nombre: 'Especialidad', duracionEnMins: 30, costoConsulta: 100 });
+	especialidadMock.id = 'especialidad-id';
+
+	const dummySede = { id: 'sede-id', nombre: 'Sanatorio', direccion: 'Azcuenaga' };
+
+	const dispMock = {
+		id: 'disp-id',
+		diaSemana: 'lunes',
+		horaDesde: '08:00',
+		horaHasta: '12:00',
+		sede: dummySede,
+		especialidad: especialidadMock,
+		practica: undefined,
+		usado: false
+	};
+
 	beforeAll(() =>
 	{
 		const medicoMock = {
-			disponibilidades: 'Estas son disponibilidades',
+			disponibilidades: [dispMock],
 			tieneDisponiblidadHoraria: jest.fn(disponibilidad => disponibilidad == disponibilidadId ? true : false),
 			removerDisponibilidadHoraria: jest.fn()
 		};
@@ -285,7 +290,8 @@ describe('Eliminar disponibilidad horaria tests', () =>
 		const estado = await service.eliminarDisponibilidadHoraria(medicoId, disponibilidadId);
 
 		expect(estado.success).toBe(true);
-		expect(estado.disponibilidades).toBe('Estas son disponibilidades');
+		expect(estado.disponibilidades.length).toBe(1);
+		expect(estado.disponibilidades[0].id).toBe('disp-id');
 	});
 
 	test('Si yo le paso un medico con un id invalido entonces debo obtener un error diciendo que no encotro el medico', async () =>
@@ -314,15 +320,21 @@ describe('Modificar disponibilidad horaria tests', () =>
 	/**@type {string} */ let disponibilidadIdValida = '43534852359874598345';
 	/**@type {number} */ let sedes;
 
+	const especialidadMock = new Especialidad({ nombre: 'Especialidad', duracionEnMins: 30, costoConsulta: 100 });
+	especialidadMock.id = 'especialidad-id';
+
+	const practicaMock = new Practica({ codigo: '123', nombre: 'Practica', duracionEnMins: 30, costoConsulta: 100 });
+	practicaMock.id = 'practica-id';
+
 	beforeAll(() =>
 	{
 		const medicoMock = {
 			disponibilidades: [],
 			obtenerPracticaPorNombre: jest.fn(nombre =>
-				nombre == 'Practica' ? { tipo: 'practica', nombre: 'Practica' } : undefined
+				nombre == 'Practica' ? practicaMock : undefined
 			),
 			obtenerEspecialidadPorNombre: jest.fn(nombre =>
-				nombre == 'Especialidad' ? { tipo: 'especialidad', nombre: 'Especialidad' } : undefined
+				nombre == 'Especialidad' ? especialidadMock : undefined
 			),
 
 			tieneDisponiblidadHoraria: jest.fn(id => id === disponibilidadIdValida),
@@ -342,6 +354,7 @@ describe('Modificar disponibilidad horaria tests', () =>
 
 		sedes = [
 			{
+				id: '0',
 				nombre: 'El San De Atorio',
 				direccion: 'Asdaksjdasd'
 			}
@@ -373,7 +386,7 @@ describe('Modificar disponibilidad horaria tests', () =>
 		expect(estado.disponibilidades.length).toBe(1);
 
 		const dispModificada = estado.disponibilidades[0];
-		expect(dispModificada.diaSemana).toBe(nuevaDisponibilidad.dia);
+		expect(dispModificada.dia).toBe(nuevaDisponibilidad.dia);
 		expect(dispModificada.horaDesde).toBe(nuevaDisponibilidad.desde);
 		expect(dispModificada.horaHasta).toBe(nuevaDisponibilidad.hasta);
 		expect(dispModificada.sede).toBe(sedes[nuevaDisponibilidad.sede]);

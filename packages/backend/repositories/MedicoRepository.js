@@ -37,7 +37,7 @@ export class MedicoRepository
 		const medicos = await this.medicoModel.find({
 			'disponibilidades.usado': false
 		}).populate(
-			'sedes disponibilidades.sede'
+			'sedes disponibilidades.sede especialidades practicas disponibilidades.practica disponibilidades.especialidad usuario'
 		).lean();
 
 		return medicos.map(medico => MedicoMapper.toDomain(medico));

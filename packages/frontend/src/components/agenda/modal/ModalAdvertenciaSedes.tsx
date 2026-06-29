@@ -13,7 +13,7 @@ function ModalAdevertenciaSedes({ disponibilidades, nuevaDisponibilidad }: Modal
 		d.dia === nuevaDisponibilidad.dia
 		&& (d.horaDesde == nuevaDisponibilidad.horaHasta
 			|| d.horaHasta == nuevaDisponibilidad.horaDesde)
-		&& d.sede !== nuevaDisponibilidad.sede
+		&& d.sede.id !== nuevaDisponibilidad.sede.id
 	);
 
 	return existeDiscontinuidadDeSedesEntreDisponibilidades && (

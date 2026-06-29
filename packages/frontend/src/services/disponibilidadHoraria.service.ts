@@ -1,62 +1,62 @@
 'use client';
 import { AppError } from '@/errors/base.errors';
-import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
+import { SolapamientoError } from '@/errors/solapamiento.errors';
 import { apiClient } from '@/utils/clients/apiClient';
+import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
+import { toRequestDisponibilidad } from '@/utils/types/RequestDisponibilidadHoraria';
 
-let id = 0;
-let disponibilidadesMock: DisponibilidadHoraria[] = [];
-const timeoutMock: number = 2000;
-
-export async function obtenerDisponibilidades(medicoId : string): Promise<DisponibilidadHoraria[]>
+export async function obtenerDisponibilidades(medicoId: string | undefined): Promise<DisponibilidadHoraria[]>
 {
-	const request = await apiClient.get(`/medicos/${medicoId}/disponibilidades`)
-
-	return request.data.disponibilidades; 
+	const request = await apiClient.get(`/medicos/${medicoId}/disponibilidades`);
+	return request.data.disponibilidades;
 }
 
-export async function definirDisponibilidad(medicoId: string, disponibildiadHoraria: DisponibilidadHoraria): Promise<DisponibilidadHoraria[]>
+export async function definirDisponibilidad(
+	medicoId: string | undefined,
+	disponibildiadHoraria: DisponibilidadHoraria
+): Promise<DisponibilidadHoraria[]>
 {
-	return new Promise(resolve =>
-		setTimeout(() =>
-		{
-			disponibildiadHoraria.id = (id++).toString();
-			disponibilidadesMock.push(disponibildiadHoraria);
-
-			resolve([...disponibilidadesMock]);
-		}, timeoutMock)
-	);
+	try {
+		const request = await apiClient.post(
+			`/medicos/${medicoId}/disponibilidades`,
+			toRequestDisponibilidad(disponibildiadHoraria)
+		);
+		return request.data.disponibilidades;
+	} catch (error: any) {
+		if (error.response?.status === 409) {
+			throw new SolapamientoError(409, 'CONFLICT', error.response.data?.message || 'Ya existe una disponibilidad en este horario');
+		}
+		throw error;
+	}
 }
 
-export async function modificarDisponibilidad(medicoId: string, disponibildiadHoraria: DisponibilidadHoraria): Promise<DisponibilidadHoraria[]>
+export async function modificarDisponibilidad(
+	medicoId: string | undefined,
+	disponibildiadHoraria: DisponibilidadHoraria
+): Promise<DisponibilidadHoraria[]>
 {
-	return new Promise(resolve =>
-		setTimeout(() =>
-		{
-			if (!disponibilidadesMock.some(disponibilidad => disponibilidad.id == disponibildiadHoraria.id))
-				throw new AppError(404, 'NOT_FOUD', 'No se encontro la disponibilidad con ID ' + disponibildiadHoraria.id);
-
-			disponibilidadesMock = disponibilidadesMock.map(disponibilidad =>
-				disponibilidad.id == disponibildiadHoraria.id ? disponibildiadHoraria : disponibilidad
-			);
-
-			resolve(disponibilidadesMock);
-		}, timeoutMock)
-	);
+	try {
+		const request = await apiClient.patch(
+			`/medicos/${medicoId}/disponibilidades/${disponibildiadHoraria.id}`,
+			toRequestDisponibilidad(disponibildiadHoraria)
+		);
+		return request.data.disponibilidades;
+	} catch (error: any) {
+		if (error.response?.status === 409) {
+			throw new SolapamientoError(409, 'CONFLICT', error.response.data?.message || 'Ya existe una disponibilidad en este horario');
+		}
+		throw error;
+	}
 }
 
-export async function eliminarDisponibilidad(medicoId : string, disponibildiadHoraria: DisponibilidadHoraria): Promise<DisponibilidadHoraria[]>
+export async function eliminarDisponibilidad(
+	medicoId: string | undefined,
+	disponibildiadHoraria: DisponibilidadHoraria
+): Promise<DisponibilidadHoraria[]>
 {
-	return new Promise(resolve =>
-		setTimeout(() =>
-		{
-			if (!disponibilidadesMock.some(disponibilidad => disponibilidad.id == disponibildiadHoraria.id))
-				throw new AppError(404, 'NOT_FOUD', 'No se encontro la disponibilidad con ID ' + disponibildiadHoraria.id);
-
-			disponibilidadesMock = disponibilidadesMock.filter(disponibilidad =>
-				disponibilidad.id != disponibildiadHoraria.id
-			);
-
-			resolve(disponibilidadesMock);
-		}, timeoutMock)
+	const request = await apiClient.delete(
+		`/medicos/${medicoId}/disponibilidades/${disponibildiadHoraria.id}`
 	);
+
+	return request.data.disponibilidades;
 }

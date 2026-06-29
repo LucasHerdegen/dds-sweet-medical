@@ -5,15 +5,13 @@ import {
 	modificarDisponibilidad,
 	obtenerDisponibilidades
 } from '@/services/disponibilidadHoraria.service';
-import { medicosService } from '@/services/medicos.service';
 import { State } from '@/utils/State';
 import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
-import { User } from '@/utils/types/User';
 import { NotificationInstance } from 'antd/es/notification/interface';
 
 export class DisponibilidadesClientWrapper
 {
-	public medicoId : string = "";
+	public medicoId: string | undefined;
 
 	constructor(
 		private estadoCarga: State<boolean>,
@@ -22,12 +20,11 @@ export class DisponibilidadesClientWrapper
 	)
 	{
 	}
-	
-	public setMedicoId(id : string) 
-	{
-		this.medicoId = id; 
-	}
 
+	public setMedicoId(id: string | undefined)
+	{
+		this.medicoId = id;
+	}
 
 	public cargar()
 	{

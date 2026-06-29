@@ -18,9 +18,9 @@ export class DisponibilidadController
 		try
 		{
 			const id = req.params.id;
-			const disponibilidades = req.body;
+			const disponibilidad = req.body;
 
-			const respuestaDisponibilidad = await this.service.definirDisponibilidadHoraria(id, disponibilidades);
+			const respuestaDisponibilidad = await this.service.definirDisponibilidadHoraria(id, disponibilidad);
 
 			if (!respuestaDisponibilidad.success)
 				return res.status(errorStatusCodes[respuestaDisponibilidad.reason]).json(respuestaDisponibilidad.message);

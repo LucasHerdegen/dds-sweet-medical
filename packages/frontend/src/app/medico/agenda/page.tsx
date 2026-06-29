@@ -15,7 +15,7 @@ import { DisponibilidadesClientWrapper } from '../../../components/agenda/wrappe
 export default function agenda()
 {
 	const estadoDisponibilidades = new State(useState<DisponibilidadHoraria[]>([]));
-	const estadoCargado = new State(useState<boolean>(false));
+	const estadoCargado = new State(useState<boolean>(true));
 	const estadoNuevaDisponibilidad = new State(useState<DisponibilidadHoraria>({
 		id: '',
 		dia: 'lunes',
@@ -27,7 +27,7 @@ export default function agenda()
 	const estadoModal = new State(useState(false));
 
 	const [notificacion, contextHolder] = notification.useNotification();
-	const { user } = useUser(); // TODO 404: Si no tiene la sesión iniciada
+	const { user, isLoaded } = useUser(); // TODO 404: Si no tiene la sesión iniciada
 
 	const disponibilidadesClient = new DisponibilidadesClientWrapper(
 		estadoCargado,
@@ -35,9 +35,22 @@ export default function agenda()
 		notificacion
 	);
 
+	if (isLoaded)
+	{
+		disponibilidadesClient.setMedicoId(user.rolId);
+	}
+
 	const estadoTelefono = new State(useState(false));
 	const tamanioVentana = useWindowSize();
 	const limiteAncho = 1050;
+
+	useEffect(() =>
+	{
+		if (isLoaded)
+		{
+			disponibilidadesClient.cargar();
+		}
+	}, [isLoaded]);
 
 	useEffect(() =>
 	{

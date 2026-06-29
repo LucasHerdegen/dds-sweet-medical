@@ -1,4 +1,5 @@
 'use client';
+import { medicosService } from '@/services/medicos.service';
 import { State } from '@/utils/State';
 import { DiaSemana, DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
 import { Dispatch, SetStateAction, useEffect, useState } from 'react';
@@ -26,19 +27,13 @@ function GrillaDias(
 	}: GrillaDiasProps
 )
 {
-	useEffect(() =>
-	{
-
-		disponibilidadesClient.cargar();
-	}, []);
-
 	const diasDeLaSemana = [
 		'Lunes',
 		'Martes',
-		'Miércoles',
+		'Miercoles',
 		'Jueves',
 		'Viernes',
-		'Sábado',
+		'Sabado',
 		'Domingo'
 	];
 

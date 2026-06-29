@@ -1,6 +1,7 @@
 'use client';
 import { AppError } from '@/errors/base.errors';
 import { obtenerSedes } from '@/services/sedes.service';
+import { servicesService } from '@/services/services.service';
 import { obtenerServicios, Servicio } from '@/services/servicios';
 import { convertirAMinutos } from '@/utils/gestionHorarios';
 import { HORARIOS } from '@/utils/gestionHorarios';
@@ -42,15 +43,16 @@ function ModalDisponibilidad(
 
 	useEffect(() =>
 	{
-		async function obtenerSedesYServicios()
+		async function obtenerSedesYServicios(medicoId: string)
 		{
+			console.log(user);
 			try
 			{
 				const sedes = await obtenerSedes();
-				const servicios = await obtenerServicios();
+				const servicios = await servicesService.getServices(medicoId);
 
 				estadoSedes.setValor(sedes);
-				estadoServicio.setValor(servicios);
+				estadoServicio.setValor(servicios.data);
 			} catch (error)
 			{
 				if (error instanceof AppError)
@@ -67,8 +69,8 @@ function ModalDisponibilidad(
 			}
 		}
 
-		if (estadoModal.valor)
-			obtenerSedesYServicios();
+		if (estadoModal.valor && user.rolId)
+			obtenerSedesYServicios(user.rolId);
 		else
 			estadoCarga.setValor(true);
 	}, [estadoModal]);

@@ -8,6 +8,8 @@ export class SedeMapper
 	 */
 	static toDomain = documentSede =>
 	{
+		if (!documentSede) return null;
+		
 		const sede = new Sede({ nombre: documentSede.nombre, direccion: documentSede.direccion });
 		sede.id = documentSede._id;
 
