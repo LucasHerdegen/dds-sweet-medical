@@ -194,7 +194,6 @@ export default function HistorialTurnoPage({ idDelTurno }: { idDelTurno: string;
 		const fetchTurno = async () =>
 		{
 			const turnoEncontrado = await getTurno(user.rolId || '', idDelTurno);
-			console.log(turnoEncontrado.data);
 			setTurno(turnoEncontrado.data);
 		};
 		fetchTurno();

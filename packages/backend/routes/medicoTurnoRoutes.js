@@ -4,8 +4,13 @@ import { validateSchema } from '../middlewares/schemaValidator.js';
 import { validateId } from '../middlewares/validateId.js';
 import { cancelarTurnoSchema } from '../zod-schemas/turnosSchemas/cancelarTurnoMedicoSchema.js';
 
-
 const router = Router({ mergeParams: true });
+
+router.route('/')
+	.get(turnoController.getTurnosMedico);
+
+router.route('/:idTurno')
+	.get(turnoController.getTurnoMedico);
 
 /**
  * @swagger
@@ -99,12 +104,11 @@ router.route('/:idTurno/cancelar').patch(
  *         description: Error de validacion o cancelacion fuera del tiempo permitido
  *       404:
  *         description: El turno no fue encontrado para el medico especificado
- *       
  */
 router.route('/:idTurno/realizar').patch(
 	validateId('id'),
 	validateId('idTurno'),
 	turnoController.marcarRealizadoTurno
-)
+);
 
 export default router;

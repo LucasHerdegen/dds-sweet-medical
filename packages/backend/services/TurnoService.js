@@ -446,6 +446,33 @@ export class TurnoService
 		return { success: true, data };
 	}
 
+	async getTurnosMedico(medicoId)
+	{
+		const medico = await this.medicoRepository.getById(medicoId);
+
+		if (!medico)
+			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medicoId} no fue encontrado` };
+
+		const data = await this.turnoRepository.obtenerPorMedico(medico);
+
+		return { success: true, data };
+	}
+
+	async consultarTurnoMedico(idMedico, idTurno)
+	{
+		const turno = await this.turnoRepository.getTurno(idTurno);
+
+		if (!turno)
+		{
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
+		}
+
+		if (turno.medico.id !== idMedico)
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
+
+		return { success: true, data: turno };
+	}
+
 	calcularCosto(nivelCobertura, costoBase)
 	{
 		let costoFinal;

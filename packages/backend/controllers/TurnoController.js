@@ -318,4 +318,38 @@ export class TurnoController
 			next(exception);
 		}
 	};
+
+	getTurnosMedico = async (req, res, next) =>
+	{
+		try
+		{
+			const serviceResponse = await this.service.getTurnosMedico(req.params.id);
+
+			if (!serviceResponse.success)
+				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
+
+			return res.status(200).json(serviceResponse);
+		} catch (exception)
+		{
+			next(exception);
+		}
+	};
+
+	getTurnoMedico = async (req, res, next) =>
+	{
+		try
+		{
+			const medicoId = req.params.id;
+			const turnoId = req.params.idTurno;
+			const serviceResponse = await this.service.consultarTurnoMedico(medicoId, turnoId);
+
+			if (!serviceResponse.success)
+				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
+
+			return res.status(200).json(serviceResponse);
+		} catch (error)
+		{
+			next(error);
+		}
+	};
 }

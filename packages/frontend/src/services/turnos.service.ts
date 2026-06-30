@@ -50,6 +50,15 @@ export async function getTurno(
 	return data;
 }
 
+export async function getTurnoMedico(
+	medicoId: string,
+	turnoId: string
+): Promise<getTurnoResponse>
+{
+	const { data } = await apiClient.get(`/medicos/${medicoId}/turnos/${turnoId}`);
+	return data;
+}
+
 export async function cancelarTurno(
 	pacienteId: string,
 	turnoId: string,
@@ -64,6 +73,23 @@ export async function getTurnosDelPaciente(
 ): Promise<getTurnosResponse>
 {
 	const { data } = await apiClient.get(`/pacientes/${pacienteId}/turnos`);
+	return data;
+}
+
+export async function cancelarTurnoMedico(
+	medicoId: string,
+	turnoId: string,
+	motivo: string
+): Promise<void>
+{
+	await apiClient.delete(`/medico/${medicoId}/turnos/${turnoId}`, { data: { motivo: motivo } });
+}
+
+export async function getTurnosDelMedico(
+	medicoId: string
+): Promise<getTurnosResponse>
+{
+	const { data } = await apiClient.get(`/medicos/${medicoId}/turnos`);
 	return data;
 }
 
@@ -120,7 +146,8 @@ export async function eliminarFecha(pacienteId: string, turnoId: string, propues
 	return data;
 }
 
-export async function marcarTurnoRealizado(medicoId: string, turnoId: string) {
+export async function marcarTurnoRealizado(medicoId: string, turnoId: string)
+{
 	const { data } = await apiClient.patch(`/medicos/${medicoId}/turnos/${turnoId}/realizar`);
 
 	return data;
