@@ -61,7 +61,7 @@ export default function HistorialTurno({ id, getTurno }: Props)
 		const fechaPropuesta = new Date(fecha).toISOString();
 		try
 		{
-			const data = await proponerFecha(user.rolId || 'N/A', turno?.id || '', {
+			const data = await proponerFecha(turno?.paciente?.id || '', turno?.id || '', {
 				fechaPropuesta,
 				usuario: user.id
 			});
@@ -88,7 +88,7 @@ export default function HistorialTurno({ id, getTurno }: Props)
 		setLoading(true);
 		try
 		{
-			const data = await modificarFecha(user.rolId || 'N/A', turno?.id || '', idPropuesta, true);
+			const data = await modificarFecha(turno?.paciente?.id || '', turno?.id || '', idPropuesta, true);
 
 			if (data.stat === 'success')
 				Toast.fire({ title: 'Propuesta aceptada!', icon: 'success' }).then(() =>
@@ -109,7 +109,7 @@ export default function HistorialTurno({ id, getTurno }: Props)
 		setLoading(true);
 		try
 		{
-			const data = await modificarFecha(user.rolId || '', turno?.id || '', idPropuesta, false);
+			const data = await modificarFecha(turno?.paciente?.id || '', turno?.id || '', idPropuesta, false);
 
 			if (data.stat === 'success')
 				Toast.fire({ title: 'Propuesta rechazada.', icon: 'success' }).then(() =>
@@ -130,7 +130,7 @@ export default function HistorialTurno({ id, getTurno }: Props)
 		setLoading(true);
 		try
 		{
-			await eliminarFecha(user.rolId || '', turno?.id || '', idPropuesta);
+			await eliminarFecha(turno?.paciente?.id || '', turno?.id || '', idPropuesta);
 			Toast.fire({ title: 'Propuesta eliminada!', icon: 'success' }).then(() =>
 			{
 				window.location.reload();
@@ -235,6 +235,7 @@ export default function HistorialTurno({ id, getTurno }: Props)
 											marcarRealizado();
 										}
 									})}
+								disabled={turno.estado == 'cancelado' || turno.estado == 'realizado'}
 							>
 							</Button>
 						)}

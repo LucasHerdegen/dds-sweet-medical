@@ -24,9 +24,9 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 	const router = useRouter();
 	const [motivo, setMotivo] = useState('');
 	const [idTurnoACancelar, setIdTurnoACancelar] = useState('');
-	const [turnos, setTurnos] = useState<Turno[] | null>();
+	const [turnos, setTurnos] = useState<Turno[]>([]);
 	const [solapa, setSolapa] = useState<'activos' | 'terminados'>('activos');
-	const estadosVisibles = solapa === 'activos' ? ['reservado', 'confirmado'] : ['cancelado', 'realizado'];
+	const estadosVisibles = solapa === 'activos' ? ['reservado', 'confirmado', 'pendiente'] : ['cancelado', 'realizado'];
 	const textoVacio = solapa === 'activos'
 		? { title: 'No tienes turnos activos', description: 'Reservá tu primer turno para verlo acá' }
 		: { title: 'No tienes turnos finalizados', description: 'Acá vas a ver tus turnos completados o cancelados' };
@@ -36,11 +36,20 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 	{
 		const fetchTurnos = async () =>
 		{
-			const turnosEncontrados = await getTurnos(user.rolId || '');
-			setTurnos(turnosEncontrados.data);
+			try
+			{
+				console.log(user.rolId);
+				const turnosEncontrados = await getTurnos(user.rolId || '');
+				console.log(turnosEncontrados);
+				setTurnos(turnosEncontrados.data);
+			} catch (error)
+			{
+				console.log(error);
+			}
 		};
 		fetchTurnos();
-	}, [getTurnos, user.rolId]);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [user.rolId]);
 
 	if (!turnos)
 	{

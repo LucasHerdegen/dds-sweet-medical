@@ -79,7 +79,9 @@ export class Turno
 		{
 			return false;
 		}
-		this.actualizarEstado(EstadoTurno.PENDIENTE, propuestaFecha.propuestoPor, 'Solicitud de cambio de fecha');
+		if (this.estado !== EstadoTurno.PENDIENTE)
+			this.actualizarEstado(EstadoTurno.PENDIENTE, propuestaFecha.propuestoPor, 'Solicitud de cambio de fecha');
+
 		this.propuestasFecha.push(propuestaFecha);
 		return true;
 	}
