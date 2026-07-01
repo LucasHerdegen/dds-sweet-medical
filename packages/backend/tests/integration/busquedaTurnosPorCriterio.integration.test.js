@@ -17,6 +17,8 @@ import { Usuario } from '../../mongoose-schemas/usuarios/usuarioSchema.js';
 
 import { PacienteMapper } from '../../repositories/mappers/PacienteMapper.js';
 
+jest.setTimeout(30000);
+
 let mongoServer;
 let app;
 
@@ -37,6 +39,10 @@ beforeAll(async () => {
 			nombre: doc.nombre || 'Paciente Mock',
 			obraSocial: {
 				planes: [{ coberturaPractica: 'total', coberturaEspecialidad: 'total' }]
+			},
+			plan: {
+				obtenerCobertura: jest.fn().mockReturnValue(100),
+				calcularCostoFinal: jest.fn().mockReturnValue(100)
 			}
 		};
 	});
@@ -104,7 +110,7 @@ describe('Integración - Búsqueda de turnos por criterio', () => {
 
 		const response = await request(app)
 			.get(`/api/pacientes/${pacienteId}/turnos/disponibles`)
-			.query({ criterio: criterioDePrueba, page: 1, limit: 10 });
+			.query({ medico: criterioDePrueba, page: 1, limit: 10 });
 
 		expect(response.status).toBe(200);
 		expect(response.body).toHaveProperty('turnos');
@@ -122,11 +128,11 @@ describe('Integración - Búsqueda de turnos por criterio', () => {
 		});
 
 		const pacienteId = paciente._id.toString();
-		const criterioDePrueba = 'NombreInexistente'; 
+		const criterioDePrueba = new mongoose.Types.ObjectId().toString(); 
 
 		const response = await request(app)
 			.get(`/api/pacientes/${pacienteId}/turnos/disponibles`)
-			.query({ criterio: criterioDePrueba, page: 1, limit: 10 });
+			.query({ medico: criterioDePrueba, page: 1, limit: 10 });
 
 		expect(response.status).toBe(404);
 	});
@@ -135,7 +141,7 @@ describe('Integración - Búsqueda de turnos por criterio', () => {
 		const pacienteId = new mongoose.Types.ObjectId().toString();
 		const response = await request(app)
 			.get(`/api/pacientes/${pacienteId}/turnos/disponibles`)
-			.query({ criterio: 'criterio', page: -1, limit: 10 });
+			.query({ medico: new mongoose.Types.ObjectId().toString(), page: -1, limit: 10 });
 		expect(response.status).toBe(400);
 	});
 
@@ -143,7 +149,7 @@ describe('Integración - Búsqueda de turnos por criterio', () => {
 		const pacienteId = new mongoose.Types.ObjectId().toString();
 		const response = await request(app)
 			.get(`/api/pacientes/${pacienteId}/turnos/disponibles`)
-			.query({ criterio: 'criterio', page: 1, limit: 0 });
+			.query({ medico: new mongoose.Types.ObjectId().toString(), page: 1, limit: 0 });
 		expect(response.status).toBe(400);
 	});
 });

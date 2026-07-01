@@ -13,7 +13,7 @@ describe('Busqueda de turnos por criterio ', () =>
 		const resultado = turnoService.obtenerPorCriterio({
 			numeroDePagina: -1,
 			cantidadPorPagina: 10,
-			criterio: 'mock'
+			criterios: { medico: 'mock' }
 		});
 
 		await expect(resultado).rejects.toMatchObject({ status: 400 });
@@ -25,7 +25,7 @@ describe('Busqueda de turnos por criterio ', () =>
 		const resultado = turnoService.obtenerPorCriterio({
 			numeroDePagina: 1,
 			cantidadPorPagina: -1,
-			criterio: 'mock'
+			criterios: { medico: 'mock' }
 		});
 
 		await expect(resultado).rejects.toMatchObject({ status: 400 });
@@ -41,7 +41,7 @@ describe('Busqueda de turnos por criterio ', () =>
 		const resultado = turnoService.obtenerPorCriterio({
 			numeroDePagina: 1,
 			cantidadPorPagina: 10,
-			criterio: idValido
+			criterios: { medico: idValido }
 		});
 
 		await expect(resultado).rejects.toMatchObject({ status: 404 });
@@ -51,13 +51,21 @@ describe('Busqueda de turnos por criterio ', () =>
 		const mockTurnoRepository = {
 			obtenerPorCriterio: jest.fn()
 		};
-		const turnoService = new TurnoService({ turnoRepository: mockTurnoRepository });
+		const mockPacienteRepository = {
+			getById: jest.fn().mockResolvedValue({
+				plan: {
+					obtenerCobertura: jest.fn().mockReturnValue(100),
+					calcularCostoFinal: jest.fn().mockReturnValue(100)
+				}
+			})
+		};
+		const turnoService = new TurnoService({ turnoRepository: mockTurnoRepository, pacienteRepository: mockPacienteRepository });
 
-		mockTurnoRepository.obtenerPorCriterio.mockReturnValue({ turnos: [], totalTurnos: 10 });
+		mockTurnoRepository.obtenerPorCriterio.mockReturnValue({ turnos: [{ costoBase: 1000 }], totalTurnos: 10 });
 		const resultado = await turnoService.obtenerPorCriterio({
 			numeroDePagina: 1,
 			cantidadPorPagina: 10,
-			criterio: idValido
+			criterios: { medico: idValido }
 		});
 
 		expect(resultado.totalTurnos).toBe(10);
@@ -190,11 +198,11 @@ describe('getTurnosPaciente', () =>
 		};
 
 		const mockTurnoRepository = {
-			obtenerPorCriterio: jest.fn()
+			obtenerPorPaciente: jest.fn()
 		};
 
 		mockPacienteRepository.getById.mockResolvedValue({ id: idValido });
-		mockTurnoRepository.obtenerPorCriterio.mockResolvedValue([]);
+		mockTurnoRepository.obtenerPorPaciente.mockResolvedValue([]);
 		const service = new TurnoService({
 			pacienteRepository: mockPacienteRepository,
 			turnoRepository: mockTurnoRepository

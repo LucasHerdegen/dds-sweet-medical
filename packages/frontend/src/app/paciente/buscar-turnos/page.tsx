@@ -6,14 +6,12 @@ import DateRangeFilter from '@/components/ui/FiltroRangoFechas';
 import TurnoList from '@/components/ui/ListaTurnos';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Pagination from '@/components/ui/Paginacion';
-import SearchBar from '@/components/ui/SearchBar';
+import SearchBar, { SelectedCriterio } from '@/components/ui/SearchBar';
 import { useUser } from '@/custom-hooks/useUser';
 import type { Turno } from '@/utils/types/Turno';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { buscarTurnosPorCriterio, buscarTurnosPorPeriodo } from '../../../services/turnos.service';
-
-type SearchMode = 'criterio' | 'periodo';
+import { buscarTurnosPorCriterio } from '../../../services/turnos.service';
 
 export default function BuscarTurnosPage()
 {
@@ -27,7 +25,12 @@ export default function BuscarTurnosPage()
 	const initialLimit = Number(searchParams.get('limit')) || 10;
 
 	const [sortBy, setSortBy] = useState<string>('');
-	const [searchMode, setSearchMode] = useState<SearchMode>('criterio');
+	
+	// Filtros unificados
+	const [selectedCriterios, setSelectedCriterios] = useState<SelectedCriterio[]>([]);
+	const [fechaInicio, setFechaInicio] = useState('');
+	const [fechaFin, setFechaFin] = useState('');
+
 	const [turnos, setTurnos] = useState<Turno[]>([]);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -38,10 +41,6 @@ export default function BuscarTurnosPage()
 	const [totalPages, setTotalPages] = useState(0);
 	const [totalTurnos, setTotalTurnos] = useState(0);
 
-	const [lastCriterio, setLastCriterio] = useState('');
-	const [lastInicio, setLastInicio] = useState('');
-	const [lastFin, setLastFin] = useState('');
-
 	const updateURLParams = (newPage: number, newLimit: number) =>
 	{
 		const params = new URLSearchParams(searchParams.toString());
@@ -50,16 +49,22 @@ export default function BuscarTurnosPage()
 		router.replace(`${pathname}?${params.toString()}`);
 	};
 
-	const handleSearchCriterio = async (criterio: string, pageNum: number = 1, limitNum: number = itemsPerPage) =>
+	const executeSearch = async (pageNum: number = 1, limitNum: number = itemsPerPage, currentSortBy: string = sortBy) =>
 	{
 		setLoading(true);
 		setError(null);
-		setLastCriterio(criterio);
 		setHasBuscado(true);
 
 		try
 		{
-			const data = await buscarTurnosPorCriterio(PACIENTE_ID, criterio, pageNum, limitNum);
+			const queryCriterios: Record<string, string> = {};
+			selectedCriterios.forEach(sc => {
+				queryCriterios[sc.tipo] = sc.opcion._id;
+			});
+			if (fechaInicio) queryCriterios.inicio = fechaInicio;
+			if (fechaFin) queryCriterios.fin = fechaFin;
+
+			const data = await buscarTurnosPorCriterio(PACIENTE_ID, queryCriterios, pageNum, limitNum, currentSortBy);
 			setTurnos(data.turnos);
 			setPage(data.numeroDePagina);
 			setTotalPages(data.totalPaginas);
@@ -91,57 +96,14 @@ export default function BuscarTurnosPage()
 		}
 	};
 
-	const handleSearchPeriodo = async (inicio: string, fin: string, pageNum: number = 1, limitNum: number = itemsPerPage) =>
-	{
-		setLoading(true);
-		setError(null);
-		setLastInicio(inicio);
-		setLastFin(fin);
-		setHasBuscado(true);
-
-		try
-		{
-			const data = await buscarTurnosPorPeriodo(PACIENTE_ID, inicio, fin, pageNum, limitNum);
-			setTurnos(data.turnos);
-			setPage(data.numeroDePagina);
-			setTotalPages(data.totalPaginas);
-			setTotalTurnos(data.totalTurnos);
-			updateURLParams(data.numeroDePagina, limitNum);
-		} catch (err: unknown)
-		{
-			const axiosErr = err as {
-				response?: { status?: number; data?: { message?: string; }; };
-			};
-			const status = axiosErr?.response?.status;
-			const mensaje = axiosErr?.response?.data?.message ?? '';
-			const esNoEncontrado = status === 404 || mensaje.toLowerCase().includes('no se han encontrado');
-
-			setTurnos([]);
-			setTotalPages(0);
-			setTotalTurnos(0);
-
-			if (esNoEncontrado)
-			{
-				setError(null);
-			} else
-			{
-				setError('Ocurrió un error al buscar turnos. Verificá que el backend esté corriendo.');
-			}
-		} finally
-		{
-			setLoading(false);
-		}
+	const handleSearchSubmit = (e?: React.FormEvent) => {
+		if (e) e.preventDefault();
+		executeSearch(1, itemsPerPage, sortBy);
 	};
 
 	const handlePageChange = (newPage: number) =>
 	{
-		if (searchMode === 'criterio')
-		{
-			handleSearchCriterio(lastCriterio, newPage, itemsPerPage);
-		} else
-		{
-			handleSearchPeriodo(lastInicio, lastFin, newPage, itemsPerPage);
-		}
+		executeSearch(newPage, itemsPerPage, sortBy);
 	};
 
 	const handleLimitChange = (newLimit: number) =>
@@ -149,13 +111,7 @@ export default function BuscarTurnosPage()
 		setItemsPerPage(newLimit);
 		if (hasBuscado)
 		{
-			if (searchMode === 'criterio')
-			{
-				handleSearchCriterio(lastCriterio, 1, newLimit);
-			} else
-			{
-				handleSearchPeriodo(lastInicio, lastFin, 1, newLimit);
-			}
+			executeSearch(1, newLimit, sortBy);
 		} else
 		{
 			updateURLParams(page, newLimit);
@@ -164,45 +120,15 @@ export default function BuscarTurnosPage()
 
 	const handleRetry = () =>
 	{
-		if (searchMode === 'criterio' && lastCriterio)
-		{
-			handleSearchCriterio(lastCriterio, page, itemsPerPage);
-		} else if (searchMode === 'periodo' && lastInicio && lastFin)
-		{
-			handleSearchPeriodo(lastInicio, lastFin, page, itemsPerPage);
+		executeSearch(page, itemsPerPage, sortBy);
+	};
+
+	const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+		const newSortBy = e.target.value;
+		setSortBy(newSortBy);
+		if (hasBuscado) {
+			executeSearch(1, itemsPerPage, newSortBy);
 		}
-	};
-
-	const handleModeChange = (mode: SearchMode) =>
-	{
-		setSearchMode(mode);
-		setTurnos([]);
-		setError(null);
-		setHasBuscado(false);
-		setPage(1);
-		setTotalPages(0);
-		setTotalTurnos(0);
-	};
-
-	const getSortedTurnos = () =>
-	{
-		if (!sortBy) return turnos;
-		return [...turnos].sort((a, b) =>
-		{
-			switch (sortBy)
-			{
-				case 'precioAsc':
-					return a.costo - b.costo;
-				case 'precioDesc':
-					return b.costo - a.costo;
-				case 'alfaAsc':
-					return a.medico.nombre.localeCompare(b.medico.nombre);
-				case 'alfaDesc':
-					return b.medico.nombre.localeCompare(a.medico.nombre);
-				default:
-					return 0;
-			}
-		});
 	};
 
 	return (
@@ -212,42 +138,45 @@ export default function BuscarTurnosPage()
 					Buscar Turnos
 				</h1>
 				<p className='text-muted text-sm mt-1'>
-					Encontrá turnos disponibles por criterio de búsqueda o por rango de fechas.
+					Encontrá turnos disponibles por criterio de búsqueda y rango de fechas.
 				</p>
 			</div>
 
-			<div className='bg-white rounded-2xl border border-border shadow-sm p-6 space-y-5'>
-				<div className='flex gap-1 bg-surface rounded-xl p-1' role='tablist'>
-					<button
-						role='tab'
-						aria-selected={searchMode === 'criterio'}
-						onClick={() => handleModeChange('criterio')}
-						className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
-							searchMode === 'criterio' ? 'bg-white text-swiss shadow-sm' : 'text-muted hover:text-foreground'
-						}`}
-					>
-						🔍 Por criterio
-					</button>
-					<button
-						role='tab'
-						aria-selected={searchMode === 'periodo'}
-						onClick={() => handleModeChange('periodo')}
-						className={`flex-1 py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
-							searchMode === 'periodo' ? 'bg-white text-swiss shadow-sm' : 'text-muted hover:text-foreground'
-						}`}
-					>
-						📅 Por periodo
-					</button>
-				</div>
+			<div className='bg-white rounded-2xl border border-border shadow-sm p-6 space-y-6'>
+				<div className="space-y-4">
+					<div>
+						<h3 className="text-sm font-semibold text-foreground mb-2">Criterios de búsqueda</h3>
+						<SearchBar 
+							selectedCriterios={selectedCriterios} 
+							onChange={setSelectedCriterios} 
+							loading={loading} 
+						/>
+					</div>
 
-				{searchMode === 'criterio'
-					? <SearchBar onSearch={criterio => handleSearchCriterio(criterio, 1, itemsPerPage)} loading={loading} />
-					: (
+					<div className="pt-2 border-t border-border">
+						<h3 className="text-sm font-semibold text-foreground mb-2">Rango de fechas (Opcional)</h3>
 						<DateRangeFilter
-							onFilter={(inicio, fin) => handleSearchPeriodo(inicio, fin, 1, itemsPerPage)}
+							inicio={fechaInicio}
+							fin={fechaFin}
+							onChange={(inicio, fin) => {
+								setFechaInicio(inicio);
+								setFechaFin(fin);
+							}}
 							loading={loading}
 						/>
-					)}
+					</div>
+				</div>
+
+				<div className="flex justify-end pt-4 border-t border-border">
+					<button
+						type='button'
+						onClick={handleSearchSubmit}
+						disabled={loading || (selectedCriterios.length === 0 && !fechaInicio && !fechaFin)}
+						className='px-8 py-3 rounded-xl bg-swiss text-white text-sm font-semibold hover:bg-swiss-dark active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed transition-all'
+					>
+						{loading ? 'Buscando...' : 'Buscar Turnos'}
+					</button>
+				</div>
 			</div>
 
 			<section aria-label='Resultados de búsqueda'>
@@ -271,19 +200,19 @@ export default function BuscarTurnosPage()
 								<select
 									id='sort-select'
 									value={sortBy}
-									onChange={e => setSortBy(e.target.value)}
+									onChange={handleSortChange}
 									className='px-3 py-1.5 text-sm border border-border rounded-lg bg-white text-foreground focus:outline-none focus:ring-2 focus:ring-swiss/40 cursor-pointer'
 								>
 									<option value=''>Relevancia (Por defecto)</option>
+									<option value='fechaAsc'>Más recientes primero</option>
+									<option value='fechaDesc'>Más antiguos primero</option>
 									<option value='precioAsc'>Menor Precio</option>
 									<option value='precioDesc'>Mayor Precio</option>
-									<option value='alfaAsc'>Médico (A-Z)</option>
-									<option value='alfaDesc'>Médico (Z-A)</option>
 								</select>
 							</div>
 						</div>
 						<TurnoList
-							turnos={getSortedTurnos()}
+							turnos={turnos}
 							onTurnoClick={turno => router.push('/paciente/reservar-turno/' + turno.id)}
 						/>
 						<Pagination
@@ -300,5 +229,3 @@ export default function BuscarTurnosPage()
 		</div>
 	);
 }
-
-// Hago una aclaracion --> El tema del ordenamiento por precios medio que se pasa por los huevos que los turnos se van cargando por paginas por temas de performance, asi que lo dejo para seguir pensando mas adelante

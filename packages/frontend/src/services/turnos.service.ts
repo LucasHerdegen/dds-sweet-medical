@@ -3,14 +3,15 @@ import { BusquedaTurnosResponse, getTurnoResponse, getTurnosResponse, ReservarTu
 
 export async function buscarTurnosPorCriterio(
 	pacienteId: string,
-	criterio: string,
+	criterios: Record<string, string>,
 	page: number,
-	limit: number
+	limit: number,
+	sortBy?: string
 ): Promise<BusquedaTurnosResponse>
 {
 	const { data } = await apiClient.get(
 		`/pacientes/${pacienteId}/turnos/disponibles`,
-		{ params: { criterio, page, limit } }
+		{ params: { ...criterios, page, limit, sortBy } }
 	);
 
 	return data;

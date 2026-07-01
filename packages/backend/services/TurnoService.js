@@ -249,19 +249,20 @@ export class TurnoService
 		return { success: true, data: criterios };
 	}
 
-	async obtenerPorCriterio({ numeroDePagina = 1, cantidadPorPagina = 10, criterio, pacienteId })
+	async obtenerPorCriterio({ numeroDePagina = 1, cantidadPorPagina = 10, criterios, pacienteId, sortBy })
 	{
 		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
 
 		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorCriterio(
-			criterio,
+			criterios,
 			numeroDePagina,
-			cantidadPorPagina
+			cantidadPorPagina,
+			sortBy
 		);
 		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
 		if (totalTurnos == 0)
 		{
-			this.throwError(`No se han encontrado turnos para el criterio ${criterio}`, 404);
+			this.throwError(`No se han encontrado turnos para los criterios especificados`, 404);
 		}
 
 		const paciente = await this.pacienteRepository.getById(pacienteId);

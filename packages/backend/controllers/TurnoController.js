@@ -180,19 +180,20 @@ export class TurnoController
 		{
 			const paginacion = this.extraerPaginacion(req.query);
 			const pacienteId = req.params.id;
-			const criterio = req.query.criterio;
-			if (!criterio)
+			const { medico, sede, especialidad, practica, inicio, fin, sortBy } = req.query;
+			if (!medico && !sede && !especialidad && !practica && !inicio && !fin)
 				return res.status(400).json({
 					success: false,
 					reason: 'BAD_REQUEST',
-					message: 'El criterio de búsqueda es requerido'
+					message: 'Se requiere al menos un criterio de búsqueda o un rango de fechas'
 				});
 
 			const resultado = await this.service.obtenerPorCriterio({
 				numeroDePagina: paginacion.numeroPagina,
 				cantidadPorPagina: paginacion.limitePorPagina,
-				criterio: criterio,
-				pacienteId: pacienteId
+				criterios: { medico, sede, especialidad, practica, inicio, fin },
+				pacienteId: pacienteId,
+				sortBy: sortBy
 			});
 
 			return res.status(200).json(resultado);

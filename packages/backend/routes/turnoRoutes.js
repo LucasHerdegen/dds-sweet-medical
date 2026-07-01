@@ -162,11 +162,49 @@ router.route('/criterios')
  *           type: string
  *         description: ID del paciente
  *       - in: query
- *         name: criterio
- *         required: true
+ *         name: medico
+ *         required: false
  *         schema:
  *           type: string
- *         description: Criterio de búsqueda
+ *         description: ID del médico
+ *       - in: query
+ *         name: sede
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: ID de la sede
+ *       - in: query
+ *         name: especialidad
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: ID de la especialidad
+ *       - in: query
+ *         name: practica
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: ID de la práctica
+ *       - in: query
+ *         name: inicio
+ *         required: false
+ *         schema:
+ *           type: string
+ *           format: date-time
+ *         description: Fecha de inicio
+ *       - in: query
+ *         name: fin
+ *         required: false
+ *         schema:
+ *           type: string
+ *           format: date-time
+ *         description: Fecha de fin
+ *       - in: query
+ *         name: sortBy
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: Orden de resultados (ej. fechaAsc, fechaDesc, precioAsc, precioDesc)
  *       - in: query
  *         name: numeroDePagina
  *         schema:

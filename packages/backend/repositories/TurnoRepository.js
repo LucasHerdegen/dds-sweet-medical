@@ -78,49 +78,53 @@ export class TurnoRepository
 		};
 	};
 
-	obtenerPorCriterio = async (criterio, numeroDePagina = 1, cantidadPorPagina = 10) =>
+	obtenerPorCriterio = async (criterios, numeroDePagina = 1, cantidadPorPagina = 10, sortBy = '') =>
 	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 		const fechaActual = new Date();
 
-		const regex = new RegExp(criterio, 'i');
-		const [medicos, sedes, especialidades, practicas] = await Promise.all([
-			mongoose.model('Medico').find({ nombre: regex }).select('_id'),
-			mongoose.model('Sede').find({ nombre: regex }).select('_id'),
-			mongoose.model('Especialidad').find({ nombre: regex }).select('_id'),
-			mongoose.model('Practica').find({ nombre: regex }).select('_id')
-		]);
-
-		const medicoIds = medicos.map(m => m._id);
-		const sedeIds = sedes.map(s => s._id);
-		const especialidadIds = especialidades.map(e => e._id);
-		const practicaIds = practicas.map(p => p._id);
-
-		const condiciones = [
-			{ medico: { $in: medicoIds } },
-			{ sede: { $in: sedeIds } },
-			{ especialidad: { $in: especialidadIds } },
-			{ practica: { $in: practicaIds } }
-		];
-
-		const esObjectId = mongoose.Types.ObjectId.isValid(criterio);
-		if (esObjectId)
-		{
-			condiciones.push(
-				{ medico: criterio },
-				{ sede: criterio },
-				{ especialidad: criterio },
-				{ practica: criterio }
-			);
-		}
-
 		const criterioMongo = {
-			$or: condiciones,
-			fechaHora: { $gte: fechaActual },
 			estado: { $eq: EstadoTurno.DISPONIBLE }
 		};
 
+		if (criterios) {
+			if (criterios.medico) criterioMongo.medico = criterios.medico;
+			if (criterios.sede) criterioMongo.sede = criterios.sede;
+			if (criterios.especialidad) {
+				criterioMongo.$or = [
+					{ especialidad: criterios.especialidad },
+					{ practica: criterios.especialidad }
+				];
+			}
+			if (criterios.practica && !criterios.especialidad) {
+				criterioMongo.practica = criterios.practica;
+			}
+		}
+
+		if (criterios && criterios.inicio && criterios.fin) {
+			criterioMongo.fechaHora = { 
+				$gte: new Date(criterios.inicio), 
+				$lte: new Date(criterios.fin) 
+			};
+		} else if (criterios && criterios.inicio) {
+			criterioMongo.fechaHora = { $gte: new Date(criterios.inicio) };
+		} else if (criterios && criterios.fin) {
+			criterioMongo.fechaHora = { $gte: fechaActual, $lte: new Date(criterios.fin) };
+		} else {
+			criterioMongo.fechaHora = { $gte: fechaActual };
+		}
+
+		let sortMongo = {};
+		switch (sortBy) {
+			case 'fechaAsc': sortMongo = { fechaHora: 1 }; break;
+			case 'fechaDesc': sortMongo = { fechaHora: -1 }; break;
+			case 'precioAsc': sortMongo = { costo: 1 }; break;
+			case 'precioDesc': sortMongo = { costo: -1 }; break;
+			default: break; 
+		}
+
 		const turnosMongo = await this.turnoModel.find(criterioMongo)
+			.sort(sortMongo)
 			.populate([
 				{
 					path: 'medico',
