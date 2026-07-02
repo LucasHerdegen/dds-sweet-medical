@@ -23,13 +23,20 @@ export default function ReservarTurnoPage({ id }: { id: string; })
 
 	useEffect(() =>
 	{
+		if (!PACIENTE_ID) return;
 		const fetchTurno = async () =>
 		{
-			const turnoEncontrado = await getTurno(PACIENTE_ID, idReservado);
-			setTurno(turnoEncontrado.data);
+			try
+			{
+				const turnoEncontrado = await getTurno(PACIENTE_ID, idReservado);
+				setTurno(turnoEncontrado.data);
+			} catch (error)
+			{
+				console.log(error);
+			}
 		};
 		fetchTurno();
-	}, []);
+	}, [PACIENTE_ID]);
 
 	const { addToCarrito, turnoEstaAgregado } = useCarrito();
 

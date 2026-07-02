@@ -2,6 +2,7 @@
 import Button from '@/components/ui/Button';
 import { Toast } from '@/components/ui/CustomToast';
 import EmptyState from '@/components/ui/EmptyState';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Modal from '@/components/ui/Modal';
 import TurnoCard from '@/components/ui/TurnoCard';
 import { useUser } from '@/custom-hooks/useUser';
@@ -25,24 +26,26 @@ export default function MisTurnosPage()
 	const PACIENTE_ID = user.rolId || '';
 	useEffect(() =>
 	{
-		if (!PACIENTE_ID)
-			return;
+		if (!PACIENTE_ID) return;
+
 		const fetchTurnos = async () =>
 		{
-			const turnosEncontrados = await getTurnosDelPaciente(PACIENTE_ID);
-			setTurnos(turnosEncontrados.data);
+			try
+			{
+				const turnosEncontrados = await getTurnosDelPaciente(PACIENTE_ID);
+				setTurnos(turnosEncontrados.data);
+			} catch (error)
+			{
+				console.log(error);
+			}
 		};
+
 		fetchTurnos();
 	}, [PACIENTE_ID]);
 
 	if (!turnos)
 	{
-		return (
-			<EmptyState
-				title={textoVacio.title}
-				description={textoVacio.description}
-			/>
-		);
+		return <LoadingSpinner message='Cargando tus turnos' />;
 	}
 
 	const turnosVisibles = turnos

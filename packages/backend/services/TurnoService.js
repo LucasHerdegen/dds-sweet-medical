@@ -181,9 +181,12 @@ export class TurnoService
 
 	async cancelarElTurno(idTurno, idPaciente, motivo)
 	{
-		const turno = await this.turnoRepository.getTurno(idTurno);
-
 		const paciente = await this.pacienteRepository.getById(idPaciente);
+
+		if (!paciente)
+			return { success: false, reason: 'NOT_FOUND', message: `El paciente con id ${idPaciente} no fue encontrado` };
+
+		const turno = await this.turnoRepository.getTurno(idTurno);
 
 		if (!turno || !this.validarTurnoPertenecePaciente(turno, paciente.id))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
