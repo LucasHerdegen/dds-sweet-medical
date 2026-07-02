@@ -29,19 +29,17 @@ export default function Carrito()
 		carrito,
 		replaceTurnoCarrito,
 		cleanCarrito,
-		cantidadTurnos
+		cantidadTurnos,
+		actualizarCarrito,
+		turnosDisponibles
 	} = useCarrito();
 
-	const [idsDisponibles, setIdsDisponibles] = useState<Set<string>>(new Set());
 	const [turnosSeleccionados, setTurnosSeleccionados] = useState<Turno[]>([]);
 	const [turnosReservados, setTurnosReservados] = useState<ReservaTurno[]>([]);
 	const [visible, setVisible] = useState<boolean>(false);
 	const [selected, setSelected] = useState<boolean>(false);
 	const [loading, setLoading] = useState<boolean>(false);
-	const turnosDisponiblesActuales = () =>
-	{
-		return carrito.filter(t => idsDisponibles.has(t.id));
-	};
+
 	const { user, isLoaded } = useUser();
 	const [popupProps, setPopupProps] = useState<PopupProps>({
 		open: false,
@@ -88,7 +86,7 @@ export default function Carrito()
 	{
 		setSelected(e.target.checked);
 		if (e.target.checked)
-			setTurnosSeleccionados(turnosDisponiblesActuales());
+			setTurnosSeleccionados(turnosDisponibles());
 		else
 			setTurnosSeleccionados([]);
 	};
@@ -149,20 +147,14 @@ export default function Carrito()
 			{
 				const criterios = { inicio: (new Date()).toISOString() };
 				const data = await buscarTurnosPorCriterio(user.rolId || '', criterios, 1, 200000, 'asc');
-				setIdsDisponibles(new Set(data.turnos.map(t => t.id)));
+				actualizarCarrito(data.turnos);
 			} catch (error)
 			{
-				if (axios.isAxiosError(error) && error.response?.status === 404)
-				{
-					setIdsDisponibles(new Set());
-				} else
-				{
-					throw error;
-				}
+				console.log(error);
 			}
 		};
 		fetch();
-	}, [isLoaded, replaceTurnoCarrito, user.rolId]);
+	}, [actualizarCarrito, isLoaded, replaceTurnoCarrito, user.rolId]);
 
 	return (
 		<div className='grid grid-container grid-cols-5 gap-8 items-start'>
@@ -172,7 +164,7 @@ export default function Carrito()
 					<input
 						type='checkbox'
 						checked={selected
-							|| turnosDisponiblesActuales().length == turnosSeleccionados.length
+							|| turnosDisponibles().length == turnosSeleccionados.length
 								&& turnosSeleccionados.length > 0}
 						className='accent-swiss w-6.5'
 						onChange={handleCheckChange}
@@ -194,12 +186,8 @@ export default function Carrito()
 								turno={turno}
 								setTurnos={setTurnosSeleccionados}
 								selected={turnosSeleccionados.some(t => t.id == turno.id)}
-								disabled={turno.estado != 'disponible' || !turnosDisponiblesActuales().includes(turno)
-									|| loading}
+								disabled={turno.estado != 'disponible' || loading}
 							/>
-							{!turnosDisponiblesActuales().includes(turno) && (
-								<h1 className='text-swiss'>Este turno ya no se encuentra disponible.</h1>
-							)}
 						</div>
 					))}
 				</div>

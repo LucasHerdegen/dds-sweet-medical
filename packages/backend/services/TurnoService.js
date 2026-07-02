@@ -179,6 +179,7 @@ export class TurnoService
 
 		this.aplicarCobertura(turno, paciente);
 
+		turno.paciente = paciente;
 		turno.actualizarEstado(EstadoTurno.RESERVADO, paciente.usuario, 'Reserva confirmada');
 
 		await this.turnoRepository.guardarTurno(turno);
