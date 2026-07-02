@@ -27,13 +27,13 @@ export default function ResumenReserva({ reservas, visible, onClose }: Props)
 							? (
 								<div className='flex items-center gap-x-2 text-green-600'>
 									<FaCheckCircle />
-									<span>Turno Reservado</span>
+									<span>Turno reservado</span>
 								</div>
 							)
 							: (
 								<div className='flex items-center gap-x-2 text-swiss'>
 									<MdError />
-									<span className=''>El turno está tomado por otra persona</span>
+									<span>{r.mensaje}</span>
 								</div>
 							)}
 					</div>

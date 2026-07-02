@@ -168,6 +168,15 @@ export class TurnoService
 			return { success: false, reason: 'CONFLICT', message: `El turno con id ${turno.id} ya fue reservado` };
 		}
 
+		const turnosPacientes = await this.turnoRepository.obtenerPorPaciente(paciente);
+
+		if (turnosPacientes.some(t => t.fechaHora.getTime() == turno.fechaHora.getTime()))
+			return {
+				success: false,
+				reason: 'CONFLICT',
+				message: `Ya tenés turnos reservados para esa misma fecha y hora.`
+			};
+
 		this.aplicarCobertura(turno, paciente);
 
 		turno.actualizarEstado(EstadoTurno.RESERVADO, paciente.usuario, 'Reserva confirmada');

@@ -111,6 +111,7 @@ export interface ReservaTurno
 {
 	reservado: boolean;
 	practica: string;
+	mensaje?: string;
 }
 
 export interface ReservarTurnoResponse

@@ -109,7 +109,8 @@ describe('El paciente quiere reservar un turno', () =>
 
 		const mockTurnoRepository = {
 			getTurno: jest.fn().mockResolvedValue(turno),
-			guardarTurno: jest.fn().mockResolvedValue({ ...turno, id: idValido })
+			guardarTurno: jest.fn().mockResolvedValue({ ...turno, id: idValido }),
+			obtenerPorPaciente: jest.fn().mockResolvedValue([])
 		};
 
 		const turnoServices = new TurnoService({
@@ -293,7 +294,10 @@ describe('EL paciente quiere consultar por el historial de un turno', () =>
 			getById: jest.fn().mockResolvedValue(paciente)
 		};
 
-		const turnoServices = new TurnoService({ turnoRepository: mockTurnoRepository, pacienteRepository: mockPacienteRepository });
+		const turnoServices = new TurnoService({
+			turnoRepository: mockTurnoRepository,
+			pacienteRepository: mockPacienteRepository
+		});
 
 		const resultado = await turnoServices.consultarElTurno(turno.paciente, turno.id);
 
