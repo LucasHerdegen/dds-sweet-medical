@@ -1,4 +1,8 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
 import { Notificacion } from '../../utils/types/notificacion';
+import Button from '../ui/Button';
 
 interface ModalNotificacionProps
 {
@@ -9,6 +13,48 @@ interface ModalNotificacionProps
 
 export default function ModalNotificacion({ notificacion, onClose, onMarkAsRead }: ModalNotificacionProps)
 {
+	const modalRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() =>
+	{
+		if (!notificacion) return;
+
+		const elementoPrevioEnfocado = document.activeElement as HTMLElement;
+
+		modalRef.current?.focus();
+
+		const handleKeyDown = (e: KeyboardEvent) =>
+		{
+			if (e.key === 'Escape')
+			{
+				onClose();
+			} else if (e.key === 'Enter')
+			{
+				e.preventDefault();
+
+				if (!notificacion.leida)
+				{
+					onMarkAsRead(notificacion.id);
+				} else
+				{
+					onClose();
+				}
+			}
+		};
+
+		window.addEventListener('keydown', handleKeyDown);
+
+		return () =>
+		{
+			window.removeEventListener('keydown', handleKeyDown);
+
+			if (elementoPrevioEnfocado && typeof elementoPrevioEnfocado.focus === 'function')
+			{
+				elementoPrevioEnfocado.focus();
+			}
+		};
+	}, [notificacion, onClose, onMarkAsRead]);
+
 	if (!notificacion) return null;
 
 	const fechaFormateada = notificacion.fechaHoraCreacion
@@ -23,15 +69,20 @@ export default function ModalNotificacion({ notificacion, onClose, onMarkAsRead 
 
 	return (
 		<div className='fixed inset-0 bg-slate-950/70 backdrop-blur-[1px] flex items-center justify-center z-50 p-4'>
-			<div className='bg-white rounded-lg shadow-xl max-w-md w-full p-6 relative'>
+			<div
+				ref={modalRef}
+				tabIndex={-1}
+				className='bg-white rounded-lg shadow-xl max-w-md w-full p-6 relative outline-none'
+			>
 				<button
 					onClick={onClose}
+					aria-label='Cerrar detalle de notificación'
 					className='absolute top-3 right-3 text-gray-400 hover:text-gray-600 font-bold cursor-pointer'
 				>
 					✕
 				</button>
 				<div className='mb-4'>
-					<h3 className='text-lg font-bold text-black-700'>
+					<h3 className='text-lg font-bold text-gray-800'>
 						{notificacion.remitente.nombreUsuario}
 					</h3>
 					<span className='text-xs text-gray-400'>
@@ -45,19 +96,19 @@ export default function ModalNotificacion({ notificacion, onClose, onMarkAsRead 
 				</div>
 				<div className='flex justify-end space-x-2'>
 					{!notificacion.leida && (
-						<button
+						<Button
+							text='Marcar como leída'
 							onClick={() => onMarkAsRead(notificacion.id)}
-							className='bg-swiss text-white text-xs hover:bg-swiss/80 px-4 py-2 rounded font-medium transition-colors cursor-pointer'
-						>
-							Marcar como leída
-						</button>
+							className='text-xs !py-1.5 !px-3'
+						/>
 					)}
-					<button
+					<Button
+						text='Cerrar'
 						onClick={onClose}
-						className='bg-gray-100 text-gray-700 text-xs hover:bg-gray-200 px-4 py-2 rounded font-medium transition-colors cursor-pointer'
-					>
-						Cerrar
-					</button>
+						bgColor='bg-gray-100'
+						textColor='text-gray-700'
+						className='text-xs !py-1.5 !px-3 hover:bg-gray-200'
+					/>
 				</div>
 			</div>
 		</div>

@@ -1,5 +1,6 @@
 'use client';
 
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { useUser } from '@/custom-hooks/useUser';
 import { Notificacion } from '@/utils/types/notificacion';
 import { useCallback, useEffect, useState } from 'react';
@@ -7,7 +8,6 @@ import ListaNotificaciones from '../../components/notificaciones/ListaNotificaci
 import ModalNotificacion from '../../components/notificaciones/ModalNotificacion';
 import PaginacionNotificacion from '../../components/notificaciones/PaginacionNotificacion';
 import PanelNotificacion from '../../components/notificaciones/PanelNotificacion';
-import SkeletonNotificacion from '../../components/notificaciones/skeletonNotificacion';
 import { getNotifications, markAllNotificationsAsRead, markNotificationAsRead } from '../../services/notificacion.service';
 
 export default function NotificacionesPage()
@@ -171,7 +171,7 @@ export default function NotificacionesPage()
 					notificacionesNoLeidas={notificacionesNoLeidas}
 				/>
 
-				{loading ? <SkeletonNotificacion cantidad={limitePorPagina} /> : (
+				{loading ? <LoadingSpinner message='Cargando tus notificaciones...' /> : (
 					<ListaNotificaciones
 						notificaciones={notificaciones}
 						onNotificacionClick={setNotificacionSeleccionada}

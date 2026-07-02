@@ -1,3 +1,5 @@
+import Button from '../ui/Button';
+
 interface PaginacionNotificacionProps
 {
 	paginaActual: number;
@@ -16,20 +18,18 @@ export default function PaginacionNotificacion({ paginaActual, totalPaginas, onP
 				<span className='font-bold text-gray-900'>{totalPaginas}</span>
 			</span>
 			<div className='flex gap-2'>
-				<button
+				<Button
+					text='Anterior'
 					onClick={() => onPageChange(paginaActual - 1)}
 					disabled={paginaActual === 1}
-					className='px-3 py-1 text-sm rounded-md bg-swiss text-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-swiss/60 transition-colors cursor-pointer'
-				>
-					Anterior
-				</button>
-				<button
+					className='text-sm !py-1 !px-3'
+				/>
+				<Button
+					text='Siguiente'
 					onClick={() => onPageChange(paginaActual + 1)}
 					disabled={paginaActual === totalPaginas}
-					className='px-3 py-1 text-sm rounded-md bg-swiss text-white disabled:opacity-50 disabled:cursor-not-allowed hover:bg-swiss/60 transition-colors cursor-pointer'
-				>
-					Siguiente
-				</button>
+					className='text-sm !py-1 !px-3'
+				/>
 			</div>
 		</div>
 	);
