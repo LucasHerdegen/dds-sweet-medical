@@ -132,6 +132,9 @@ export class TurnoService
 		)
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
+		if(turnoExistente.estado === EstadoTurno.CANCELADO || turnoExistente.estado === EstadoTurno.DISPONIBLE)
+			return { success: false, reason: 'CONFLICT', message: `UN turno con estado ${turnoExistente.estado} no se puede marcar como realizado.` };
+
 		turnoExistente.actualizarEstado(
 			EstadoTurno.REALIZADO,
 			turnoExistente.medico.usuario,

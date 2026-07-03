@@ -135,6 +135,7 @@ describe('Marcar turno como realizado - Service', () =>
 			};
 
 			turno.paciente = paciente;
+			turno.estado = EstadoTurno.CONFIRMADO;
 
 			mockTurnoRepository.getTurno.mockResolvedValue(turno);
 			mockTurnoRepository.guardarTurno.mockResolvedValue(turno);
