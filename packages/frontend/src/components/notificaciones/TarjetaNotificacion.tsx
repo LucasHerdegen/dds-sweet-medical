@@ -23,7 +23,18 @@ export default function TarjetaNotificacion({ notificacion, onClick }: TarjetaNo
 	return (
 		<div
 			onClick={onClick}
-			className={`flex items-center justify-between p-4 border-b border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors ${estiloFila}`}
+			onKeyDown={e =>
+			{
+				if (e.key === 'Enter' || e.key === ' ')
+				{
+					e.preventDefault();
+					e.nativeEvent.stopPropagation();
+					onClick();
+				}
+			}}
+			role='button'
+			tabIndex={0}
+			className={`flex items-center justify-between p-4 border-b border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-swiss/50 ${estiloFila}`}
 		>
 			<div className='flex items-center space-x-4 overflow-hidden mr-4'>
 				{!notificacion.leida && <div className='w-2 h-2 rounded-full bg-swiss shrink-0 animate-pulse' />}
