@@ -17,7 +17,7 @@ export class DisponibilidadController
 	{
 		try
 		{
-			const id = req.params.id;
+			const id = req.user.rolId;
 			const disponibilidad = req.body;
 
 			const respuestaDisponibilidad = await this.service.definirDisponibilidadHoraria(id, disponibilidad);
@@ -36,7 +36,7 @@ export class DisponibilidadController
 	{
 		try
 		{
-			const medicoId = req.params.id;
+			const medicoId = req.user.rolId;
 
 			const disponibilidadId = req.params.idDisponibilidad;
 
@@ -62,7 +62,7 @@ export class DisponibilidadController
 	{
 		try
 		{
-			const id = req.params.id;
+			const id = req.user.rolId;
 
 			const filtros = this.extraerFiltros(req.query);
 
@@ -82,7 +82,7 @@ export class DisponibilidadController
 	{
 		try
 		{
-			const medicoId = req.params.id;
+			const medicoId = req.user.rolId;
 
 			const disponibilidadId = req.params.idDisponibilidad;
 

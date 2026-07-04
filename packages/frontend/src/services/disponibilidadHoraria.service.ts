@@ -5,20 +5,19 @@ import { apiClient } from '@/utils/clients/apiClient';
 import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
 import { toRequestDisponibilidad } from '@/utils/types/RequestDisponibilidadHoraria';
 
-export async function obtenerDisponibilidades(medicoId: string | undefined): Promise<DisponibilidadHoraria[]>
+export async function obtenerDisponibilidades(): Promise<DisponibilidadHoraria[]>
 {
-	const request = await apiClient.get(`/medicos/${medicoId}/disponibilidades`);
+	const request = await apiClient.get(`/medicos/me/disponibilidades`);
 	return request.data.disponibilidades;
 }
 
 export async function definirDisponibilidad(
-	medicoId: string | undefined,
 	disponibildiadHoraria: DisponibilidadHoraria
 ): Promise<DisponibilidadHoraria[]>
 {
 	try {
 		const request = await apiClient.post(
-			`/medicos/${medicoId}/disponibilidades`,
+			`/medicos/me/disponibilidades`,
 			toRequestDisponibilidad(disponibildiadHoraria)
 		);
 		return request.data.disponibilidades;
@@ -31,13 +30,12 @@ export async function definirDisponibilidad(
 }
 
 export async function modificarDisponibilidad(
-	medicoId: string | undefined,
 	disponibildiadHoraria: DisponibilidadHoraria
 ): Promise<DisponibilidadHoraria[]>
 {
 	try {
 		const request = await apiClient.patch(
-			`/medicos/${medicoId}/disponibilidades/${disponibildiadHoraria.id}`,
+			`/medicos/me/disponibilidades/${disponibildiadHoraria.id}`,
 			toRequestDisponibilidad(disponibildiadHoraria)
 		);
 		return request.data.disponibilidades;
@@ -50,12 +48,11 @@ export async function modificarDisponibilidad(
 }
 
 export async function eliminarDisponibilidad(
-	medicoId: string | undefined,
 	disponibildiadHoraria: DisponibilidadHoraria
 ): Promise<DisponibilidadHoraria[]>
 {
 	const request = await apiClient.delete(
-		`/medicos/${medicoId}/disponibilidades/${disponibildiadHoraria.id}`
+		`/medicos/me/disponibilidades/${disponibildiadHoraria.id}`
 	);
 
 	return request.data.disponibilidades;

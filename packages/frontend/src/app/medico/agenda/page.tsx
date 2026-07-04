@@ -39,9 +39,6 @@ export default function agenda()
 	if (isLoaded && !user.logged)
 	{
 		redirect('/login');
-	} else
-	{
-		disponibilidadesClient.setMedicoId(user.rolId);
 	}
 
 	const estadoTelefono = new State(useState(false));

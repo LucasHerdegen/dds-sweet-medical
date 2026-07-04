@@ -24,7 +24,7 @@ router.use('/api/usuarios/:id/notificaciones', usuarioNotificacionRouter);
 
 router.use('/api/notificaciones', notificacionRouter);
 
-router.use('/api/medicos/:id/disponibilidades', disponibilidadRoute);
+router.use('/api/medicos/me/disponibilidades', authorizationValidator, disponibilidadRoute);
 
 router.use('/api/sedes', sedeRouter);
 
