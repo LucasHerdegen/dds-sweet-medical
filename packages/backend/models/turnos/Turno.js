@@ -30,20 +30,25 @@ export class Turno
 
 		this.estado = EstadoTurno.DISPONIBLE;
 		this.historialEstados = [
-			new CambioEstadoTurno({ fechaHoraIngreso: new Date(), estado: EstadoTurno.DISPONIBLE, turno: this })
+			new CambioEstadoTurno({
+				fechaHoraIngreso: new Date(),
+				estado: EstadoTurno.DISPONIBLE,
+				usuario: medico.usuario,
+				turno: this
+			})
 		];
 
 		if (servicio instanceof Especialidad)
 		{
 			this.especialidad = servicio;
-			this.costoBase = servicio.costo;
-			this.costo = servicio.costo;
+			this.costoBase = servicio.costoConsulta;
+			this.costo = servicio.costoConsulta;
 		}
 		if (servicio instanceof Practica)
 		{
 			this.practica = servicio;
-			this.costoBase = servicio.costo;
-			this.costo = servicio.costo;
+			this.costoBase = servicio.costoConsulta;
+			this.costo = servicio.costoConsulta;
 		}
 
 		this.propuestasFecha = [];

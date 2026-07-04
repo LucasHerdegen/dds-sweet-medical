@@ -94,6 +94,6 @@ export class DisponibilidadHoraria
 		if (this.especialidad instanceof Especialidad)
 			return this.especialidad.duracionEnMins;
 		if (this.practica instanceof Practica)
-			return this.especialidad.duracionEnMins;
+			return this.practica.duracionEnMins;
 	};
 }
