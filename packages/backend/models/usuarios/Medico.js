@@ -1,5 +1,6 @@
 import { Especialidad } from '../prestaciones/Especialidad.js';
 import { Practica } from '../prestaciones/Practica.js';
+import { Agenda } from '../turnos/Agenda.js';
 import { DisponibilidadHoraria } from '../turnos/DisponibilidadHoraria.js';
 
 export class Medico
@@ -65,6 +66,11 @@ export class Medico
 		this.disponibilidades = this.disponibilidades.filter((_, i) => !disponibilidadesABorrar.includes(i));
 	}
 	*/
+
+	obtenerNuevasDisponibilidades()
+	{
+		return this.disponibilidades.filter(d => d.usado === false) || [];
+	}
 
 	agregarDisponibilidad(disponibilidad)
 	{

@@ -10,19 +10,28 @@ import { obtenerDiaProximaSemana, obtenerDiaProximoMes } from '../utils/gestionH
  */
 export const generarTurnosDiarios = async (medicosRepository, turnosRepository) =>
 {
+	/**
+	 * @type {Medico[]} medicos
+	 */
 	const medicos = await medicosRepository.getAll();
 
 	for (const medico of medicos)
 	{
+		await turnosRepository.eliminarTurnosHuerfanos(medico, medico.disponibilidades);
 		if (medico.tieneNuevasDisponibilidades())
 		{
-			if (await turnosRepository.existenTurnosDeMedicoDisponibles(medico))
-				await turnosRepository.eliminarTurnosConEstadoDisponible(medico);
+			const nuevaDisponibilidades = medico.obtenerNuevasDisponibilidades();
+
+			for (const nuevaDisponibilidad of nuevaDisponibilidades)
+			{
+				if (await turnosRepository.existenTurnosConDisponibilidad(medico, nuevaDisponibilidad))
+					await turnosRepository.eliminarTurnosConDisponibilidad(medico, nuevaDisponibilidad);
+			}
 
 			const desde = new Date();
 			const hasta = obtenerDiaProximoMes(desde);
 
-			const turnos = medico.agenda.generarTurnosHasta(medico, desde, hasta);
+			const turnos = medico.agenda.generarTurnosHasta(medico, nuevaDisponibilidades, desde, hasta);
 
 			medico.agenda.proximaFecha = obtenerDiaProximaSemana(desde);
 			medico.agenda.ultimaFecha = hasta;
@@ -33,7 +42,7 @@ export const generarTurnosDiarios = async (medicosRepository, turnosRepository) 
 			const desde = medico.agenda.ultimaFecha;
 			const hasta = obtenerDiaProximaSemana(desde);
 
-			const turnos = medico.agenda.generarTurnosHasta(medico, desde, hasta);
+			const turnos = medico.agenda.generarTurnosHasta(medico, medico.disponibilidades, desde, hasta);
 
 			medico.agenda.ultimaFecha = hasta;
 			medico.agenda.proximaFecha = obtenerDiaProximaSemana(new Date());

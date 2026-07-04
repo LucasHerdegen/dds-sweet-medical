@@ -32,7 +32,8 @@ const turnoSchema = new mongoose.Schema({
 		enum: estadosTurno
 	},
 	historialEstados: [cambioEstadoTurnoSchema],
-	propuestasFecha: [propuestaFechaTurnoSchema]
+	propuestasFecha: [propuestaFechaTurnoSchema],
+	disponibilidadHoraria: { type: String, required: false }
 });
 
 turnoSchema.loadClass(Turno);

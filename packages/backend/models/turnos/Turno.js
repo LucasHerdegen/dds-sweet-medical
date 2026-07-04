@@ -21,10 +21,12 @@ export class Turno
 	/** @type {number} */ costoBase;
 	/** @type {PropuestaFechaTurno[]} */ propuestasFecha;
 	/** @type {NivelCobertura} */ nivelCobertura;
+	/** @type {string} */ disponibilidadHoraria;
 
-	constructor({ medico, fechaHora, sede, servicio })
+	constructor({ medico, fechaHora, sede, servicio, disponibilidadHoraria })
 	{
 		this.medico = medico;
+		this.disponibilidadHoraria = disponibilidadHoraria;
 		this.fechaHora = fechaHora;
 		this.sede = sede;
 

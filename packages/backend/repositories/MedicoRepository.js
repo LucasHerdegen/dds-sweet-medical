@@ -20,6 +20,9 @@ export class MedicoRepository
 		this.medicoModel = model;
 	}
 
+	/**
+	 * @returns Medico[]
+	 */
 	getAll = async () =>
 	{
 		const medicos = await this.medicoModel.find().populate(

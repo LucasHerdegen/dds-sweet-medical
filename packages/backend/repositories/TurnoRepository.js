@@ -1,6 +1,8 @@
 import { mongoose } from 'mongoose';
+import { DisponibilidadHoraria } from '../models/turnos/DisponibilidadHoraria.js';
 import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
 import { Turno } from '../models/turnos/Turno.js';
+import { Medico } from '../models/usuarios/Medico.js';
 import { ObraSocial } from '../mongoose-schemas/coberturas/obraSocialSchema.js';
 import { Plan } from '../mongoose-schemas/coberturas/planSchema.js';
 import { TurnoModel } from '../mongoose-schemas/turnos/turnoSchema.js';
@@ -87,40 +89,57 @@ export class TurnoRepository
 			estado: { $eq: EstadoTurno.DISPONIBLE }
 		};
 
-		if (criterios) {
+		if (criterios)
+		{
 			if (criterios.medico) criterioMongo.medico = criterios.medico;
 			if (criterios.sede) criterioMongo.sede = criterios.sede;
-			if (criterios.especialidad) {
+			if (criterios.especialidad)
+			{
 				criterioMongo.$or = [
 					{ especialidad: criterios.especialidad },
 					{ practica: criterios.especialidad }
 				];
 			}
-			if (criterios.practica && !criterios.especialidad) {
+			if (criterios.practica && !criterios.especialidad)
+			{
 				criterioMongo.practica = criterios.practica;
 			}
 		}
 
-		if (criterios && criterios.inicio && criterios.fin) {
-			criterioMongo.fechaHora = { 
-				$gte: new Date(criterios.inicio), 
-				$lte: new Date(criterios.fin) 
+		if (criterios && criterios.inicio && criterios.fin)
+		{
+			criterioMongo.fechaHora = {
+				$gte: new Date(criterios.inicio),
+				$lte: new Date(criterios.fin)
 			};
-		} else if (criterios && criterios.inicio) {
+		} else if (criterios && criterios.inicio)
+		{
 			criterioMongo.fechaHora = { $gte: new Date(criterios.inicio) };
-		} else if (criterios && criterios.fin) {
+		} else if (criterios && criterios.fin)
+		{
 			criterioMongo.fechaHora = { $gte: fechaActual, $lte: new Date(criterios.fin) };
-		} else {
+		} else
+		{
 			criterioMongo.fechaHora = { $gte: fechaActual };
 		}
 
 		let sortMongo = {};
-		switch (sortBy) {
-			case 'fechaAsc': sortMongo = { fechaHora: 1 }; break;
-			case 'fechaDesc': sortMongo = { fechaHora: -1 }; break;
-			case 'precioAsc': sortMongo = { costo: 1 }; break;
-			case 'precioDesc': sortMongo = { costo: -1 }; break;
-			default: break; 
+		switch (sortBy)
+		{
+			case 'fechaAsc':
+				sortMongo = { fechaHora: 1 };
+				break;
+			case 'fechaDesc':
+				sortMongo = { fechaHora: -1 };
+				break;
+			case 'precioAsc':
+				sortMongo = { costo: 1 };
+				break;
+			case 'precioDesc':
+				sortMongo = { costo: -1 };
+				break;
+			default:
+				break;
 		}
 
 		const turnosMongo = await this.turnoModel.find(criterioMongo)
@@ -280,6 +299,25 @@ export class TurnoRepository
 		return turnos.map(t => TurnoMapper.toDomain(t));
 	};
 
+	/**
+	 * @param {Medico} medico
+	 * @param {DisponibilidadHoraria} disponibilidad
+	 */
+	existenTurnosConDisponibilidad = async (medico, disponibilidad) =>
+	{
+		const diaActual = new Date();
+		const turno = await this.turnoModel.findOne(
+			{
+				medico: medico.id,
+				disponibilidadHoraria: disponibilidad.id.toString(),
+				estado: EstadoTurno.DISPONIBLE,
+				fechaHora: { $gt: diaActual }
+			}
+		);
+
+		return turno !== null;
+	};
+
 	existenTurnosDeMedicoDisponibles = async medico =>
 	{
 		const turno = await this.turnoModel.findOne(
@@ -290,6 +328,33 @@ export class TurnoRepository
 		);
 
 		return turno !== null;
+	};
+
+	/**
+	 * @param {Medico} medico
+	 * @param {DisponibilidadHoraria[]} disponibilidades
+	 */
+	eliminarTurnosHuerfanos = async (medico, disponibilidades) =>
+	{
+		const respuesta = await this.turnoModel.deleteMany({
+			medico: medico.id,
+			disponibilidadHoraria: { $nin: disponibilidades.map(d => d.id) },
+			estado: EstadoTurno.DISPONIBLE
+		});
+	};
+
+	eliminarTurnosConDisponibilidad = async (medico, disponibilidad) =>
+	{
+		const diaActual = new Date();
+
+		const respuesta = await this.turnoModel.deleteMany({
+			medico: medico.id,
+			disponibilidadHoraria: disponibilidad.id.toString(),
+			estado: EstadoTurno.DISPONIBLE,
+			fechaHora: { $gt: diaActual }
+		});
+
+		return respuesta;
 	};
 
 	eliminarTurnosConEstadoDisponible = async medico =>

@@ -5,7 +5,7 @@ const agendaSchema = new mongoose.Schema({
 	ultimaFecha: { type: Date, required: true, default: Date.now }
 });
 
-const disponibilidadesSchema = new mongoose.Schema({
+export const disponibilidadesSchema = new mongoose.Schema({
 	horaDesde: { type: String, required: true },
 	horaHasta: { type: String, required: true },
 	diaSemana: {
