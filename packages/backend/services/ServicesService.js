@@ -65,8 +65,8 @@ export class ServicesService
 			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medicoId} no fue encontrado` };
 
 		const result = tipo == 'especialidad'
-			? medico.eliminarEspecialidad(serviceId) && this.especialidadRepository.delete(serviceId)
-			: medico.eliminarPractica(serviceId) && this.practicaRepository.delete(serviceId);
+			? medico.eliminarEspecialidad(serviceId)
+			: medico.eliminarPractica(serviceId);
 
 		if (!result)
 			return {
@@ -74,6 +74,11 @@ export class ServicesService
 				reason: 'NOT_FOUND',
 				message: `El servicio con id ${serviceId} no existe en medico con id ${medicoId}`
 			};
+
+		if (tipo == 'especialidad')
+			await this.especialidadRepository.delete(serviceId);
+		else
+			await this.practicaRepository.delete(serviceId);
 
 		const data = await this.medicoRepository.save(medico);
 

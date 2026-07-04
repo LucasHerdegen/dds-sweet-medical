@@ -2,19 +2,19 @@ import { ServiceData } from '@/custom-hooks/useServiceForm';
 import { apiClient } from '@/utils/clients/apiClient';
 
 export const servicesService = {
-	getServices: async (medicoId: string) =>
+	getServices: async () =>
 	{
-		const response = await apiClient.get(`/medicos/${medicoId}/services`);
+		const response = await apiClient.get(`/medicos/me/services`);
 		return response.data;
 	},
-	addService: async (medicoId: string, data: ServiceData) =>
+	addService: async (data: ServiceData) =>
 	{
-		const response = await apiClient.post(`/medicos/${medicoId}/services`, data);
+		const response = await apiClient.post(`/medicos/me/services`, data);
 		return response.data;
 	},
-	deleteService: async (medicoId: string, serviceId: string, tipo: 'especialidad' | 'practica') =>
+	deleteService: async (serviceId: string, tipo: 'especialidad' | 'practica') =>
 	{
-		const response = await apiClient.delete(`/medicos/${medicoId}/services/${serviceId}?tipo=${tipo}`);
+		const response = await apiClient.delete(`/medicos/me/services/${serviceId}?tipo=${tipo}`);
 		return response.data;
 	}
 };

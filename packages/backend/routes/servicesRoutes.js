@@ -7,8 +7,6 @@ import { servicePutSchema } from '../zod-schemas/servicePutSchema.js';
 
 const router = Router({ mergeParams: true });
 
-router.use(validateId('id'));
-
 /**
  * @swagger
  * /api/medicos/{id}/services:

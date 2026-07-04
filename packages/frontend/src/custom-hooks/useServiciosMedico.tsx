@@ -91,7 +91,7 @@ export const useServiciosMedico = () =>
 
 		try
 		{
-			await servicesService.addService(user.rolId!, data);
+			await servicesService.addService(data);
 			await fetchMedico();
 			return { success: true };
 		} catch (err)
@@ -118,7 +118,7 @@ export const useServiciosMedico = () =>
 
 		try
 		{
-			await servicesService.deleteService(user.rolId!, serviceId, tipo);
+			await servicesService.deleteService(serviceId, tipo);
 			await fetchMedico();
 			return { success: true };
 		} catch (err: unknown)

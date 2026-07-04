@@ -1,4 +1,4 @@
-import { verify } from 'jsonwebtoken';
+import jwt from 'jsonwebtoken';
 
 export const authorizationValidator = (req, res, next) =>
 {
@@ -11,7 +11,7 @@ export const authorizationValidator = (req, res, next) =>
 
 	try
 	{
-		const decodedJwt = verify(token, process.env.JWT_SECRET);
+		const decodedJwt = jwt.verify(token, process.env.JWT_SECRET);
 		req.user = decodedJwt;
 	} catch (error)
 	{

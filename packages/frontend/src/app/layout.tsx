@@ -34,9 +34,9 @@ export default function RootLayout({
 		>
 			<body className='min-h-screen flex flex-col bg-background text-foreground'>
 				<UserProvider>
-					<NavBar />
-
 					<CarritoProvider>
+						<NavBar />
+
 						<main className='grow container mx-auto p-6'>
 							{children}
 						</main>

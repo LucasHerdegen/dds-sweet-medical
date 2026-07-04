@@ -19,7 +19,7 @@ export class ServicesController
 	{
 		try
 		{
-			const serviceResponse = await this.service.obtenerServices(req.params.id);
+			const serviceResponse = await this.service.obtenerServices(req.user.rolId);
 
 			if (!serviceResponse.success)
 				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
@@ -35,7 +35,7 @@ export class ServicesController
 	{
 		try
 		{
-			const serviceResponse = await this.service.createService(req.params.id, req.body);
+			const serviceResponse = await this.service.createService(req.user.rolId, req.body);
 
 			if (!serviceResponse.success)
 				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
@@ -60,7 +60,7 @@ export class ServicesController
 					message: 'Tipo de servicio requerido (especialidad | practica)'
 				});
 
-			const serviceResponse = await this.service.deleteService(req.params.id, req.params.serviceId, tipo);
+			const serviceResponse = await this.service.deleteService(req.user.rolId, req.params.serviceId, tipo);
 
 			if (!serviceResponse.success)
 				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
@@ -76,7 +76,7 @@ export class ServicesController
 	{
 		try
 		{
-			const serviceResponse = await this.service.updateService(req.params.id, req.params.serviceId, req.body);
+			const serviceResponse = await this.service.updateService(req.user.rolId, req.params.serviceId, req.body);
 
 			if (!serviceResponse.success)
 				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);

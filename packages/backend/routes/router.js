@@ -1,4 +1,5 @@
 import express from 'express';
+import { authorizationValidator } from '../middlewares/authorizationValidator.js';
 import disponibilidadRoute from './DisponibilidadRoutes.js';
 import medicosRouter from './medicosRoutes.js';
 import medicoTurnoRouter from './medicoTurnoRoutes.js';
@@ -17,7 +18,7 @@ router.use('/api/medicos', medicosRouter);
 
 router.use('/api/pacientes', pacientesRouter);
 
-router.use('/api/medicos/:id/services', serviceRouter);
+router.use('/api/medicos/me/services', authorizationValidator, serviceRouter);
 
 router.use('/api/usuarios/:id/notificaciones', usuarioNotificacionRouter);
 

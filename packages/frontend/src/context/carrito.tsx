@@ -13,6 +13,7 @@ type CarritoContextType = {
 	turnosDisponibles: () => Turno[];
 	turnoEstaAgregado: (turno: Turno) => boolean;
 	actualizarCarrito: (turnosDisponibles: Turno[]) => void;
+	isLoaded: boolean;
 };
 
 export const CarritoContext = createContext<CarritoContextType | undefined>(undefined);
@@ -25,6 +26,7 @@ interface Props
 export function CarritoProvider({ children }: Props)
 {
 	const [carrito, setCarrito] = useState<Turno[]>([]);
+	const [isLoaded, setIsLoaded] = useState(false);
 
 	useEffect(() =>
 	{
@@ -33,6 +35,8 @@ export function CarritoProvider({ children }: Props)
 		if (carritoStorage)
 			// eslint-disable-next-line react-hooks/set-state-in-effect
 			setCarrito(JSON.parse(carritoStorage));
+			
+		setIsLoaded(true);
 	}, []);
 
 	useEffect(() =>
@@ -120,7 +124,8 @@ export function CarritoProvider({ children }: Props)
 				cantidadTurnos,
 				turnosDisponibles,
 				turnoEstaAgregado,
-				actualizarCarrito
+				actualizarCarrito,
+				isLoaded
 			}}
 		>
 			{children}
