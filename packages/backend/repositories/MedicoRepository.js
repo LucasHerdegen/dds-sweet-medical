@@ -119,71 +119,56 @@ export class MedicoRepository
 
 	crearMedicoConUsuarioYServicios = async (datosUsuario, datosMedico, servicios) =>
 	{
-		const session = await mongoose.startSession();
-		session.startTransaction();
-		try
+		const [nuevoUsuarioMongo] = await Usuario.create([datosUsuario]);
+
+		const especialidadesIds = [];
+		if (servicios.especialidades && servicios.especialidades.length > 0)
 		{
-			const [nuevoUsuarioMongo] = await Usuario.create([datosUsuario], { session });
-
-			const especialidadesIds = [];
-			if (servicios.especialidades && servicios.especialidades.length > 0)
+			for (const esp of servicios.especialidades)
 			{
-				for (const esp of servicios.especialidades)
-				{
-					const especialidadGuardada = await Especialidad.create(
-						[{
-							nombre: esp.nombre,
-							costoConsulta: esp.costoConsulta,
-							duracionEnMins: esp.duracionEnMins
-						}],
-						{ session }
-					);
-					especialidadesIds.push(especialidadGuardada[0]._id);
-				}
+				const especialidadGuardada = await Especialidad.create(
+					[{
+						nombre: esp.nombre,
+						costoConsulta: esp.costoConsulta,
+						duracionEnMins: esp.duracionEnMins
+					}]
+				);
+				especialidadesIds.push(especialidadGuardada[0]._id);
 			}
-
-			const practicasIds = [];
-			if (servicios.practicas && servicios.practicas.length > 0)
-			{
-				for (const prac of servicios.practicas)
-				{
-					const practicaGuardada = await Practica.create(
-						[{
-							nombre: prac.nombre,
-							costoConsulta: prac.costoConsulta,
-							duracionEnMins: prac.duracionEnMins,
-							codigo: prac.codigo
-						}],
-						{ session }
-					);
-					practicasIds.push(practicaGuardada[0]._id);
-				}
-			}
-
-			const medicoAInsertar = {
-				usuario: nuevoUsuarioMongo._id,
-				nombre: datosMedico.nombre,
-				matricula: datosMedico.matricula,
-				sedes: datosMedico.sedes,
-				especialidades: especialidadesIds,
-				practicas: practicasIds,
-				agenda: {
-					proximaFecha: new Date(),
-					ultimaFecha: new Date()
-				}
-			};
-
-			const [nuevoMedicoMongo] = await this.medicoModel.create([medicoAInsertar], { session });
-
-			await session.commitTransaction();
-			session.endSession();
-
-			return await this.getById(nuevoMedicoMongo._id.toString());
-		} catch (error)
-		{
-			await session.abortTransaction();
-			session.endSession();
-			throw error;
 		}
+
+		const practicasIds = [];
+		if (servicios.practicas && servicios.practicas.length > 0)
+		{
+			for (const prac of servicios.practicas)
+			{
+				const practicaGuardada = await Practica.create(
+					[{
+						nombre: prac.nombre,
+						costoConsulta: prac.costoConsulta,
+						duracionEnMins: prac.duracionEnMins,
+						codigo: prac.codigo
+					}]
+				);
+				practicasIds.push(practicaGuardada[0]._id);
+			}
+		}
+
+		const medicoAInsertar = {
+			usuario: nuevoUsuarioMongo._id,
+			nombre: datosMedico.nombre,
+			matricula: datosMedico.matricula,
+			sedes: datosMedico.sedes,
+			especialidades: especialidadesIds,
+			practicas: practicasIds,
+			agenda: {
+				proximaFecha: new Date(),
+				ultimaFecha: new Date()
+			}
+		};
+
+		const [nuevoMedicoMongo] = await this.medicoModel.create([medicoAInsertar]);
+
+		return await this.getById(nuevoMedicoMongo._id.toString());
 	};
 }

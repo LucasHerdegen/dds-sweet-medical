@@ -309,7 +309,7 @@ export class TurnoRepository
 		const turno = await this.turnoModel.findOne(
 			{
 				medico: medico.id,
-				disponibilidadHoraria: disponibilidad.id.toString(),
+				disponibilidadHoraria: disponibilidad.id ? disponibilidad.id.toString() : null,
 				estado: EstadoTurno.DISPONIBLE,
 				fechaHora: { $gt: diaActual }
 			}
@@ -336,9 +336,10 @@ export class TurnoRepository
 	 */
 	eliminarTurnosHuerfanos = async (medico, disponibilidades) =>
 	{
+		const idsValidos = disponibilidades.map(d => d.id).filter(id => id != null);
 		const respuesta = await this.turnoModel.deleteMany({
 			medico: medico.id,
-			disponibilidadHoraria: { $nin: disponibilidades.map(d => d.id) },
+			disponibilidadHoraria: { $nin: idsValidos },
 			estado: EstadoTurno.DISPONIBLE
 		});
 	};
@@ -349,7 +350,7 @@ export class TurnoRepository
 
 		const respuesta = await this.turnoModel.deleteMany({
 			medico: medico.id,
-			disponibilidadHoraria: disponibilidad.id.toString(),
+			disponibilidadHoraria: disponibilidad.id ? disponibilidad.id.toString() : null,
 			estado: EstadoTurno.DISPONIBLE,
 			fechaHora: { $gt: diaActual }
 		});

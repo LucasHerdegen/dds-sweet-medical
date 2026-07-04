@@ -68,7 +68,7 @@ describe('Generacion de turnos segun disponibilidad horaria', () =>
 			};
 
 			const ahora = new Date();
-			const turnos = agenda.generarTurnosHasta(medicoMock, ahora, date);
+			const turnos = agenda.generarTurnosHasta(medicoMock, disponibilidadesMock, ahora, date);
 
 			turnos.forEach(turno =>
 			{

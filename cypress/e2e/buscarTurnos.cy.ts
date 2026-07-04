@@ -40,9 +40,9 @@ describe('Buscar Turnos por Criterio', () =>
 		{
 			cy.get('select').first().select('medico');
 
-			cy.get('form[role="search"] input').should('not.be.disabled');
+			cy.get('input[type="text"]').should('not.be.disabled');
 
-			cy.get('form[role="search"] input').click();
+			cy.get('input[type="text"]').click();
 			cy.contains('li', 'Dr. House').click();
 			cy.contains('button', 'Buscar').click();
 
@@ -61,8 +61,8 @@ describe('Buscar Turnos por Criterio', () =>
 
 			cy.get('select').first().select('medico');
 			
-			cy.get('form[role="search"] input').should('not.be.disabled');
-			cy.get('form[role="search"] input').click();
+			cy.get('input[type="text"]').should('not.be.disabled');
+			cy.get('input[type="text"]').click();
 			
 			cy.contains('li', 'Dr. House').click();
 			cy.contains('button', 'Buscar').click();
@@ -87,10 +87,10 @@ describe('Buscar Turnos por Criterio', () =>
 		{
 			cy.get('select').first().select('medico');
 
-			cy.get('form[role="search"] input', { timeout: 10000 })
+			cy.get('input[type="text"]', { timeout: 10000 })
 				.should('not.be.disabled');
 
-			cy.get('form[role="search"] input').click();
+			cy.get('input[type="text"]').click();
 			cy.get('ul li').first().click();
 
 			cy.contains('button', 'Buscar').click();
@@ -98,10 +98,10 @@ describe('Buscar Turnos por Criterio', () =>
 			cy.intercept('GET', '**/turnos/disponibles*').as('busquedaReal');
 
 			cy.get('select').first().select('sede');
-			cy.get('form[role="search"] input', { timeout: 10000 })
+			cy.get('input[type="text"]', { timeout: 10000 })
 				.should('not.be.disabled');
 				
-			cy.get('form[role="search"] input').click();
+			cy.get('input[type="text"]').click();
 			cy.get('ul li').first().click();
 			cy.contains('button', 'Buscar').click();
 
