@@ -122,6 +122,7 @@ function ModalDisponibilidad(
 				</div>
 				<ModalItem titulo='Sede'>
 					<ModalSelect
+						aria_label='Sede'
 						value={estadoNuevaDisponibilidad.valor.sede.nombre}
 						onChange={(id: string) =>
 						{
@@ -144,6 +145,7 @@ function ModalDisponibilidad(
 				</ModalItem>
 				<ModalItem titulo='Servicio'>
 					<ModalSelect
+						aria_label='Servicio'
 						value={estadoNuevaDisponibilidad.valor.servicio.nombre}
 						onChange={(id: string) =>
 						{
@@ -170,6 +172,7 @@ function ModalDisponibilidad(
 				<div className='flex gap-4'>
 					<ModalItem className='w-1/2' titulo='Hora Desde'>
 						<Select
+							aria-label='Hora Desde'
 							virtual={false}
 							value={estadoNuevaDisponibilidad.valor.horaDesde}
 							options={opcionHorarios}
@@ -196,6 +199,7 @@ function ModalDisponibilidad(
 					</ModalItem>
 					<ModalItem className='w-1/2' titulo='Hora Hasta'>
 						<Select
+							aria-label='Hora Hasta'
 							virtual={false}
 							value={estadoNuevaDisponibilidad.valor.horaHasta}
 							options={opcionHorarios.filter(opcion =>

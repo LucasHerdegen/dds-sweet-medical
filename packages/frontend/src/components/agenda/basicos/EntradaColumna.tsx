@@ -12,9 +12,24 @@ interface EntradaColumnaProps
 
 function EntradaColumna({ className, onClick, height, width, children, aria_label }: EntradaColumnaProps)
 {
+	if (onClick)
+	{
+		return (
+			<button
+				type='button'
+				className={`w-full flex justify-center border-b border-gray-400 last:border-b-0 bg-white items-center ${className}`}
+				onClick={onClick}
+				style={{ height, width }}
+				aria-label={aria_label}
+			>
+				{children}
+			</button>
+		);
+	}
+
 	return (
 		<div
-			className={`flex justify-center border-b border-gray-400 last:border-b-0 bg-white items-center focus-visible:outline-none focus-visible:bg-gray-100 ${
+			className={`w-full flex justify-center border-b border-gray-400 last:border-b-0 bg-white items-center focus-visible:outline-none focus-visible:bg-gray-100 ${
 				onClick ? 'cursor-pointer' : ''
 			} ${className}`}
 			onClick={onClick}

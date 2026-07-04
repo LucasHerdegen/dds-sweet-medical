@@ -29,12 +29,11 @@ function ColumnaDia(
 							key={index}
 							onClick={onClick(horario)}
 							height={LONGITUD_TIEMPO}
-							aria-label={`Dia ${nombreDia} horario ${horario} `}
+							aria_label={`Agregar disponibilidad el ${nombreDia} a las ${horario}`}
 							className='relative group transition-colors duration-200 hover:bg-[#D31245]/10 cursor-pointer '
 						>
 							<span
-								tabIndex={0}
-								aria-label={`Dia ${nombreDia} horario ${horario} `}
+								aria-hidden="true"
 								className='opacity-0 group-hover:opacity-100 text-[#D31245] text-xs font-semibold'
 							>
 								+ Agregar

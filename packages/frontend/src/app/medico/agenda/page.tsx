@@ -69,7 +69,7 @@ export default function agenda()
 				<Spin spinning={estadoCargado.valor} description='Cargando disponibilidades...' size='large'>
 					<div className=' mx-auto bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden'>
 						<div className='overflow-x-auto overflow-y-auto max-h-[70vh] custom-scrollbar'>
-							<div className='columnas-container flex min-w-[250px]'>
+							<section aria-label='Calendario de agenda' className='columnas-container flex min-w-[250px]'>
 								<ColumnaHorarios />
 
 								<GrillaDias
@@ -80,7 +80,7 @@ export default function agenda()
 									esTelefono={estadoTelefono.valor}
 								>
 								</GrillaDias>
-							</div>
+							</section>
 						</div>
 					</div>
 				</Spin>

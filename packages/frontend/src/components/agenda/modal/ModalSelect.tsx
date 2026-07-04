@@ -13,12 +13,14 @@ interface ModalSelectProps
 	value?: string;
 	onChange: (id: string) => void;
 	options: OpcionSelect[];
+	aria_label?: string;
 }
 
-export default function ModalSelect({ value, onChange, options }: ModalSelectProps)
+export default function ModalSelect({ value, onChange, options, aria_label }: ModalSelectProps)
 {
 	return (
 		<Select
+			aria-label={aria_label}
 			showSearch
 			value={value}
 			onChange={onChange}

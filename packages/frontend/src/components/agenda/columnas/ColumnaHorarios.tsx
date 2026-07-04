@@ -17,7 +17,7 @@ function ColumnaHorarios()
 					width={80}
 					height={LONGITUD_TIEMPO}
 					className='text-lg font-medium text-gray-500'
-					aria_label='Fila de horario '
+					aria_label={`Fila de horario ${horario}`}
 				>
 					{horario}
 				</EntradaColumna>

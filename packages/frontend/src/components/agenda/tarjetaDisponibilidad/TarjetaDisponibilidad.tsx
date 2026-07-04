@@ -25,20 +25,20 @@ function TarjetaDisponibilidad({ disponibilidadHoraria, removerDisponibilidad, o
 
 	return (
 		<div
-			className='absolute left-1.5 right-1.5 bg-[#D31245] border border-[#b00e39] rounded shadow-md p-2 overflow-hidden flex flex-col justify-between pointer-events-auto transition-transform hover:scale-[1.01] group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
+			role='button'
+			tabIndex={0}
+			aria-label={`Disponibilidad de ${disponibilidadHoraria.horaDesde} a ${disponibilidadHoraria.horaHasta} en la sede ${disponibilidadHoraria.sede.nombre}, servicio ${disponibilidadHoraria.servicio.nombre}`}
+			className='absolute left-1.5 right-1.5 bg-[#D31245] border border-[#b00e39] rounded shadow-md p-2 overflow-hidden flex flex-col justify-between pointer-events-auto transition-transform hover:scale-[1.01] group text-left cursor-pointer'
 			style={{ top: `${posicionTop + 2}px`, height: `${altura - 4}px`, zIndex: 5 }}
 			onClick={onClick}
 			onKeyDown={e =>
 			{
-				if (e.key === 'Enter' || e.key === ' ')
+				if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' '))
 				{
 					e.preventDefault();
-					onClick(e as any);
+					onClick(e as unknown as React.MouseEvent<HTMLDivElement>);
 				}
 			}}
-			role='button'
-			tabIndex={0}
-			aria-label={`Disponibilidad desde ${disponibilidadHoraria.horaDesde} hasta ${disponibilidadHoraria.horaHasta}`}
 		>
 			<div className='flex justify-between items-start gap-1'>
 				<Text strong ellipsis style={{ color: 'white', fontSize: '12px', width: '100%' }}>
@@ -56,16 +56,18 @@ function TarjetaDisponibilidad({ disponibilidadHoraria, removerDisponibilidad, o
 					okText='Eliminar'
 					cancelText='Cancelar'
 					okButtonProps={{ danger: true, size: 'small' }}
-					cancelButtonProps={{ size: 'small' }}
+					cancelButtonProps={{ size: 'small', autoFocus: true }}
 				>
 					<Button
 						type='text'
 						size='small'
 						icon={<DeleteOutlined />}
 						onClick={e => e.stopPropagation()}
-						className='opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-0 m-0 hover:bg-black/20 shrink-0'
+						onKeyDown={e => e.stopPropagation()}
+						className='opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity flex items-center justify-center p-0 m-0 hover:bg-black/20 shrink-0'
 						style={{ color: 'white', minWidth: '22px', height: '22px', border: 'none' }}
 						title='Eliminar Disponibilidad Horaria'
+						aria-label='Eliminar Disponibilidad Horaria'
 					/>
 				</Popconfirm>
 			</div>

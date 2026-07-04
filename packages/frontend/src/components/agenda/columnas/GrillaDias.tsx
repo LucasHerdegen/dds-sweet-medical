@@ -41,7 +41,7 @@ function GrillaDias(
 
 	return esTelefono
 		? (
-			<div className='dias-container grid flex-1'>
+			<section aria-label="Grilla de días" className='dias-container grid flex-1'>
 				<ColumnaDia
 					dia={
 						<DropDown
@@ -81,10 +81,10 @@ function GrillaDias(
 							)
 						)}
 				</ColumnaDia>
-			</div>
+			</section>
 		)
 		: (
-			<div className='dias-container grid grid-cols-7 flex-1'>
+			<section aria-label="Grilla de días" className='dias-container grid grid-cols-7 flex-1'>
 				{diasDeLaSemana.map(dia => (
 					<ColumnaDia
 						key={dia}
@@ -119,7 +119,7 @@ function GrillaDias(
 						)}
 					</ColumnaDia>
 				))}
-			</div>
+			</section>
 		);
 }
 
