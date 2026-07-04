@@ -7,6 +7,7 @@ import { medicosService } from '@/services/medicos.service';
 import { State } from '@/utils/State';
 import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
 import { ConfigProvider, notification, Spin } from 'antd';
+import { redirect } from 'next/navigation';
 import { use, useEffect, useState } from 'react';
 import ColumnaHorarios from '../../../components/agenda/columnas/ColumnaHorarios';
 import GrillaDias from '../../../components/agenda/columnas/GrillaDias';
@@ -27,7 +28,7 @@ export default function agenda()
 	const estadoModal = new State(useState(false));
 
 	const [notificacion, contextHolder] = notification.useNotification();
-	const { user, isLoaded } = useUser(); // TODO 404: Si no tiene la sesión iniciada
+	const { user, isLoaded } = useUser();
 
 	const disponibilidadesClient = new DisponibilidadesClientWrapper(
 		estadoCargado,
@@ -35,7 +36,10 @@ export default function agenda()
 		notificacion
 	);
 
-	if (isLoaded)
+	if (isLoaded && !user.logged)
+	{
+		redirect('/login');
+	} else
 	{
 		disponibilidadesClient.setMedicoId(user.rolId);
 	}
@@ -46,7 +50,7 @@ export default function agenda()
 
 	useEffect(() =>
 	{
-		if (isLoaded)
+		if (isLoaded && user.logged)
 		{
 			disponibilidadesClient.cargar();
 		}
