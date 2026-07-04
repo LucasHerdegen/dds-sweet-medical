@@ -25,9 +25,20 @@ function TarjetaDisponibilidad({ disponibilidadHoraria, removerDisponibilidad, o
 
 	return (
 		<div
-			className='absolute left-1.5 right-1.5 bg-[#D31245] border border-[#b00e39] rounded shadow-md p-2 overflow-hidden flex flex-col justify-between pointer-events-auto transition-transform hover:scale-[1.01] group'
+			className='absolute left-1.5 right-1.5 bg-[#D31245] border border-[#b00e39] rounded shadow-md p-2 overflow-hidden flex flex-col justify-between pointer-events-auto transition-transform hover:scale-[1.01] group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
 			style={{ top: `${posicionTop + 2}px`, height: `${altura - 4}px`, zIndex: 5 }}
 			onClick={onClick}
+			onKeyDown={e =>
+			{
+				if (e.key === 'Enter' || e.key === ' ')
+				{
+					e.preventDefault();
+					onClick(e as any);
+				}
+			}}
+			role='button'
+			tabIndex={0}
+			aria-label={`Disponibilidad desde ${disponibilidadHoraria.horaDesde} hasta ${disponibilidadHoraria.horaHasta}`}
 		>
 			<div className='flex justify-between items-start gap-1'>
 				<Text strong ellipsis style={{ color: 'white', fontSize: '12px', width: '100%' }}>

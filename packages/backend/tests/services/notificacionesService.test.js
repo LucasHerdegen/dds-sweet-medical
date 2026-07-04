@@ -130,7 +130,7 @@ describe('Capa de Service: Notificacion', () =>
 			expect(mockRepo.getByUserId).toHaveBeenCalledWith(idDestinatario, undefined, 1, 10, 'desc', '');
 		});
 
-		test('Debe devolver NOT_FOUND si no se encontraron notificaciones', async () =>
+		test('Debe devolver un arreglo vacio si no se encontraron notificaciones', async () =>
 		{
 			const mockRepo = {
 				getByUserId: jest.fn().mockResolvedValue({
@@ -143,9 +143,8 @@ describe('Capa de Service: Notificacion', () =>
 
 			const resultado = await service.getNotifications(idDestinatario, false, 1, 10);
 
-			expect(resultado.success).toBe(false);
-			expect(resultado.reason).toBe('NOT_FOUND');
-			expect(resultado.message).toContain(idDestinatario);
+			expect(resultado.success).toBe(true);
+			expect(resultado.data).toHaveLength(0);
 		});
 
 		test('Debe pasar el termino de busqueda al repositorio si se proporciona', async () =>

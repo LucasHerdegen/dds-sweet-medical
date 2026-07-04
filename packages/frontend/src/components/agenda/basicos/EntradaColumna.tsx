@@ -14,11 +14,22 @@ function EntradaColumna({ className, onClick, height, width, children, aria_labe
 {
 	return (
 		<div
-			className={`flex justify-center border-b border-gray-400 last:border-b-0 bg-white items-center ${className}`}
+			className={`flex justify-center border-b border-gray-400 last:border-b-0 bg-white items-center focus-visible:outline-none focus-visible:bg-gray-100 ${
+				onClick ? 'cursor-pointer' : ''
+			} ${className}`}
 			onClick={onClick}
+			onKeyDown={e =>
+			{
+				if (onClick && (e.key === 'Enter' || e.key === ' '))
+				{
+					e.preventDefault();
+					onClick(e as any);
+				}
+			}}
 			style={{ height, width }}
 			aria-label={aria_label}
-			tabIndex={0}
+			tabIndex={onClick ? 0 : undefined}
+			role={onClick ? 'button' : undefined}
 		>
 			{children}
 		</div>
