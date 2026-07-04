@@ -48,13 +48,13 @@ export default function Navbar()
 			<div className='max-w-8xl mx-auto px-4 sm:px-6 lg:px-8'>
 				<div className='flex items-center justify-between h-16'>
 					<div className='flex items-center'>
-						<Link href='/' className='font-bold text-xl'>
+						<Link href='/' className='font-bold text-xl group'>
 							<Image
 								src='/logo.png'
 								alt='Sweet Medical Logo'
 								width={150}
 								height={40}
-								className='h-auto'
+								className='h-auto transition-all duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_12px_rgba(255,255,255,0.7)]'
 							/>
 						</Link>
 					</div>

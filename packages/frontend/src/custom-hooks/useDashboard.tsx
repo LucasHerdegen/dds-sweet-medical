@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useUser } from './useUser';
 
 export function useDashboard()
@@ -9,12 +9,6 @@ export function useDashboard()
 	const { user, logout, isLoaded } = useUser();
 	const router = useRouter();
 	const [isLogoutPopupOpen, setIsLogoutPopupOpen] = useState(false);
-
-	useEffect(() =>
-	{
-		if (isLoaded && !user.logged)
-			router.push('/login');
-	}, [isLoaded, user.logged, router]);
 
 	const handleLogoutClick = () => setIsLogoutPopupOpen(true);
 	const handleLogoutCancel = () => setIsLogoutPopupOpen(false);

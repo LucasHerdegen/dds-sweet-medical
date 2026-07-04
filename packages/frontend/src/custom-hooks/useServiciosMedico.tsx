@@ -3,7 +3,6 @@ import { mockMedicoData } from '@/mock/medicoMockData';
 import { medicosService } from '@/services/medicos.service';
 import { servicesService } from '@/services/services.service';
 import { Medico } from '@/utils/types/Medico';
-import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { ServiceData } from './useServiceForm';
 
@@ -13,7 +12,6 @@ export const useServiciosMedico = () =>
 	const [medico, setMedico] = useState<Medico | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState<boolean>(true);
-	const router = useRouter();
 
 	const fetchMedico = useCallback(async () =>
 	{
@@ -62,18 +60,13 @@ export const useServiciosMedico = () =>
 		{
 			if (!user.logged)
 			{
+				// eslint-disable-next-line react-hooks/set-state-in-effect
 				setLoading(false);
 				return;
 			}
 			fetchMedico();
 		}
 	}, [isLoaded, user.logged, fetchMedico]);
-
-	useEffect(() =>
-	{
-		if (isLoaded && !user.logged)
-			router.push('/login');
-	}, [isLoaded, user.logged, router]);
 
 	const addService = async (data: ServiceData) =>
 	{

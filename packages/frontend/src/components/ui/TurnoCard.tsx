@@ -37,11 +37,11 @@ function formatearHora(fechaISO: string): string
 
 export function formatearCosto(costo: number): string
 {
-	/* return costo.toLocaleString('es-AR', {
+	return costo.toLocaleString('es-AR', {
 		style: 'currency',
 		currency: 'ARS',
 		minimumFractionDigits: 0
-	}); */
+	});
 }
 
 const etiquetaCobertura: Record<NivelCobertura, string> = {

@@ -26,11 +26,19 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 	const [idTurnoACancelar, setIdTurnoACancelar] = useState('');
 	const [turnos, setTurnos] = useState<Turno[]>([]);
 	const [solapa, setSolapa] = useState<'activos' | 'terminados'>('activos');
+	const { user } = useUser();
 	const estadosVisibles = solapa === 'activos' ? ['reservado', 'confirmado', 'pendiente'] : ['cancelado', 'realizado'];
 	const textoVacio = solapa === 'activos'
-		? { title: 'No tienes turnos activos', description: 'Reservá tu primer turno para verlo acá' }
-		: { title: 'No tienes turnos finalizados', description: 'Acá vas a ver tus turnos completados o cancelados' };
-	const { user } = useUser();
+		? {
+			title: user.rol === 'MEDICO' ? 'No tienes turnos programados' : 'No tienes turnos activos',
+			description: user.rol === 'MEDICO'
+				? 'Aquí verás los turnos que los pacientes te hayan reservado'
+				: 'Reservá tu primer turno para verlo acá'
+		}
+		: {
+			title: 'No tienes turnos finalizados',
+			description: 'Acá vas a ver tus turnos completados o cancelados'
+		};
 
 	useEffect(() =>
 	{
@@ -73,9 +81,24 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 			const turnosActualizado = await getTurnos(user.rolId || '');
 			setTurnos(turnosActualizado.data);
 			Toast.fire({ title: 'Turno Cancelado', icon: 'success' });
-		} catch (error: any)
+		} catch (error: unknown)
 		{
-			const mensaje = error?.response?.data?.message ?? 'No se pudo cancelar el turno';
+			const mensaje = (() =>
+			{
+				if (typeof error !== 'object' || error === null)
+					return 'No se pudo cancelar el turno';
+
+				const err = error as { response?: unknown; };
+				if (typeof err.response !== 'object' || err.response === null)
+					return 'No se pudo cancelar el turno';
+
+				const response = err.response as { data?: unknown; };
+				if (typeof response.data !== 'object' || response.data === null)
+					return 'No se pudo cancelar el turno';
+
+				const data = response.data as { message?: unknown; };
+				return typeof data.message === 'string' ? data.message : 'No se pudo cancelar el turno';
+			})();
 			Toast.fire({ title: mensaje, icon: 'error' });
 		}
 	};
@@ -138,7 +161,7 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 								title={textoVacio.title}
 								description={textoVacio.description}
 							/>
-							{solapa === 'activos' && (
+							{solapa === 'activos' && user.rol !== 'MEDICO' && (
 								<Button
 									text='Reservar turnos'
 									onClick={() => router.push('/paciente/buscar-turnos')}

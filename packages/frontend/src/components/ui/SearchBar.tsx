@@ -39,6 +39,7 @@ export default function SearchBar({ selectedCriterios, onChange, loading = false
 
 	useEffect(() => {
 		if (!tipo) {
+			// eslint-disable-next-line react-hooks/set-state-in-effect
 			setOpciones([]);
 			return;
 		}

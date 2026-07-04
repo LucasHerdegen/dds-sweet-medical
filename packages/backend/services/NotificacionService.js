@@ -13,11 +13,17 @@ export class NotificacionService
 	{
 		const resultado = await this.notificacionRepository.getByUserId(userId, leida, page, limit, sort, search);
 
-		if (!resultado || resultado.notificaciones.length === 0)
+		if (!resultado)
 			return {
-				success: false,
-				reason: 'NOT_FOUND',
-				message: `No se encontraron notificaciones para el usuario con id ${userId}`
+				success: true,
+				data: [],
+				paginacion: {
+					totalItems: 0,
+					totalPaginas: 0,
+					paginaActual: page,
+					limitePorPagina: limit,
+					totalNoLeidas: 0
+				}
 			};
 
 		const totalPaginas = Math.ceil(resultado.totalNotificaciones / limit);

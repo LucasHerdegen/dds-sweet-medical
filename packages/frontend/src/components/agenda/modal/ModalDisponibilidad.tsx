@@ -49,7 +49,7 @@ function ModalDisponibilidad(
 			try
 			{
 				const sedes = await obtenerSedes();
-				const servicios = await servicesService.getServices(medicoId);
+				const servicios = await servicesService.getServices();
 
 				estadoSedes.setValor(sedes);
 				estadoServicio.setValor(servicios.data);

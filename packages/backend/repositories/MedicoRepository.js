@@ -116,9 +116,11 @@ export class MedicoRepository
 
 	crearMedicoConUsuarioYServicios = async (datosUsuario, datosMedico, servicios) =>
 	{
+		const session = await mongoose.startSession();
+		session.startTransaction();
 		try
 		{
-			const [nuevoUsuarioMongo] = await Usuario.create([datosUsuario]);
+			const [nuevoUsuarioMongo] = await Usuario.create([datosUsuario], { session });
 
 			const especialidadesIds = [];
 			if (servicios.especialidades && servicios.especialidades.length > 0)
@@ -130,7 +132,8 @@ export class MedicoRepository
 							nombre: esp.nombre,
 							costoConsulta: esp.costoConsulta,
 							duracionEnMins: esp.duracionEnMins
-						}]
+						}],
+						{ session }
 					);
 					especialidadesIds.push(especialidadGuardada[0]._id);
 				}
@@ -147,7 +150,8 @@ export class MedicoRepository
 							costoConsulta: prac.costoConsulta,
 							duracionEnMins: prac.duracionEnMins,
 							codigo: prac.codigo
-						}]
+						}],
+						{ session }
 					);
 					practicasIds.push(practicaGuardada[0]._id);
 				}
@@ -166,11 +170,16 @@ export class MedicoRepository
 				}
 			};
 
-			const [nuevoMedicoMongo] = await this.medicoModel.create([medicoAInsertar]);
+			const [nuevoMedicoMongo] = await this.medicoModel.create([medicoAInsertar], { session });
+
+			await session.commitTransaction();
+			session.endSession();
 
 			return await this.getById(nuevoMedicoMongo._id.toString());
 		} catch (error)
 		{
+			await session.abortTransaction();
+			session.endSession();
 			throw error;
 		}
 	};

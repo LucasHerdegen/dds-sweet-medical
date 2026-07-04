@@ -3,7 +3,7 @@ import Link from 'next/link';
 export default function Footer()
 {
 	return (
-		<footer className='w-full bg-swiss text-white py-10 mt-auto'>
+		<footer className='w-full bg-slate-900 text-slate-200 py-12 mt-auto border-t-2 border-swiss/70'>
 			<div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
 				<div className='grid grid-cols-1 md:grid-cols-3 gap-8'>
 					<div>
@@ -21,31 +21,30 @@ export default function Footer()
 						</h3>
 						<ul className='space-y-2 text-sm'>
 							<li>
-								<Link href='/' className='hover:underline opacity-90 hover:opacity-100 transition-opacity'>
+								<Link href='/' className='hover:text-swiss transition-colors duration-200'>
 									Inicio
 								</Link>
 							</li>
 							<li>
-								<Link
-									href='/about'
-									className='hover:underline opacity-90 hover:opacity-100 transition-opacity'
-								>
+								<Link href='/about' className='hover:text-swiss transition-colors duration-200'>
 									Sobre nuestro trabajo
 								</Link>
 							</li>
 							<li>
 								<Link
-									href='/busqueda-turnos'
-									className='hover:underline opacity-90 hover:opacity-100 transition-opacity'
+									href='/paciente/buscar-turnos'
+									className='hover:text-swiss transition-colors duration-200'
 								>
 									Cartilla Médica y Turnos
 								</Link>
 							</li>
 							<li>
-								<Link
-									href='/login'
-									className='hover:underline opacity-90 hover:opacity-100 transition-opacity'
-								>
+								<Link href='/contact' className='hover:text-swiss transition-colors duration-200'>
+									Contacto
+								</Link>
+							</li>
+							<li>
+								<Link href='/login' className='hover:text-swiss transition-colors duration-200'>
 									Acceso al Sistema
 								</Link>
 							</li>
