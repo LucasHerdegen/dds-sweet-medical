@@ -21,7 +21,7 @@ export default function ResumenReserva({ reservas, visible, onClose }: Props)
 			<div className='mt-2 grid gap-y-4'>
 				{reservas.map((r, i) => (
 					<div key={i} className='bg-slate-300 rounded-xl p-3'>
-						<span className='font-bold'>{r.practica}</span>
+						<span className='font-bold'>{r.servicio}</span>
 						<br />
 						{r.reservado
 							? (

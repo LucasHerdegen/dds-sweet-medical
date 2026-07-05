@@ -5,15 +5,16 @@ import EmptyState from '@/components/ui/EmptyState';
 import Modal from '@/components/ui/Modal';
 import TurnoCard from '@/components/ui/TurnoCard';
 import { useUser } from '@/custom-hooks/useUser';
+import { actualizarTurno } from '@/services/turnos.service';
 import { getTurnosResponse, Turno } from '@/utils/types/Turno';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import Popup from './Popup';
 
 interface Props
 {
-	getTurnos: (id: string) => Promise<getTurnosResponse>;
+	getTurnos: () => Promise<getTurnosResponse>;
 	cancelarTurno: (
-		usuarioId: string,
 		turnoId: string,
 		motivo: string
 	) => Promise<void>;
@@ -24,6 +25,7 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 	const router = useRouter();
 	const [motivo, setMotivo] = useState('');
 	const [idTurnoACancelar, setIdTurnoACancelar] = useState('');
+	const [idTurnoAConfirmar, setIdTurnoAConfirmar] = useState('');
 	const [turnos, setTurnos] = useState<Turno[]>([]);
 	const [solapa, setSolapa] = useState<'activos' | 'terminados'>('activos');
 	const { user } = useUser();
@@ -47,7 +49,7 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 			try
 			{
 				console.log(user.rolId);
-				const turnosEncontrados = await getTurnos(user.rolId || '');
+				const turnosEncontrados = await getTurnos();
 				console.log(turnosEncontrados);
 				setTurnos(turnosEncontrados.data);
 			} catch (error)
@@ -77,8 +79,8 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 	{
 		try
 		{
-			await cancelarTurno(user.rolId || '', idACancelar, motivo);
-			const turnosActualizado = await getTurnos(user.rolId || '');
+			await cancelarTurno(idACancelar, motivo);
+			const turnosActualizado = await getTurnos();
 			setTurnos(turnosActualizado.data);
 			Toast.fire({ title: 'Turno Cancelado', icon: 'success' });
 		} catch (error: unknown)
@@ -100,6 +102,21 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 				return typeof data.message === 'string' ? data.message : 'No se pudo cancelar el turno';
 			})();
 			Toast.fire({ title: mensaje, icon: 'error' });
+		}
+	};
+
+	const handleConfirmarTurno = async (id: string) =>
+	{
+		try
+		{
+			await actualizarTurno(id, 'confirmado');
+			const turnosActualizado = await getTurnos();
+			setTurnos(turnosActualizado.data);
+			Toast.fire({ title: 'Turno Confirmado', icon: 'success' });
+			// eslint-disable-next-line @typescript-eslint/no-unused-vars
+		} catch (error)
+		{
+			Toast.fire({ title: 'Error al confirmar el turno', icon: 'error' });
 		}
 	};
 
@@ -153,6 +170,12 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 									}}
 								/>
 							)}
+							{turno.estado === 'reservado' && user.rol === 'MEDICO' && (
+								<Button
+									text='Confirmar'
+									onClick={() => setIdTurnoAConfirmar(turno.id)}
+								/>
+							)}
 						</TurnoCard>
 					))
 					: (
@@ -193,6 +216,26 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 						className='w-full border border-gray-300 rounded-md p-3 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-swiss resize-none'
 					/>
 				</Modal>
+
+				<Popup
+					isOpen={idTurnoAConfirmar !== ''}
+					title='Confirmar Turno'
+					buttons={[
+						{
+							text: 'Volver',
+							onClick: () => setIdTurnoAConfirmar(''),
+							className: '!bg-gray-200 !text-gray-700'
+						},
+						{
+							text: 'Confirmar',
+							onClick: () =>
+							{
+								handleConfirmarTurno(idTurnoAConfirmar);
+								setIdTurnoAConfirmar('');
+							}
+						}
+					]}
+				/>
 			</div>
 		</div>
 	);

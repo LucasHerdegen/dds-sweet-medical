@@ -18,6 +18,11 @@ import { SedeRepository } from '../repositories/SedeRepository.js';
 import { TurnoRepository } from '../repositories/TurnoRepository.js';
 import { UsuarioRepository } from '../repositories/UsuarioRepository.js';
 
+const maquinaEstados = {
+	[EstadoTurno.RESERVADO]: [EstadoTurno.CONFIRMADO],
+	[EstadoTurno.CONFIRMADO]: [EstadoTurno.REALIZADO]
+};
+
 export class TurnoService
 {
 	constructor(
@@ -43,29 +48,28 @@ export class TurnoService
 		this.medicoRepository = medicoRepository;
 	}
 
-	crearCambioFecha = async (pacienteId, turnoId, datosCambio) =>
+	crearCambioFecha = async (pacienteId, turnoId, datosCambio, user) =>
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
 
 		const estadoAnterior = turno?.estado;
 
-		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
+		if (
+			!turno || (turno.paciente?.id !== pacienteId && user.rol == 'PACIENTE')
+			|| (turno.medico?.id !== pacienteId && user.rol == 'MEDICO')
+		)
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
-		const proupuestoPor = await this.usuarioRepository.getUser(datosCambio.usuario);
+		const propuestoPor = await this.usuarioRepository.getUser(user.id);
 
-		if (!proupuestoPor)
-			return {
-				success: false,
-				reason: 'NOT_FOUND',
-				message: `El usuario con id ${datosCambio.usuario} no fue encontrado.`
-			};
+		if (!propuestoPor)
+			return { success: false, reason: 'NOT_FOUND', message: `El usuario con id ${user.id} no fue encontrado.` };
 
-		const confirmador = proupuestoPor.id == turno.medico.usuario.id
+		const confirmador = propuestoPor.id == turno.medico.usuario.id
 			? turno.paciente.usuario
 			: turno.medico.usuario;
 
-		const cambioFecha = new PropuestaFechaTurno(datosCambio.fechaPropuesta, proupuestoPor, confirmador);
+		const cambioFecha = new PropuestaFechaTurno(datosCambio.fechaPropuesta, propuestoPor, confirmador);
 
 		if (!turno.proponerFechaModificacion(cambioFecha))
 			return {
@@ -75,18 +79,21 @@ export class TurnoService
 			};
 
 		if (estadoAnterior != turno.estado)
-			await this.createAndSaveNotificacion(turno, confirmador, proupuestoPor);
+			await this.createAndSaveNotificacion(turno, confirmador, propuestoPor);
 
 		const data = await this.turnoRepository.guardarTurno(turno);
 
 		return { success: true, data };
 	};
 
-	modificarCambioFecha = async (pacienteId, turnoId, propuestaId, datosCambio) =>
+	modificarCambioFecha = async (pacienteId, turnoId, propuestaId, datosCambio, user) =>
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
 
-		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
+		if (
+			!turno || (turno.paciente?.id !== pacienteId && user.rol == 'PACIENTE')
+			|| (turno.medico?.id !== pacienteId && user.rol == 'MEDICO')
+		)
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
 		const propuesta = turno.modificarPropuestaModificacion(propuestaId, datosCambio.aceptado);
@@ -102,12 +109,17 @@ export class TurnoService
 		return { success: true, data };
 	};
 
-	eliminarPropuestaFecha = async (pacienteId, turnoId, propuestaId) =>
+	eliminarPropuestaFecha = async (pacienteId, turnoId, propuestaId, user) =>
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
 		const estadoAnterior = turno?.estado;
 
-		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
+		console.log(turnoId);
+
+		if (
+			!turno || (turno.paciente?.id !== pacienteId && user.rol == 'PACIENTE')
+			|| (turno.medico?.id !== pacienteId && user.rol == 'MEDICO')
+		)
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
 		const propuestaEliminada = turno.eliminarPropuestaModificacion(propuestaId);
@@ -123,6 +135,37 @@ export class TurnoService
 		return { success: true, data };
 	};
 
+	updateTurno = async (turnoId, medicoId, body) =>
+	{
+		const turnoExistente = await this.turnoRepository.getTurno(turnoId);
+
+		console.log(medicoId);
+		console.log(turnoExistente);
+
+		if (!turnoExistente || turnoExistente.medico.id !== medicoId)
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
+
+		if (!maquinaEstados[turnoExistente.estado]?.includes(body.estado))
+			return {
+				success: false,
+				reason: 'CONFLICT',
+				message: `Un turno con estado ${turnoExistente.estado} no se puede marcar como ${body.estado}.`
+			};
+
+		let nuevoEstado = body.estado === EstadoTurno.CONFIRMADO ? EstadoTurno.CONFIRMADO : EstadoTurno.REALIZADO;
+		let mensaje = nuevoEstado === EstadoTurno.CONFIRMADO
+			? 'El turno fue confirmado con éxito'
+			: 'El turno fue realizado con éxito';
+
+		turnoExistente.actualizarEstado(nuevoEstado, turnoExistente.medico.usuario, mensaje);
+
+		const data = await this.turnoRepository.guardarTurno(turnoExistente);
+
+		await this.createAndSaveNotificacion(turnoExistente, turnoExistente.paciente.usuario, turnoExistente.medico.usuario);
+
+		return { success: true, data };
+	};
+
 	marcarRealizadoTurno = async (turnoId, medicoId) =>
 	{
 		const turnoExistente = await this.turnoRepository.getTurno(turnoId);
@@ -132,8 +175,12 @@ export class TurnoService
 		)
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
-		if(turnoExistente.estado === EstadoTurno.CANCELADO || turnoExistente.estado === EstadoTurno.DISPONIBLE)
-			return { success: false, reason: 'CONFLICT', message: `UN turno con estado ${turnoExistente.estado} no se puede marcar como realizado.` };
+		if (turnoExistente.estado === EstadoTurno.CANCELADO || turnoExistente.estado === EstadoTurno.DISPONIBLE)
+			return {
+				success: false,
+				reason: 'CONFLICT',
+				message: `UN turno con estado ${turnoExistente.estado} no se puede marcar como realizado.`
+			};
 
 		turnoExistente.actualizarEstado(
 			EstadoTurno.REALIZADO,
@@ -173,7 +220,11 @@ export class TurnoService
 
 		const turnosPacientes = await this.turnoRepository.obtenerPorPaciente(paciente);
 
-		if (turnosPacientes.some(t => t.fechaHora.getTime() == turno.fechaHora.getTime()))
+		if (
+			turnosPacientes.filter(t => t.estado === EstadoTurno.RESERVADO || t.estado === EstadoTurno.CONFIRMADO).some(t =>
+				t.fechaHora.getTime() == turno.fechaHora.getTime()
+			)
+		)
 			return {
 				success: false,
 				reason: 'CONFLICT',

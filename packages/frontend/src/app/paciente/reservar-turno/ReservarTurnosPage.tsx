@@ -27,7 +27,7 @@ export default function ReservarTurnoPage({ id }: { id: string; })
 		{
 			try
 			{
-				const turnoEncontrado = await getTurno(PACIENTE_ID, idReservado);
+				const turnoEncontrado = await getTurno(idReservado);
 				setTurno(turnoEncontrado.data);
 			} catch (error)
 			{

@@ -110,7 +110,7 @@ export interface BusquedaTurnosResponse
 export interface ReservaTurno
 {
 	reservado: boolean;
-	practica: string;
+	servicio: string;
 	mensaje?: string;
 }
 

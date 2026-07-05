@@ -108,7 +108,7 @@ export default function Carrito()
 				setTurnosReservados(prev => [
 					...prev,
 					{
-						practica: turnosSeleccionados[i].practica?.nombre,
+						servicio: turnosSeleccionados[i].especialidad?.nombre ?? turnosSeleccionados[i].practica?.nombre,
 						reservado: true
 					}
 				]);
@@ -121,7 +121,7 @@ export default function Carrito()
 				setTurnosReservados(prev => [
 					...prev,
 					{
-						practica: turnosSeleccionados[i].practica?.nombre,
+						servicio: turnosSeleccionados[i].especialidad?.nombre ?? turnosSeleccionados[i].practica?.nombre,
 						reservado: false,
 						mensaje
 					}
@@ -148,9 +148,10 @@ export default function Carrito()
 				const criterios = { inicio: (new Date()).toISOString() };
 				const data = await buscarTurnosPorCriterio(user.rolId || '', criterios, 1, 200000, 'asc');
 				actualizarCarrito(data.turnos);
+				// eslint-disable-next-line @typescript-eslint/no-unused-vars
 			} catch (error)
 			{
-				console.log(error);
+				actualizarCarrito([]);
 			}
 		};
 		fetch();

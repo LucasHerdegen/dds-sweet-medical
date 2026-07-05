@@ -14,7 +14,7 @@ export class TurnoController
 		{
 			const turnoId = req.params.turnoId;
 			const pacienteId = req.user.rolId;
-			const serviceResponse = await this.service.crearCambioFecha(pacienteId, turnoId, req.body);
+			const serviceResponse = await this.service.crearCambioFecha(pacienteId, turnoId, req.body, req.user);
 
 			if (!serviceResponse.success)
 				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
@@ -33,7 +33,13 @@ export class TurnoController
 			const turnoId = req.params.turnoId;
 			const cambioId = req.params.propuestaId;
 			const pacienteId = req.user.rolId;
-			const serviceResponse = await this.service.modificarCambioFecha(pacienteId, turnoId, cambioId, req.body);
+			const serviceResponse = await this.service.modificarCambioFecha(
+				pacienteId,
+				turnoId,
+				cambioId,
+				req.body,
+				req.user
+			);
 
 			if (!serviceResponse.success)
 				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
@@ -52,7 +58,7 @@ export class TurnoController
 			const turnoId = req.params.turnoId;
 			const propuestaId = req.params.propuestaId;
 			const pacienteId = req.user.rolId;
-			const serviceResponse = await this.service.eliminarPropuestaFecha(pacienteId, turnoId, propuestaId);
+			const serviceResponse = await this.service.eliminarPropuestaFecha(pacienteId, turnoId, propuestaId, req.user);
 
 			if (!serviceResponse.success)
 				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
@@ -64,12 +70,31 @@ export class TurnoController
 		}
 	};
 
+	updateTurnoMedico = async (req, res, next) =>
+	{
+		try
+		{
+			const turnoId = req.params.idTurno;
+			const medicoId = req.user.rolId;
+
+			const serviceResponse = await this.service.updateTurno(turnoId, medicoId, req.body, req.user.id);
+
+			if (!serviceResponse.success)
+				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
+
+			return res.status(200).json({ stat: 'success', data: serviceResponse });
+		} catch (error)
+		{
+			next(error);
+		}
+	};
+
 	marcarRealizadoTurno = async (req, res, next) =>
 	{
 		try
 		{
 			const turnoId = req.params.idTurno;
-			const medicoId = req.params.id;
+			const medicoId = req.user.rolId;
 
 			const serviceResponse = await this.service.marcarRealizadoTurno(turnoId, medicoId);
 
@@ -227,13 +252,13 @@ export class TurnoController
 
 	cancelarTurnoMedico = async (req, res, next) =>
 	{
-		const idMedico = req.params.id;
+		const idMedico = req.user.rolId;
 		const idTurno = req.params.idTurno;
 		const motivo = req.body.motivo;
 		try
 		{
 			const turnoServiceResponse = await this.service.cancelarTurnoMedico(idMedico, idTurno, motivo);
-			return this.retornarStatusCode(res, turnoServiceResponse);
+			return this.retornarStatusCode(200, res, turnoServiceResponse);
 		} catch (error)
 		{
 			return next(error);
@@ -324,7 +349,7 @@ export class TurnoController
 	{
 		try
 		{
-			const serviceResponse = await this.service.getTurnosMedico(req.params.id);
+			const serviceResponse = await this.service.getTurnosMedico(req.user.rolId);
 
 			if (!serviceResponse.success)
 				return res.status(errorStatusCodes[serviceResponse.reason] || 400).json(serviceResponse);
@@ -340,7 +365,7 @@ export class TurnoController
 	{
 		try
 		{
-			const medicoId = req.params.id;
+			const medicoId = req.user.rolId;
 			const turnoId = req.params.idTurno;
 			const serviceResponse = await this.service.consultarTurnoMedico(medicoId, turnoId);
 

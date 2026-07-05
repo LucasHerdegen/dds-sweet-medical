@@ -30,7 +30,7 @@ router.use('/api/sedes', sedeRouter);
 
 router.use('/api/pacientes/me/turnos', authorizationValidator, turnoRouter);
 
-router.use('/api/medicos/:id/turnos', medicoTurnoRouter);
+router.use('/api/medicos/me/turnos', authorizationValidator, medicoTurnoRouter);
 
 router.use('/api/usuarios', usersRouter);
 

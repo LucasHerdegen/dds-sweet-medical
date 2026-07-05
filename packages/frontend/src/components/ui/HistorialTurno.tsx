@@ -4,7 +4,7 @@ import IconTextItem from '@/components/ui/IconTextItem';
 import Popup from '@/components/ui/Popup';
 import TurnoCard from '@/components/ui/TurnoCard';
 import { useUser } from '@/custom-hooks/useUser';
-import { eliminarFecha, marcarTurnoRealizado, modificarFecha, proponerFecha } from '@/services/turnos.service';
+import { actualizarTurno, eliminarFecha, modificarFecha, proponerFecha } from '@/services/turnos.service';
 import { getTurnoResponse, Turno } from '@/utils/types/Turno';
 import { ConfigProvider, Spin } from 'antd';
 import { useRouter } from 'next/navigation';
@@ -28,7 +28,7 @@ interface PopupProps
 interface Props
 {
 	id: string;
-	getTurno: (idRol: string, id: string) => Promise<getTurnoResponse>;
+	getTurno: (id: string) => Promise<getTurnoResponse>;
 }
 
 export default function HistorialTurno({ id, getTurno }: Props)
@@ -55,22 +55,27 @@ export default function HistorialTurno({ id, getTurno }: Props)
 		}));
 	};
 
+	const refreshTurno = async () =>
+	{
+		const turnoEncontrado = await getTurno(turno?.id || '');
+		setTurno(turnoEncontrado.data);
+	};
+
 	const agregarPropuesta = async () =>
 	{
 		setLoading(true);
 		const fechaPropuesta = new Date(fecha).toISOString();
 		try
 		{
-			const data = await proponerFecha(turno?.paciente?.id || '', turno?.id || '', {
+			const data = await proponerFecha(turno?.id || '', {
 				fechaPropuesta,
 				usuario: user.id
 			});
-			console.log(data);
 			if (data.stat === 'success')
-				Toast.fire({ title: 'Propuesta añadida!', icon: 'success' }).then(() =>
-				{
-					window.location.reload();
-				});
+			{
+				await refreshTurno();
+				Toast.fire({ title: 'Propuesta añadida!', icon: 'success' });
+			}
 		} catch (error: any)
 		{
 			const data = error.response.data;
@@ -88,13 +93,13 @@ export default function HistorialTurno({ id, getTurno }: Props)
 		setLoading(true);
 		try
 		{
-			const data = await modificarFecha(turno?.paciente?.id || '', turno?.id || '', idPropuesta, true);
+			const data = await modificarFecha(turno?.id || '', idPropuesta, true);
 
 			if (data.stat === 'success')
-				Toast.fire({ title: 'Propuesta aceptada!', icon: 'success' }).then(() =>
-				{
-					window.location.reload();
-				});
+			{
+				await refreshTurno();
+				Toast.fire({ title: 'Propuesta aceptada!', icon: 'success' });
+			}
 		} catch (error: any)
 		{
 			console.log(error);
@@ -109,13 +114,13 @@ export default function HistorialTurno({ id, getTurno }: Props)
 		setLoading(true);
 		try
 		{
-			const data = await modificarFecha(turno?.paciente?.id || '', turno?.id || '', idPropuesta, false);
+			const data = await modificarFecha(turno?.id || '', idPropuesta, false);
 
 			if (data.stat === 'success')
-				Toast.fire({ title: 'Propuesta rechazada.', icon: 'success' }).then(() =>
-				{
-					window.location.reload();
-				});
+			{
+				await refreshTurno();
+				Toast.fire({ title: 'Propuesta rechazada.', icon: 'success' });
+			}
 		} catch (error: any)
 		{
 			console.log(error);
@@ -130,11 +135,9 @@ export default function HistorialTurno({ id, getTurno }: Props)
 		setLoading(true);
 		try
 		{
-			await eliminarFecha(turno?.paciente?.id || '', turno?.id || '', idPropuesta);
-			Toast.fire({ title: 'Propuesta eliminada!', icon: 'success' }).then(() =>
-			{
-				window.location.reload();
-			});
+			await eliminarFecha(turno?.id || '', idPropuesta);
+			await refreshTurno();
+			Toast.fire({ title: 'Propuesta eliminada!', icon: 'success' });
 		} catch (error: any)
 		{
 			console.log(error);
@@ -150,13 +153,13 @@ export default function HistorialTurno({ id, getTurno }: Props)
 
 		try
 		{
-			const data = await marcarTurnoRealizado(user.rolId || '', turno?.id || '');
+			const data = await actualizarTurno(turno?.id || '', 'realizado');
 
 			if (data.stat === 'success')
-				Toast.fire({ title: 'El turno fue marcado como realizado!', icon: 'success' }).then(() =>
-				{
-					window.location.reload();
-				});
+			{
+				await refreshTurno();
+				Toast.fire({ title: 'El turno fue marcado como realizado!', icon: 'success' });
+			}
 		} catch (error: any)
 		{
 			console.log(error);
@@ -198,7 +201,7 @@ export default function HistorialTurno({ id, getTurno }: Props)
 		{
 			try
 			{
-				const turnoEncontrado = await getTurno(user.rolId || '', id);
+				const turnoEncontrado = await getTurno(id);
 				setTurno(turnoEncontrado.data);
 			} catch (error)
 			{
@@ -235,7 +238,7 @@ export default function HistorialTurno({ id, getTurno }: Props)
 											marcarRealizado();
 										}
 									})}
-								disabled={turno.estado == 'cancelado' || turno.estado == 'realizado'}
+								disabled={turno.estado !== 'confirmado' || loading}
 							>
 							</Button>
 						)}
