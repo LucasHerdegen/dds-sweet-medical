@@ -4,6 +4,7 @@ import { Toast } from '@/components/ui/CustomToast';
 import EmptyState from '@/components/ui/EmptyState';
 import TurnoCard from '@/components/ui/TurnoCard';
 import { formatearCosto } from '@/components/ui/TurnoCard';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { useCarrito } from '@/custom-hooks/useCarrito';
 import { useUser } from '@/custom-hooks/useUser';
 import { getTurno } from '@/services/turnos.service';
@@ -17,6 +18,7 @@ export default function ReservarTurnoPage({ id }: { id: string; })
 	const router = useRouter();
 	const { user } = useUser();
 	const [turno, setTurno] = useState<Turno | null>(null);
+	const [loading, setLoading] = useState<boolean>(true);
 
 	const PACIENTE_ID = user.rolId || '';
 	const idReservado = id;
@@ -32,6 +34,9 @@ export default function ReservarTurnoPage({ id }: { id: string; })
 			} catch (error)
 			{
 				console.log(error);
+			} finally
+			{
+				setLoading(false);
 			}
 		};
 		fetchTurno();
@@ -45,10 +50,19 @@ export default function ReservarTurnoPage({ id }: { id: string; })
 		Toast.fire({ title: 'Turno agregado al carrito.', icon: 'success' });
 	};
 
+	if (loading)
+	{
+		return (
+			<div className='flex h-[80vh] items-center justify-center'>
+				<LoadingSpinner message='Buscando detalles del turno...' />
+			</div>
+		);
+	}
+
 	if (!turno)
 	{
 		return (
-			<div className='flex flex-col items-center gap-4'>
+			<div className='flex flex-col items-center gap-4 mt-8'>
 				<EmptyState
 					title='Turno no disponible'
 					description='El turno que querés reservar no se encuentra disponible.'
