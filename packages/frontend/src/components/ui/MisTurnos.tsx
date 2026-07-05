@@ -9,6 +9,7 @@ import { actualizarTurno } from '@/services/turnos.service';
 import { getTurnosResponse, Turno } from '@/utils/types/Turno';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Popup from './Popup';
 
 interface Props
@@ -26,7 +27,7 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 	const [motivo, setMotivo] = useState('');
 	const [idTurnoACancelar, setIdTurnoACancelar] = useState('');
 	const [idTurnoAConfirmar, setIdTurnoAConfirmar] = useState('');
-	const [turnos, setTurnos] = useState<Turno[]>([]);
+	const [turnos, setTurnos] = useState<Turno[] | null>(null);
 	const [solapa, setSolapa] = useState<'activos' | 'terminados'>('activos');
 	const { user } = useUser();
 	const estadosVisibles = solapa === 'activos' ? ['reservado', 'confirmado', 'pendiente'] : ['cancelado', 'realizado'];
@@ -64,10 +65,9 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 	if (!turnos)
 	{
 		return (
-			<EmptyState
-				title={textoVacio.title}
-				description={textoVacio.description}
-			/>
+			<div className='flex h-[50vh] items-center justify-center'>
+				<LoadingSpinner message='Cargando tus turnos...' />
+			</div>
 		);
 	}
 
