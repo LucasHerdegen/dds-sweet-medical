@@ -87,6 +87,11 @@ export function useRegistroMedico()
 
 	const onSubmit = async (data: MedicoData) =>
 	{
+		if (data.especialidades.length === 0 && data.practicas.length === 0) {
+			setError('Debe agregar al menos una especialidad o una práctica');
+			return;
+		}
+
 		setIsLoading(true);
 		setError(null);
 		setSuccess(false);
