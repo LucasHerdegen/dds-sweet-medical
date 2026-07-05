@@ -15,6 +15,7 @@ export default function MisTurnosPage()
 	const router = useRouter();
 	const [motivo, setMotivo] = useState('');
 	const [idTurnoACancelar, setIdTurnoACancelar] = useState('');
+	const [isCanceling, setIsCanceling] = useState(false);
 	const [turnos, setTurnos] = useState<Turno[] | null>();
 	const [solapa, setSolapa] = useState<'activos' | 'terminados'>('activos');
 	const estadosVisibles = solapa === 'activos' ? ['reservado', 'confirmado'] : ['cancelado', 'realizado'];
@@ -52,16 +53,22 @@ export default function MisTurnosPage()
 
 	const handleCancelarTurno = async (idACancelar: string, motivo: string) =>
 	{
+		setIsCanceling(true);
 		try
 		{
 			await cancelarTurno(idACancelar, motivo);
 			const turnosActualizado = await getTurnosDelPaciente();
 			setTurnos(turnosActualizado.data);
 			Toast.fire({ title: 'Turno Cancelado', icon: 'success' });
+			setIdTurnoACancelar('');
+			setMotivo('');
 		} catch (error: any)
 		{
 			const mensaje = error?.response?.data?.message ?? 'No se pudo cancelar el turno';
 			Toast.fire({ title: mensaje, icon: 'error' });
+		} finally
+		{
+			setIsCanceling(false);
 		}
 	};
 
@@ -137,10 +144,9 @@ export default function MisTurnosPage()
 					onConfirmar={() =>
 					{
 						handleCancelarTurno(idTurnoACancelar, motivo);
-						setIdTurnoACancelar('');
-						setMotivo('');
 					}}
 					disabledConfirmar={motivo.trim() === ''}
+					isLoading={isCanceling}
 				>
 					<textarea
 						value={motivo}

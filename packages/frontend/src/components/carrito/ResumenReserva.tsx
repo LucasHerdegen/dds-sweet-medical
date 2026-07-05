@@ -17,7 +17,7 @@ export default function ResumenReserva({ reservas, visible, onClose }: Props)
 		return null;
 
 	return (
-		<Modal titulo='Resumen reserva' onCancelar={onClose} onConfirmar={onClose} estaAbierto={visible}>
+		<Modal titulo='Resumen reserva' onConfirmar={onClose} estaAbierto={visible}>
 			<div className='mt-2 grid gap-y-4'>
 				{reservas.map((r, i) => (
 					<div key={i} className='bg-slate-300 rounded-xl p-3'>

@@ -27,6 +27,7 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 	const [motivo, setMotivo] = useState('');
 	const [idTurnoACancelar, setIdTurnoACancelar] = useState('');
 	const [idTurnoAConfirmar, setIdTurnoAConfirmar] = useState('');
+	const [isCanceling, setIsCanceling] = useState(false);
 	const [turnos, setTurnos] = useState<Turno[] | null>(null);
 	const [solapa, setSolapa] = useState<'activos' | 'terminados'>('activos');
 	const { user } = useUser();
@@ -77,12 +78,15 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 
 	const handleCancelarTurno = async (idACancelar: string, motivo: string) =>
 	{
+		setIsCanceling(true);
 		try
 		{
 			await cancelarTurno(idACancelar, motivo);
 			const turnosActualizado = await getTurnos();
 			setTurnos(turnosActualizado.data);
 			Toast.fire({ title: 'Turno Cancelado', icon: 'success' });
+			setIdTurnoACancelar('');
+			setMotivo('');
 		} catch (error: unknown)
 		{
 			const mensaje = (() =>
@@ -102,6 +106,9 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 				return typeof data.message === 'string' ? data.message : 'No se pudo cancelar el turno';
 			})();
 			Toast.fire({ title: mensaje, icon: 'error' });
+		} finally
+		{
+			setIsCanceling(false);
 		}
 	};
 
@@ -204,10 +211,9 @@ export default function MisTurnosComponent({ getTurnos, cancelarTurno }: Props)
 					onConfirmar={() =>
 					{
 						handleCancelarTurno(idTurnoACancelar, motivo);
-						setIdTurnoACancelar('');
-						setMotivo('');
 					}}
 					disabledConfirmar={motivo.trim() === ''}
+					isLoading={isCanceling}
 				>
 					<textarea
 						value={motivo}
