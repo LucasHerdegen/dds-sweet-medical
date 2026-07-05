@@ -114,8 +114,6 @@ export class TurnoService
 		const turno = await this.turnoRepository.getTurno(turnoId);
 		const estadoAnterior = turno?.estado;
 
-		console.log(turnoId);
-
 		if (
 			!turno || (turno.paciente?.id !== pacienteId && user.rol == 'PACIENTE')
 			|| (turno.medico?.id !== pacienteId && user.rol == 'MEDICO')
@@ -138,9 +136,6 @@ export class TurnoService
 	updateTurno = async (turnoId, medicoId, body) =>
 	{
 		const turnoExistente = await this.turnoRepository.getTurno(turnoId);
-
-		console.log(medicoId);
-		console.log(turnoExistente);
 
 		if (!turnoExistente || turnoExistente.medico.id !== medicoId)
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };

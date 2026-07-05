@@ -215,6 +215,48 @@ export class TurnoRepository
 		};
 	};
 
+	obtenerPorMedicoYFechas = async (medicoId, inicio, fin) =>
+	{
+		const turnosMongo = await this.turnoModel.find({
+			medico: medicoId,
+			fechaHora: { $gte: inicio, $lte: fin }
+		}).populate([
+			{
+				path: 'medico',
+				populate: [
+					{ path: 'usuario' },
+					{ path: 'sedes' },
+					{ path: 'especialidades' },
+					{ path: 'practicas' },
+					{ path: 'disponibilidades.sede' },
+					{ path: 'disponibilidades.practica' },
+					{ path: 'disponibilidades.especialidad' },
+					{ path: 'agenda' }
+				]
+			},
+			{
+				path: 'paciente',
+				populate: [
+					{ path: 'usuario' },
+					{ path: 'obraSocial' },
+					{ path: 'plan' }
+				]
+			},
+			'paciente.usuario',
+			'paciente.obraSocial',
+			'paciente.plan',
+			'sede',
+			'practica',
+			'especialidad',
+			'historialEstados',
+			'historialEstados.usuario',
+			'propuestasFecha.propuestoPor',
+			'propuestasFecha.confirmador'
+		]).lean();
+
+		return turnosMongo.map(doc => TurnoMapper.toDomain(doc));
+	};
+
 	guardarTurnos = async turnosDom =>
 	{
 		const turnos = await this.turnoModel.insertMany(turnosDom.map(TurnoMapper.toPersistence));

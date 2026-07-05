@@ -140,4 +140,22 @@ export class Turno
 
 		return diferencia < unaHoraEnMs;
 	}
+
+	obtenerDuracion()
+	{
+		if (this.especialidad) return this.especialidad.duracionEnMins;
+		if (this.practica) return this.practica.duracionEnMins;
+		return 0;
+	}
+
+	seSuperponeCon(otroTurno)
+	{
+		const desdeA = this.fechaHora.getTime();
+		const hastaA = desdeA + this.obtenerDuracion() * 60000;
+
+		const desdeB = otroTurno.fechaHora.getTime();
+		const hastaB = desdeB + otroTurno.obtenerDuracion() * 60000;
+
+		return desdeA < hastaB && hastaA > desdeB;
+	}
 }
