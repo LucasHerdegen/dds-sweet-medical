@@ -15,7 +15,7 @@ export default function NavLink({ condition, href, text, onClick }: Props)
 			{condition && (
 				<Link
 					href={href}
-					className='hover:bg-gray-700 px-1 py-2 rounded-md text-sm font-medium'
+					className='text-white/90 hover:text-white hover:bg-white/15 px-3 py-2 rounded-lg text-base font-semibold transition-all duration-200'
 					onClick={onClick}
 				>
 					{text}

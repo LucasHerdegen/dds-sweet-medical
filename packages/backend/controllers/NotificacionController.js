@@ -46,12 +46,16 @@ export class NotificacionController
 			let leida = undefined;
 			if (req.query.leida === 'true') leida = true;
 			if (req.query.leida === 'false') leida = false;
+
+			const search = req.query.search || '';
+
 			const notificationResponse = await this.service.getNotifications(
-				req.params.id,
+				req.user.id,
 				leida,
 				numeroPagina,
 				limitePorPagina,
-				sort
+				sort,
+				search
 			);
 
 			if (!notificationResponse.success)
@@ -84,7 +88,7 @@ export class NotificacionController
 	{
 		try
 		{
-			const notificationResponse = await this.service.markAllNotificationsAsRead(req.params.id);
+			const notificationResponse = await this.service.markAllNotificationsAsRead(req.user.id);
 			return res.status(200).json(notificationResponse);
 		} catch (error)
 		{

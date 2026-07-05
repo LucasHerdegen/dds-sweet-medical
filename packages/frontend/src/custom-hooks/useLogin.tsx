@@ -1,9 +1,9 @@
 import { usersService } from '@/services/users.service';
-import { Rol } from '@/utils/User';
+import { Rol } from '@/utils/types/User';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { jwtDecode } from 'jwt-decode';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import z from 'zod';
 import { useUser } from './useUser';
@@ -19,14 +19,21 @@ interface LoginResponse
 {
 	rol: Rol;
 	id: string;
+	rolId: string;
 }
 
 export const useLogin = () =>
 {
 	const [loading, setIsLoading] = useState<boolean>(false);
 	const [error, setError] = useState<string | null>(null);
-	const { login } = useUser();
+	const { login, user, isLoaded } = useUser();
 	const router = useRouter();
+
+	useEffect(() =>
+	{
+		if (isLoaded && user.logged)
+			router.push('/dashboard');
+	}, [isLoaded, user.logged, router]);
 
 	const { register, handleSubmit, formState: { errors } } = useForm<LoginData>({
 		resolver: zodResolver(loginSchema)
@@ -39,28 +46,12 @@ export const useLogin = () =>
 
 		try
 		{
-			if (data.username === 'simulacion123')
-			{
-				localStorage.setItem('token', 'mock-token-123');
-				login('MEDICO', data.username, 'mock-id-123');
-				router.push('/dashboard');
-				return;
-			}
-
-			if (data.username === 'simulacion321')
-			{
-				localStorage.setItem('token', 'mock-token-321');
-				login('PACIENTE', data.username, 'mock-id-321');
-				router.push('/dashboard');
-				return;
-			}
-
 			const responseData = await usersService.login(data);
 			const token = responseData.token;
 			localStorage.setItem('token', token);
 
 			const decodedToken = jwtDecode<LoginResponse>(token);
-			login(decodedToken.rol, data.username, decodedToken.id);
+			login(decodedToken.rol, data.username, decodedToken.id, decodedToken.rolId);
 
 			router.push('/dashboard');
 		} catch (err)

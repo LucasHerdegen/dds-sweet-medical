@@ -1,0 +1,18 @@
+{
+	"turnos": [
+		{
+			"id": "mock-turno-1",
+			"medico": { "nombre": "Dr. House", "id": "mock-medico-1" },
+			"sede": { "nombre": "Sede Central" },
+			"especialidad": { "nombre": "Clínica" },
+			"practica": { "nombre": "Consulta" },
+			"fechaHora": "2026-07-01T10:00:00.000Z",
+			"estado": "disponible",
+			"costo": 1500
+		}
+	],
+	"numeroDePagina": 1,
+	"cantidadPorPagina": 10,
+	"totalPaginas": 1,
+	"totalTurnos": 1
+}

@@ -1,18 +1,22 @@
 'use client';
-import { DisponibilidadHoraria } from '@/clients/disponibilidadHoraria';
-import { useWindowSize } from '@/hooks/useWindowSize';
+import Cabecera from '@/components/agenda/Cabecera';
+import ModalDisponibilidad from '@/components/agenda/modal/ModalDisponibilidad';
+import { useUser } from '@/custom-hooks/useUser';
+import { useWindowSize } from '@/custom-hooks/useWindowSize';
+import { medicosService } from '@/services/medicos.service';
+import { State } from '@/utils/State';
+import { DisponibilidadHoraria } from '@/utils/types/DisponibilidadHoraria';
 import { ConfigProvider, notification, Spin } from 'antd';
-import { useEffect, useState } from 'react';
-import Cabecera from './_components/Cabecera';
-import ColumnaHorarios from './_components/columnas/ColumnaHorarios';
-import GrillaDias from './_components/columnas/GrillaDias';
-import ModalDisponibilidad from './_components/modal/ModalDisponibilidad';
-import { State } from './_components/utils/types';
+import { redirect } from 'next/navigation';
+import { use, useEffect, useState } from 'react';
+import ColumnaHorarios from '../../../components/agenda/columnas/ColumnaHorarios';
+import GrillaDias from '../../../components/agenda/columnas/GrillaDias';
+import { DisponibilidadesClientWrapper } from '../../../components/agenda/wrappers/DIsponibilidadesClientWrapper';
 
 export default function agenda()
 {
 	const estadoDisponibilidades = new State(useState<DisponibilidadHoraria[]>([]));
-	const estadoCargado = new State(useState<boolean>(false));
+	const estadoCargado = new State(useState<boolean>(true));
 	const estadoNuevaDisponibilidad = new State(useState<DisponibilidadHoraria>({
 		id: '',
 		dia: 'lunes',
@@ -24,6 +28,18 @@ export default function agenda()
 	const estadoModal = new State(useState(false));
 
 	const [notificacion, contextHolder] = notification.useNotification();
+	const { user, isLoaded } = useUser();
+
+	const disponibilidadesClient = new DisponibilidadesClientWrapper(
+		estadoCargado,
+		estadoDisponibilidades,
+		notificacion
+	);
+
+	if (isLoaded && !user.logged)
+	{
+		redirect('/login');
+	}
 
 	const estadoTelefono = new State(useState(false));
 	const tamanioVentana = useWindowSize();
@@ -31,8 +47,16 @@ export default function agenda()
 
 	useEffect(() =>
 	{
-		estadoTelefono.setValor(tamanioVentana.width < limiteAncho ? true : false);
-	}, [tamanioVentana]);
+		if (isLoaded && user.logged)
+		{
+			disponibilidadesClient.cargar();
+		}
+	}, [isLoaded]);
+
+	useEffect(() =>
+	{
+		estadoTelefono.setValor(tamanioVentana.width < limiteAncho);
+	}, [tamanioVentana.width]);
 
 	return (
 		<ConfigProvider theme={{ token: { colorPrimary: '#D31245', borderRadius: 8, fontFamily: 'inherit' } }}>
@@ -42,24 +66,24 @@ export default function agenda()
 				<Spin spinning={estadoCargado.valor} description='Cargando disponibilidades...' size='large'>
 					<div className=' mx-auto bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden'>
 						<div className='overflow-x-auto overflow-y-auto max-h-[70vh] custom-scrollbar'>
-							<div className='columnas-container flex min-w-[250px]'>
+							<section aria-label='Calendario de agenda' className='columnas-container flex min-w-[250px]'>
 								<ColumnaHorarios />
 
 								<GrillaDias
-									estadoCarga={estadoCargado}
+									disponibilidadesClient={disponibilidadesClient}
 									estadoDisponibilidades={estadoDisponibilidades}
 									estadoNuevaDisponibilidad={estadoNuevaDisponibilidad}
 									setEstadoModal={estadoModal.setValor}
 									esTelefono={estadoTelefono.valor}
-									notificacion={notificacion}
 								>
 								</GrillaDias>
-							</div>
+							</section>
 						</div>
 					</div>
 				</Spin>
 				<ModalDisponibilidad
-					estadoCargando={estadoCargado}
+					user={user}
+					disponibilidadesClient={disponibilidadesClient}
 					estadoDisponibilidades={estadoDisponibilidades}
 					estadoModal={estadoModal}
 					notificacion={notificacion}

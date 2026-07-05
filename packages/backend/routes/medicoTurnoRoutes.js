@@ -3,8 +3,16 @@ import { turnoController } from '../config/turnoDependencies.js';
 import { validateSchema } from '../middlewares/schemaValidator.js';
 import { validateId } from '../middlewares/validateId.js';
 import { cancelarTurnoSchema } from '../zod-schemas/turnosSchemas/cancelarTurnoMedicoSchema.js';
+import { turnoPatchSchema } from '../zod-schemas/turnosSchemas/turnoPatchSchema.js';
 
 const router = Router({ mergeParams: true });
+
+router.route('/')
+	.get(turnoController.getTurnosMedico);
+
+router.route('/:idTurno')
+	.get(turnoController.getTurnoMedico)
+	.patch(validateId('idTurno'), validateSchema(turnoPatchSchema), turnoController.updateTurnoMedico);
 
 /**
  * @swagger
@@ -51,7 +59,6 @@ const router = Router({ mergeParams: true });
  *         description: Conflicto, el turno ya se encuentra cancelado
  */
 router.route('/:idTurno/cancelar').patch(
-	validateId('id'),
 	validateId('idTurno'),
 	validateSchema(cancelarTurnoSchema),
 	turnoController.cancelarTurnoMedico

@@ -8,21 +8,33 @@ interface Props
 	text: string;
 	icono?: ReactNode;
 	className?: string;
-	type?: 'button' | 'submit' | 'reset';
+	bgColor?: string;
+	textColor?: string;
+	type?: 'button' | 'submit' | 'reset' | undefined;
 	disabled?: boolean;
-	icono?: ReactNode;
 }
 
-export default function Button({ text, onClick, className = '', type = 'button', disabled = false, icono }: Props)
+export default function Button(
+	{
+		text,
+		onClick,
+		className = '',
+		type = 'button',
+		disabled = false,
+		icono,
+		bgColor = 'bg-swiss',
+		textColor = 'text-white'
+	}: Props
+)
 {
 	return (
 		<button
 			type={type}
 			onClick={onClick}
 			disabled={disabled}
-			className={`bg-swiss text-white font-bold py-2 px-4 rounded-md transition 
+			className={`${bgColor} ${textColor} font-bold py-2 px-4 rounded-md transition 
                 ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90 hover:cursor-pointer'} 
-                ${className}`}
+                ${className}`.trim()}
 		>
 			{icono}
 			{text}

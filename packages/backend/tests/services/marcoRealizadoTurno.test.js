@@ -23,32 +23,10 @@ describe('Marcar turno como realizado - Service', () =>
 
 			const service = new TurnoService({ turnoRepository: mockTurnoRepository, pacienteRepository: null });
 
-			const result = await service.marcarRealizadoTurno('507f1f77bcf86cd799439011', '507f1f77bcf86cd799439012', null);
+			const result = await service.marcarRealizadoTurno('507f1f77bcf86cd799439011', '507f1f77bcf86cd799439012');
 
 			expect(result.reason).toBe('NOT_FOUND');
-			expect(result.message).toBe(`El turno con id 507f1f77bcf86cd799439012 no fue encontrado.`);
-		});
-
-		test('Debería retornar NOT_FOUND si el paciente no tiene asignado ese turno', async () =>
-		{
-			const turno = new Turno({
-				medico: Object.create(Medico.prototype),
-				fechaHora: new Date(),
-				sede: 'mock'
-			});
-
-			const mockTurnoRepository = {
-				getTurno: jest.fn()
-			};
-
-			mockTurnoRepository.getTurno.mockResolvedValue(turno);
-
-			const service = new TurnoService({ turnoRepository: mockTurnoRepository, pacienteRepository: null });
-
-			const result = await service.marcarRealizadoTurno('507f1f77bcf86cd799439012', turno.id, null);
-
-			expect(result.reason).toBe('NOT_FOUND');
-			expect(result.message).toBe(`El turno con id ${turno.id} no fue encontrado.`);
+			expect(result.message).toBe(`El turno con id 507f1f77bcf86cd799439011 no fue encontrado.`);
 		});
 
 		test('Debería retornar NOT_FOUND si el medico no tiene asignado ese turno', async () =>
@@ -104,7 +82,7 @@ describe('Marcar turno como realizado - Service', () =>
 				usuarioRepository: mockUserRepository
 			});
 
-			const result = await service.marcarRealizadoTurno(paciente.id, turno.id, '6a0134bf23zedb5191bdd417');
+			const result = await service.marcarRealizadoTurno(turno.id, '6a0134bf23zedb5191bdd417');
 
 			expect(result.reason).toBe('NOT_FOUND');
 			expect(result.message).toBe(`El turno con id ${turno.id} no fue encontrado.`);
@@ -157,6 +135,7 @@ describe('Marcar turno como realizado - Service', () =>
 			};
 
 			turno.paciente = paciente;
+			turno.estado = EstadoTurno.CONFIRMADO;
 
 			mockTurnoRepository.getTurno.mockResolvedValue(turno);
 			mockTurnoRepository.guardarTurno.mockResolvedValue(turno);
@@ -166,7 +145,7 @@ describe('Marcar turno como realizado - Service', () =>
 				notificacionRepository: mockNotificacionRepository
 			});
 
-			const result = await service.marcarRealizadoTurno(paciente.id, turno.id, medico.id);
+			const result = await service.marcarRealizadoTurno(turno.id, medico.id);
 
 			expect(result.success).toBe(true);
 			expect(result.data.estado).toBe(EstadoTurno.REALIZADO);

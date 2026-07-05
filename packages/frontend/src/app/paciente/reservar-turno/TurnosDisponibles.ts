@@ -1,9 +1,10 @@
-import { Turno } from '@/app/types/Turno';
+import { Turno } from '@/utils/types/Turno';
 export const TurnosDisponibles: Turno[] = [
 	{
 		id: 'turno01',
 		fechaHora: '2026-10-26T09:00:00Z', // 9:00 AM
 		estado: 'disponible',
+		costoBase: 10000,
 		costo: 10000,
 		nivelCobertura: 'total',
 		propuestasFecha: [],
@@ -47,7 +48,7 @@ export const TurnosDisponibles: Turno[] = [
 		especialidad: null as any,
 
 		// --- HISTORIAL (Solo tiene la creación del turno libre) ---
-		historialEstado: [
+		historialEstados: [
 			{
 				fechaHoraIngreso: '2026-10-01T08:00:00Z',
 				estado: 'disponible',
@@ -61,6 +62,7 @@ export const TurnosDisponibles: Turno[] = [
 		id: 'turno02',
 		fechaHora: '2026-10-26T09:30:00Z', // 9:30 AM (El siguiente turno del Dr. Bob)
 		estado: 'disponible',
+		costoBase: 10000,
 		costo: 10000,
 		nivelCobertura: 'parcial',
 		medico: {
@@ -89,7 +91,7 @@ export const TurnosDisponibles: Turno[] = [
 			costo: 10000
 		},
 		especialidad: null as any,
-		historialEstado: [
+		historialEstados: [
 			{
 				fechaHoraIngreso: '2026-10-01T08:00:00Z',
 				estado: 'disponible',
@@ -104,8 +106,9 @@ export const TurnosDisponibles: Turno[] = [
 		id: 'turno03',
 		fechaHora: '2026-10-27T14:00:00Z', // 2:00 PM (Otro día, otro médico)
 		estado: 'disponible',
+		costoBase: 15000,
 		costo: 15000,
-		nivelCobertura: 'noCubierta',
+		nivelCobertura: 'no_cubierta',
 		medico: {
 			id: 'med-002',
 			matricula: 'MN-54321',
@@ -126,7 +129,7 @@ export const TurnosDisponibles: Turno[] = [
 		sede: { id: 'sede-2', nombre: 'Centro Médico Central', direccion: 'Av. Corrientes 456' },
 		practica: { id: 'prac-2', codigo: 'CAR-01', nombre: 'Consulta Cardiológica', duracionTurnoEnMins: 45, costo: 15000 },
 		especialidad: null as any,
-		historialEstado: [
+		historialEstados: [
 			{
 				fechaHoraIngreso: '2026-10-01T08:00:00Z',
 				estado: 'disponible',

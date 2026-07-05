@@ -1,3 +1,6 @@
+import { Especialidad } from '../prestaciones/Especialidad.js';
+import { Practica } from '../prestaciones/Practica.js';
+import { Agenda } from '../turnos/Agenda.js';
 import { DisponibilidadHoraria } from '../turnos/DisponibilidadHoraria.js';
 
 export class Medico
@@ -63,6 +66,11 @@ export class Medico
 		this.disponibilidades = this.disponibilidades.filter((_, i) => !disponibilidadesABorrar.includes(i));
 	}
 	*/
+
+	obtenerNuevasDisponibilidades()
+	{
+		return this.disponibilidades.filter(d => d.usado === false) || [];
+	}
 
 	agregarDisponibilidad(disponibilidad)
 	{
@@ -162,5 +170,21 @@ export class Medico
 	tieneNuevasDisponibilidades = () =>
 	{
 		return this.disponibilidades.find(d => d.usado == false) != undefined;
+	};
+
+	obtenerServicios = () =>
+	{
+		return [
+			...this.especialidades.map(e => (
+				{
+					tipo: 'especialidad',
+					...e
+				}
+			)),
+			...this.practicas.map(p => ({
+				tipo: 'practica',
+				...p
+			}))
+		];
 	};
 }

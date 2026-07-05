@@ -2,8 +2,7 @@ import { useUser } from '@/custom-hooks/useUser';
 import { mockMedicoData } from '@/mock/medicoMockData';
 import { medicosService } from '@/services/medicos.service';
 import { servicesService } from '@/services/services.service';
-import { Medico } from '@/utils/Medico';
-import { useRouter } from 'next/navigation';
+import { Medico } from '@/utils/types/Medico';
 import { useCallback, useEffect, useState } from 'react';
 import { ServiceData } from './useServiceForm';
 
@@ -13,11 +12,10 @@ export const useServiciosMedico = () =>
 	const [medico, setMedico] = useState<Medico | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState<boolean>(true);
-	const router = useRouter();
 
 	const fetchMedico = useCallback(async () =>
 	{
-		if (!user.logged || !user.id) return;
+		if (!user.logged || !user.rolId) return;
 
 		setLoading(true);
 		setError(null);
@@ -35,7 +33,7 @@ export const useServiciosMedico = () =>
 				return;
 			}
 
-			const responseData = await medicosService.getById(user.id);
+			const responseData = await medicosService.getById(user.rolId);
 			if (!responseData.success)
 			{
 				setError(responseData.reason || 'Error al obtener datos del médico');
@@ -54,7 +52,7 @@ export const useServiciosMedico = () =>
 				setLoading(false);
 			}
 		}
-	}, [user.id, user.logged, user.username]);
+	}, [user.rolId, user.logged, user.username]);
 
 	useEffect(() =>
 	{
@@ -62,18 +60,13 @@ export const useServiciosMedico = () =>
 		{
 			if (!user.logged)
 			{
+				// eslint-disable-next-line react-hooks/set-state-in-effect
 				setLoading(false);
 				return;
 			}
 			fetchMedico();
 		}
 	}, [isLoaded, user.logged, fetchMedico]);
-
-	useEffect(() =>
-	{
-		if (isLoaded && !user.logged)
-			router.push('/login');
-	}, [isLoaded, user.logged, router]);
 
 	const addService = async (data: ServiceData) =>
 	{
@@ -91,7 +84,7 @@ export const useServiciosMedico = () =>
 
 		try
 		{
-			await servicesService.addService(user.id!, data);
+			await servicesService.addService(data);
 			await fetchMedico();
 			return { success: true };
 		} catch (err)
@@ -118,7 +111,7 @@ export const useServiciosMedico = () =>
 
 		try
 		{
-			await servicesService.deleteService(user.id!, serviceId, tipo);
+			await servicesService.deleteService(serviceId, tipo);
 			await fetchMedico();
 			return { success: true };
 		} catch (err: unknown)

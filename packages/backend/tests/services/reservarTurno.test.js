@@ -95,7 +95,8 @@ describe('El paciente quiere reservar un turno', () =>
 			id: idValido,
 			usuario: { nombreUsuario: 'Juan Perez' },
 			plan: {
-				calcularCostoFinal: jest.fn().mockReturnValue(100)
+				calcularCostoFinal: jest.fn().mockReturnValue(100),
+				obtenerCobertura: jest.fn().mockReturnValue(100)
 			}
 		};
 		const mockPacienteRepository = {
@@ -108,7 +109,8 @@ describe('El paciente quiere reservar un turno', () =>
 
 		const mockTurnoRepository = {
 			getTurno: jest.fn().mockResolvedValue(turno),
-			guardarTurno: jest.fn().mockResolvedValue({ ...turno, id: idValido })
+			guardarTurno: jest.fn().mockResolvedValue({ ...turno, id: idValido }),
+			obtenerPorPaciente: jest.fn().mockResolvedValue([])
 		};
 
 		const turnoServices = new TurnoService({
@@ -280,19 +282,28 @@ describe('EL paciente quiere consultar por el historial de un turno', () =>
 			plan: Object.create(Plan.prototype)
 		});
 
+		paciente.plan.obtenerCobertura = jest.fn().mockReturnValue(100);
+
 		turno.actualizarEstado(EstadoTurno.RESERVADO, idValido, 'Reserva de prueba');
 
 		const mockTurnoRepository = {
 			getTurno: jest.fn().mockResolvedValue(turno)
 		};
 
-		const turnoServices = new TurnoService({ turnoRepository: mockTurnoRepository });
+		const mockPacienteRepository = {
+			getById: jest.fn().mockResolvedValue(paciente)
+		};
+
+		const turnoServices = new TurnoService({
+			turnoRepository: mockTurnoRepository,
+			pacienteRepository: mockPacienteRepository
+		});
 
 		const resultado = await turnoServices.consultarElTurno(turno.paciente, turno.id);
 
 		expect(resultado.success).toBe(true);
-		expect(resultado.data).toHaveLength(2);
-		expect(resultado.data[0].estado).toBe(EstadoTurno.DISPONIBLE);
-		expect(resultado.data[1].estado).toBe(EstadoTurno.RESERVADO);
+		expect(resultado.data.historialEstados).toHaveLength(2);
+		expect(resultado.data.historialEstados[0].estado).toBe(EstadoTurno.DISPONIBLE);
+		expect(resultado.data.historialEstados[1].estado).toBe(EstadoTurno.RESERVADO);
 	});
 });

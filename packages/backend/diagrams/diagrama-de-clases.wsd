@@ -40,6 +40,7 @@ CambioEstadoTurno --> Usuario
 class Turno
 {
 	- id : String
+	- disponibilidad : DisponibilidadHoraria
 	- medico : Medico
 	- paciente : Paciente
 	- fechaHora : Date
@@ -50,12 +51,13 @@ class Turno
 	- costo : number 
 	+ actualizarEstado(nuevoEstado : EstadoTurno, quien : Usuario, motivo : String) : void
 }
+
 Turno .. FactoryNotifiacion
 Turno --> Medico
 Turno --> Paciente
 Turno --> Sede
 Turno -->"*" CambioEstadoTurno
-
+Turno -->  DisponibilidadHoraria
 
 class Agenda
 {

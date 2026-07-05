@@ -1,8 +1,10 @@
 import express from 'express';
+import { authorizationValidator } from '../middlewares/authorizationValidator.js';
 import disponibilidadRoute from './DisponibilidadRoutes.js';
 import medicosRouter from './medicosRoutes.js';
 import medicoTurnoRouter from './medicoTurnoRoutes.js';
 import notificacionRouter from './notificacionRoutes.js';
+import obraSocialRouter from './obraSocialRoutes.js';
 import pacientesRouter from './pacientesRoutes.js';
 import sedeRouter from './SedesRoutes.js';
 import serviceRouter from './servicesRoutes.js';
@@ -16,20 +18,22 @@ router.use('/api/medicos', medicosRouter);
 
 router.use('/api/pacientes', pacientesRouter);
 
-router.use('/api/medicos/:id/services', serviceRouter);
+router.use('/api/medicos/me/services', authorizationValidator, serviceRouter);
 
-router.use('/api/usuarios/:id/notificaciones', usuarioNotificacionRouter);
+router.use('/api/usuarios/me/notificaciones', authorizationValidator, usuarioNotificacionRouter);
 
 router.use('/api/notificaciones', notificacionRouter);
 
-router.use('/api/medicos/:id/disponibilidades', disponibilidadRoute);
+router.use('/api/medicos/me/disponibilidades', authorizationValidator, disponibilidadRoute);
 
-router.use('/api/medicos/:id/sedes', sedeRouter);
+router.use('/api/sedes', sedeRouter);
 
-router.use('/api/pacientes/:id/turnos', turnoRouter);
+router.use('/api/pacientes/me/turnos', authorizationValidator, turnoRouter);
 
-router.use('/api/medicos/:id/turnos', medicoTurnoRouter);
+router.use('/api/medicos/me/turnos', authorizationValidator, medicoTurnoRouter);
 
 router.use('/api/usuarios', usersRouter);
+
+router.use('/api/obras-sociales', obraSocialRouter);
 
 export default router;

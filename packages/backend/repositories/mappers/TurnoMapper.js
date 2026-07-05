@@ -36,7 +36,8 @@ export class TurnoMapper
 		const turno = new Turno({
 			medico: medicoInstanciado,
 			fechaHora: documentoMongo.fechaHora,
-			sede: documentoMongo.sede
+			sede: documentoMongo.sede,
+			disponibilidadHoraria: documentoMongo.disponibilidadHoraria
 		});
 		turno.id = documentoMongo._id?.toString() || documentoMongo._id;
 		turno.medico = medicoInstanciado || null;
@@ -44,11 +45,13 @@ export class TurnoMapper
 		turno.sede = SedeMapper.toDomain(documentoMongo.sede);
 		turno.practica = practicaInstanciada || null;
 		turno.especialidad = especialidadInstanciada || null;
+		turno.costoBase = (turno.practica ?? turno.especialidad)?.costoConsulta ?? null;
 		turno.estado = documentoMongo.estado || null;
 		turno.historialEstados = (documentoMongo.historialEstados || []).map(CambioEstadoTurnoMapper.toDomain(turno));
-		turno.costo = documentoMongo.costo || null;
+		turno.costo = documentoMongo.costo ?? null;
 		turno.fechaHora = documentoMongo.fechaHora || null;
 		turno.propuestasFecha = documentoMongo.propuestasFecha.map(PropuestaMapper.toDomain) || null;
+		turno.disponibilidadHoraria = documentoMongo.disponibilidadHoraria || null;
 
 		return turno;
 	}
@@ -69,7 +72,8 @@ export class TurnoMapper
 			estado: turno.estado,
 			historialEstados: turno.historialEstados.map(CambioEstadoTurnoMapper.toPersist),
 			costo: turno.costo,
-			propuestasFecha: turno.propuestasFecha.map(PropuestaMapper.toPersist)
+			propuestasFecha: turno.propuestasFecha.map(PropuestaMapper.toPersist),
+			disponibilidadHoraria: turno.disponibilidadHoraria || null
 		};
 	}
 }

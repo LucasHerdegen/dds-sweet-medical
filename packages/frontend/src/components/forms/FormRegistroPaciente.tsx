@@ -7,7 +7,7 @@ import SelectField from '../ui/SelectField';
 
 export default function FormRegistroPaciente()
 {
-	const { register, handleSubmit, errors, loading, error, success, onSubmit } = useRegistroPaciente();
+	const { register, handleSubmit, errors, loading, error, success, onSubmit, obrasSociales, planesDisponibles } = useRegistroPaciente();
 
 	return (
 		<div className='max-w-md mx-auto p-6 bg-white rounded-lg shadow-md'>
@@ -58,10 +58,7 @@ export default function FormRegistroPaciente()
 					error={errors.obraSocial?.message}
 					options={[
 						{ value: '', label: 'Selecciona una obra social' },
-						{ value: 'OSDE', label: 'OSDE' },
-						{ value: 'MEDIFE', label: 'MEDIFE' },
-						{ value: 'METROGAS', label: 'METROGAS' },
-						{ value: 'COSEMA', label: 'COSEMA' }
+						...obrasSociales.map(os => ({ value: os.id, label: os.nombre }))
 					]}
 				/>
 
@@ -70,10 +67,8 @@ export default function FormRegistroPaciente()
 					{...register('plan')}
 					error={errors.plan?.message}
 					options={[
-						{ value: '', label: 'Selecciona un plan' },
-						{ value: 'BASICO', label: 'Básico' },
-						{ value: 'STANDARD', label: 'Estándar' },
-						{ value: 'PREMIUM', label: 'Premium' }
+						{ value: '', label: planesDisponibles.length > 0 ? 'Selecciona un plan' : 'Primero seleccioná una obra social' },
+						...planesDisponibles.map(p => ({ value: p.id, label: p.nombre }))
 					]}
 				/>
 

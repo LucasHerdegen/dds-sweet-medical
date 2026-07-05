@@ -1,4 +1,4 @@
-import { Notificacion } from '@/app/types/notificacion';
+import { Notificacion } from '@/utils/types/notificacion';
 
 const DESTINATARIO_PACIENTE = {
 	id: '66461a2b8f1a2c3d4e5f6011',

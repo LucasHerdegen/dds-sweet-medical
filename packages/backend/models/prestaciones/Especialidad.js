@@ -15,7 +15,7 @@ export class Especialidad
 	duracionEnMins;
 
 	/** @type {number} */
-	costo;
+	costoConsulta;
 
 	/**
 	 * @param {string} nombre
@@ -28,7 +28,7 @@ export class Especialidad
 
 		this.nombre = nombre;
 		this.duracionEnMins = duracionEnMins;
-		this.costo = costoConsulta;
+		this.costoConsulta = costoConsulta;
 	}
 
 	validate(nombre, duracionEnMins, costoConsulta)

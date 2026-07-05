@@ -1,8 +1,12 @@
 import { medicosService } from '@/services/medicos.service';
+import { obtenerSedes } from '@/services/sedes.service';
+import { Sede } from '@/utils/types/Sede';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import z from 'zod';
+import { useUser } from './useUser';
 
 const especialidadSchema = z.object({
 	nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres'),
@@ -34,6 +38,27 @@ export function useRegistroMedico()
 	const [loading, setIsLoading] = useState<boolean>(false);
 	const [error, setError] = useState<string | null>(null);
 	const [success, setSuccess] = useState<boolean>(false);
+	const [sedesList, setSedesList] = useState<Sede[]>([]);
+	const router = useRouter();
+	const { user, isLoaded } = useUser();
+
+	useEffect(() =>
+	{
+		if (isLoaded && user.logged)
+			router.push('/dashboard');
+	}, [isLoaded, user.logged, router]);
+
+	useEffect(() => {
+		const fetchSedes = async () => {
+			try {
+				const sedes = await obtenerSedes();
+				setSedesList(sedes);
+			} catch (error) {
+				console.error('Error al obtener sedes:', error);
+			}
+		};
+		fetchSedes();
+	}, []);
 
 	const {
 		register,
@@ -72,11 +97,15 @@ export function useRegistroMedico()
 			setSuccess(true);
 			reset();
 			console.log('Médico registrado exitosamente:', responseData);
+			setTimeout(() =>
+			{
+				router.push('/login');
+			}, 2500);
 		} catch (err)
 		{
 			console.error(err);
-			const backendReason = (err as { response?: { data?: { reason?: string; }; }; })?.response?.data?.reason;
-			setError(backendReason ? `Error: ${backendReason}` : 'Error al registrar el médico');
+			const backendMessage = (err as { response?: { data?: { message?: string; }; }; })?.response?.data?.message;
+			setError(backendMessage ? `Error: ${backendMessage}` : 'Error al registrar el médico');
 		} finally
 		{
 			setIsLoading(false);
@@ -92,6 +121,7 @@ export function useRegistroMedico()
 		success,
 		onSubmit,
 		especialidadesArray,
-		practicasArray
+		practicasArray,
+		sedesList
 	};
 }

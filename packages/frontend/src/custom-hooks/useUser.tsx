@@ -1,7 +1,7 @@
 'use client';
 
-import { defaultUser, Rol, User } from '@/utils/User';
-import { UserContext } from '@/utils/UserContext';
+import { UserContext } from '@/context/UserContext';
+import { defaultUser, Rol, User } from '@/utils/types/User';
 import { useContext, useEffect, useState } from 'react';
 
 export const useUserLogic = () =>
@@ -26,9 +26,9 @@ export const useUserLogic = () =>
 		setIsLoaded(true);
 	}, []);
 
-	const login = (rol: Rol, username: string, id: string) =>
+	const login = (rol: Rol, username: string, id: string, rolId: string) =>
 	{
-		const updatedUser: User = { ...user, logged: true, rol, username, id };
+		const updatedUser: User = { ...user, logged: true, rol, username, id, rolId };
 		setUser(updatedUser);
 		localStorage.setItem('user', JSON.stringify(updatedUser));
 	};

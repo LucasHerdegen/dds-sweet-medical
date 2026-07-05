@@ -6,6 +6,8 @@ interface PopupButton
 	text: string;
 	onClick: () => void;
 	className?: string;
+	bgColor?: string;
+	textColor?: string;
 }
 
 interface PopupProps
@@ -39,7 +41,9 @@ export default function Popup({ isOpen, title, description, icon, buttons }: Pop
 								key={idx}
 								text={btn.text}
 								onClick={btn.onClick}
-								className={`flex-1 ${btn.className || 'bg-swiss hover:bg-swiss/90'}`}
+								bgColor={btn.bgColor}
+								textColor={btn.textColor}
+								className={`flex-1 ${btn.className || ''}`}
 							/>
 						))}
 					</div>

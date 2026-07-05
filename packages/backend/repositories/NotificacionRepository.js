@@ -23,14 +23,33 @@ export class NotificacionRepository
 	 * @returns {Promise<Notificacion[] | null>}
 	 */
 
-	getByUserId = async (id, leida, page, limit, sort = 'desc') =>
+	getByUserId = async (id, leida, page, limit, sort = 'desc', search = '') =>
 	{
 		const skip = (page - 1) * limit;
-
 		const order = sort === 'asc' ? 1 : -1;
-
 		const queryObj = { destinatario: id };
 		if (leida !== undefined) queryObj.leida = leida;
+
+		if (search && search.trim() !== '')
+		{
+			const regexSearch = { $regex: search.trim(), $options: 'i' };
+
+			try
+			{
+				const UsuarioModel = mongoose.model('Usuario');
+				const usuariosCoincidentes = await UsuarioModel.find({ nombreUsuario: regexSearch }).select('_id').lean();
+				const usuariosIds = usuariosCoincidentes.map(u => u._id);
+
+				queryObj.$or = [
+					{ mensaje: regexSearch },
+					{ remitente: { $in: usuariosIds } }
+				];
+			} catch (error)
+			{
+				console.error('Error al buscar usuarios para el filtro:', error);
+				queryObj.mensaje = regexSearch;
+			}
+		}
 
 		const notificacionesMongo = await this.notificacionModel.find(queryObj)
 			.populate('remitente', 'nombreUsuario')

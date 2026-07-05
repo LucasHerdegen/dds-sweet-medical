@@ -1,25 +1,27 @@
 'use client';
 
+import { useCarrito } from '@/custom-hooks/useCarrito';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useState } from 'react';
 import { useUser } from './useUser';
 
 export function useDashboard()
 {
 	const { user, logout, isLoaded } = useUser();
 	const router = useRouter();
+	const [isLogoutPopupOpen, setIsLogoutPopupOpen] = useState(false);
+	const { cleanCarrito } = useCarrito();
 
-	useEffect(() =>
-	{
-		if (isLoaded && !user.logged)
-			router.push('/login');
-	}, [isLoaded, user.logged, router]);
+	const handleLogoutClick = () => setIsLogoutPopupOpen(true);
+	const handleLogoutCancel = () => setIsLogoutPopupOpen(false);
 
-	const handleLogout = () =>
+	const confirmLogout = () =>
 	{
+		cleanCarrito();
 		logout();
+		setIsLogoutPopupOpen(false);
 		router.push('/login');
 	};
 
-	return { user, isLoaded, handleLogout };
+	return { user, isLoaded, handleLogoutClick, handleLogoutCancel, confirmLogout, isLogoutPopupOpen };
 }

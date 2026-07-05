@@ -9,15 +9,21 @@ export class NotificacionService
 		this.notificacionRepository = notificacionRepository;
 	}
 
-	getNotifications = async (userId, leida, page = 1, limit = 10, sort = 'desc') =>
+	getNotifications = async (userId, leida, page = 1, limit = 10, sort = 'desc', search = '') =>
 	{
-		const resultado = await this.notificacionRepository.getByUserId(userId, leida, page, limit, sort);
+		const resultado = await this.notificacionRepository.getByUserId(userId, leida, page, limit, sort, search);
 
-		if (!resultado || resultado.notificaciones.length === 0)
+		if (!resultado)
 			return {
-				success: false,
-				reason: 'NOT_FOUND',
-				message: `No se encontraron notificaciones para el usuario con id ${userId}`
+				success: true,
+				data: [],
+				paginacion: {
+					totalItems: 0,
+					totalPaginas: 0,
+					paginaActual: page,
+					limitePorPagina: limit,
+					totalNoLeidas: 0
+				}
 			};
 
 		const totalPaginas = Math.ceil(resultado.totalNotificaciones / limit);

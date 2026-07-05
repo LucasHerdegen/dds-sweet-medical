@@ -1,4 +1,5 @@
 import { success } from 'zod';
+import { NivelCobertura } from '../models/coberturas/NivelCobertura.js';
 import { Plan } from '../models/coberturas/Plan.js';
 import { FactoryNotificacion } from '../models/notificaciones/FactoryNotificacion.js';
 import { TraductorFacade } from '../models/notificaciones/TraductorFacade.js';
@@ -8,14 +9,19 @@ import { PropuestaFechaTurno } from '../models/turnos/PropuestaFechaTurno.js';
 import { Turno } from '../models/turnos/Turno.js';
 import { Paciente } from '../models/usuarios/Paciente.js';
 import { Notificacion } from '../mongoose-schemas/notificaciones/notificacionSchema.js';
+import { EspecialidadRepository } from '../repositories/EspecialidadRepository.js';
+import { MedicoRepository } from '../repositories/MedicoRepository.js';
 import { NotificacionRepository } from '../repositories/NotificacionRepository.js';
 import { PacienteRepository } from '../repositories/PacienteRepository.js';
+import { PracticaRepository } from '../repositories/PracticaRepository.js';
+import { SedeRepository } from '../repositories/SedeRepository.js';
 import { TurnoRepository } from '../repositories/TurnoRepository.js';
 import { UsuarioRepository } from '../repositories/UsuarioRepository.js';
-import { SedeRepository } from '../repositories/SedeRepository.js';
-import { EspecialidadRepository } from '../repositories/EspecialidadRepository.js';
-import { PracticaRepository } from '../repositories/PracticaRepository.js';
-import { MedicoRepository } from '../repositories/MedicoRepository.js';
+
+const maquinaEstados = {
+	[EstadoTurno.RESERVADO]: [EstadoTurno.CONFIRMADO],
+	[EstadoTurno.CONFIRMADO]: [EstadoTurno.REALIZADO]
+};
 
 export class TurnoService
 {
@@ -42,29 +48,28 @@ export class TurnoService
 		this.medicoRepository = medicoRepository;
 	}
 
-	crearCambioFecha = async (pacienteId, turnoId, datosCambio) =>
+	crearCambioFecha = async (pacienteId, turnoId, datosCambio, user) =>
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
 
 		const estadoAnterior = turno?.estado;
 
-		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
+		if (
+			!turno || (turno.paciente?.id !== pacienteId && user.rol == 'PACIENTE')
+			|| (turno.medico?.id !== pacienteId && user.rol == 'MEDICO')
+		)
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
-		const proupuestoPor = await this.usuarioRepository.getUser(datosCambio.usuario);
+		const propuestoPor = await this.usuarioRepository.getUser(user.id);
 
-		if (!proupuestoPor)
-			return {
-				success: false,
-				reason: 'NOT_FOUND',
-				message: `El usuario con id ${datosCambio.usuario} no fue encontrado.`
-			};
+		if (!propuestoPor)
+			return { success: false, reason: 'NOT_FOUND', message: `El usuario con id ${user.id} no fue encontrado.` };
 
-		const confirmador = proupuestoPor.id == turno.medico.usuario.id
+		const confirmador = propuestoPor.id == turno.medico.usuario.id
 			? turno.paciente.usuario
 			: turno.medico.usuario;
 
-		const cambioFecha = new PropuestaFechaTurno(datosCambio.fechaPropuesta, proupuestoPor, confirmador);
+		const cambioFecha = new PropuestaFechaTurno(datosCambio.fechaPropuesta, propuestoPor, confirmador);
 
 		if (!turno.proponerFechaModificacion(cambioFecha))
 			return {
@@ -74,18 +79,21 @@ export class TurnoService
 			};
 
 		if (estadoAnterior != turno.estado)
-			await this.createAndSaveNotificacion(turno, confirmador, proupuestoPor);
+			await this.createAndSaveNotificacion(turno, confirmador, propuestoPor);
 
 		const data = await this.turnoRepository.guardarTurno(turno);
 
 		return { success: true, data };
 	};
 
-	modificarCambioFecha = async (pacienteId, turnoId, propuestaId, datosCambio) =>
+	modificarCambioFecha = async (pacienteId, turnoId, propuestaId, datosCambio, user) =>
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
 
-		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
+		if (
+			!turno || (turno.paciente?.id !== pacienteId && user.rol == 'PACIENTE')
+			|| (turno.medico?.id !== pacienteId && user.rol == 'MEDICO')
+		)
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
 		const propuesta = turno.modificarPropuestaModificacion(propuestaId, datosCambio.aceptado);
@@ -101,12 +109,15 @@ export class TurnoService
 		return { success: true, data };
 	};
 
-	eliminarPropuestaFecha = async (pacienteId, turnoId, propuestaId) =>
+	eliminarPropuestaFecha = async (pacienteId, turnoId, propuestaId, user) =>
 	{
 		const turno = await this.turnoRepository.getTurno(turnoId);
 		const estadoAnterior = turno?.estado;
 
-		if (!turno || !this.validarTurnoPertenecePaciente(turno, pacienteId))
+		if (
+			!turno || (turno.paciente?.id !== pacienteId && user.rol == 'PACIENTE')
+			|| (turno.medico?.id !== pacienteId && user.rol == 'MEDICO')
+		)
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
 
 		const propuestaEliminada = turno.eliminarPropuestaModificacion(propuestaId);
@@ -122,15 +133,49 @@ export class TurnoService
 		return { success: true, data };
 	};
 
-	marcarRealizadoTurno = async (pacienteId, turnoId, medicoId) =>
+	updateTurno = async (turnoId, medicoId, body) =>
+	{
+		const turnoExistente = await this.turnoRepository.getTurno(turnoId);
+
+		if (!turnoExistente || turnoExistente.medico.id !== medicoId)
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
+
+		if (!maquinaEstados[turnoExistente.estado]?.includes(body.estado))
+			return {
+				success: false,
+				reason: 'CONFLICT',
+				message: `Un turno con estado ${turnoExistente.estado} no se puede marcar como ${body.estado}.`
+			};
+
+		let nuevoEstado = body.estado === EstadoTurno.CONFIRMADO ? EstadoTurno.CONFIRMADO : EstadoTurno.REALIZADO;
+		let mensaje = nuevoEstado === EstadoTurno.CONFIRMADO
+			? 'El turno fue confirmado con éxito'
+			: 'El turno fue realizado con éxito';
+
+		turnoExistente.actualizarEstado(nuevoEstado, turnoExistente.medico.usuario, mensaje);
+
+		const data = await this.turnoRepository.guardarTurno(turnoExistente);
+
+		await this.createAndSaveNotificacion(turnoExistente, turnoExistente.paciente.usuario, turnoExistente.medico.usuario);
+
+		return { success: true, data };
+	};
+
+	marcarRealizadoTurno = async (turnoId, medicoId) =>
 	{
 		const turnoExistente = await this.turnoRepository.getTurno(turnoId);
 
 		if (
-			!turnoExistente || !this.validarTurnoPertenecePaciente(turnoExistente, pacienteId)
-			|| turnoExistente.medico.id !== medicoId
+			!turnoExistente || turnoExistente.medico.id !== medicoId
 		)
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${turnoId} no fue encontrado.` };
+
+		if (turnoExistente.estado === EstadoTurno.CANCELADO || turnoExistente.estado === EstadoTurno.DISPONIBLE)
+			return {
+				success: false,
+				reason: 'CONFLICT',
+				message: `UN turno con estado ${turnoExistente.estado} no se puede marcar como realizado.`
+			};
 
 		turnoExistente.actualizarEstado(
 			EstadoTurno.REALIZADO,
@@ -168,22 +213,39 @@ export class TurnoService
 			return { success: false, reason: 'CONFLICT', message: `El turno con id ${turno.id} ya fue reservado` };
 		}
 
-		turno.costo = paciente.plan.calcularCostoFinal(turno);
+		const turnosPacientes = await this.turnoRepository.obtenerPorPaciente(paciente);
 
+		if (
+			turnosPacientes.filter(t => t.estado === EstadoTurno.RESERVADO || t.estado === EstadoTurno.CONFIRMADO).some(t =>
+				t.fechaHora.getTime() == turno.fechaHora.getTime()
+			)
+		)
+			return {
+				success: false,
+				reason: 'CONFLICT',
+				message: `Ya tenés turnos reservados para esa misma fecha y hora.`
+			};
+
+		this.aplicarCobertura(turno, paciente);
+
+		turno.paciente = paciente;
 		turno.actualizarEstado(EstadoTurno.RESERVADO, paciente.usuario, 'Reserva confirmada');
 
 		await this.turnoRepository.guardarTurno(turno);
 
-		await this.createAndSaveNotificacion(turno, turno.paciente, turno.medico);
+		await this.createAndSaveNotificacion(turno, turno.medico, turno.paciente);
 
 		return { success: true, data: turno };
 	}
 
 	async cancelarElTurno(idTurno, idPaciente, motivo)
 	{
-		const turno = await this.turnoRepository.getTurno(idTurno);
-
 		const paciente = await this.pacienteRepository.getById(idPaciente);
+
+		if (!paciente)
+			return { success: false, reason: 'NOT_FOUND', message: `El paciente con id ${idPaciente} no fue encontrado` };
+
+		const turno = await this.turnoRepository.getTurno(idTurno);
 
 		if (!turno || !this.validarTurnoPertenecePaciente(turno, paciente.id))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
@@ -220,10 +282,19 @@ export class TurnoService
 	{
 		const turno = await this.turnoRepository.getTurno(idTurno);
 
-		if (!turno || !this.validarTurnoPertenecePaciente(turno, idPaciente))
+		if (!turno)
+		{
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
+		}
+
+		if (turno.estado !== EstadoTurno.DISPONIBLE && !this.validarTurnoPertenecePaciente(turno, idPaciente))
 			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
 
-		return { success: true, data: turno.historialEstados };
+		const paciente = await this.pacienteRepository.getById(idPaciente);
+
+		this.aplicarCobertura(turno, paciente);
+
+		return { success: true, data: turno };
 	}
 
 	async obtenerTodos(filtros = {})
@@ -233,21 +304,31 @@ export class TurnoService
 		return { success: true, data: turnos };
 	}
 
-	async obtenerPorCriterio({ numeroDePagina = 1, cantidadPorPagina = 10, criterio, pacienteId })
+	async obtenerCriterios()
+	{
+		const criterios = await this.turnoRepository.getCriterios();
+
+		return { success: true, data: criterios };
+	}
+
+	async obtenerPorCriterio({ numeroDePagina = 1, cantidadPorPagina = 10, criterios, pacienteId, sortBy })
 	{
 		this.validarPaginacion(numeroDePagina, cantidadPorPagina);
 
 		const { turnos, totalTurnos } = await this.turnoRepository.obtenerPorCriterio(
-			criterio,
+			criterios,
 			numeroDePagina,
 			cantidadPorPagina,
-			pacienteId
+			sortBy
 		);
 		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
 		if (totalTurnos == 0)
 		{
-			this.throwError(`No se han encontrado turnos para el criterio ${criterio}`, 404);
+			this.throwError(`No se han encontrado turnos para los criterios especificados`, 404);
 		}
+
+		const paciente = await this.pacienteRepository.getById(pacienteId);
+		turnos.forEach(turno => this.aplicarCobertura(turno, paciente));
 		return {
 			turnos,
 			numeroDePagina,
@@ -273,8 +354,7 @@ export class TurnoService
 			inicio,
 			fin,
 			numeroDePagina,
-			cantidadPorPagina,
-			pacienteId
+			cantidadPorPagina
 		);
 
 		const totalPaginas = totalTurnos === 0 ? 0 : Math.ceil(totalTurnos / cantidadPorPagina);
@@ -283,6 +363,9 @@ export class TurnoService
 		{
 			this.throwError(`No se han encontrado turnos en el rango de fechas ${inicio} a ${fin}.`, 404);
 		}
+
+		const paciente = await this.pacienteRepository.getById(pacienteId);
+		turnos.forEach(turno => this.aplicarCobertura(turno, paciente));
 
 		return {
 			turnos,
@@ -295,7 +378,7 @@ export class TurnoService
 
 	async crearTurno(datosTurno)
 	{
-		this.validarDatosTurno(datosTurno); 
+		this.validarDatosTurno(datosTurno);
 
 		const medico = await this.medicoRepository.getById(datosTurno.medico);
 		const sede = await this.sedeRepository.getById(datosTurno.sede);
@@ -421,8 +504,62 @@ export class TurnoService
 		if (!paciente)
 			return { success: false, reason: 'NOT_FOUND', message: `El paciente con id ${pacienteId} no fue encontrado` };
 
-		const data = await this.turnoRepository.obtenerPorCriterio({ paciente: paciente.id });
+		const data = await this.turnoRepository.obtenerPorPaciente(paciente);
 
 		return { success: true, data };
+	}
+
+	async getTurnosMedico(medicoId)
+	{
+		const medico = await this.medicoRepository.getById(medicoId);
+
+		if (!medico)
+			return { success: false, reason: 'NOT_FOUND', message: `El medico con id ${medicoId} no fue encontrado` };
+
+		const data = await this.turnoRepository.obtenerPorMedico(medico);
+
+		return { success: true, data };
+	}
+
+	async consultarTurnoMedico(idMedico, idTurno)
+	{
+		const turno = await this.turnoRepository.getTurno(idTurno);
+
+		if (!turno)
+		{
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
+		}
+
+		if (turno.medico.id !== idMedico)
+			return { success: false, reason: 'NOT_FOUND', message: `El turno con id ${idTurno} no fue encontrado` };
+
+		return { success: true, data: turno };
+	}
+
+	calcularCosto(nivelCobertura, costoBase)
+	{
+		let costoFinal;
+		switch (nivelCobertura)
+		{
+			case NivelCobertura.TOTAL:
+				costoFinal = 0;
+				break;
+			case NivelCobertura.PARCIAL:
+				costoFinal = costoBase * 0.5;
+				break;
+			case NivelCobertura.NO_CUBIERTA:
+				costoFinal = costoBase;
+				break;
+		}
+
+		return costoFinal;
+	}
+
+	aplicarCobertura(turno, paciente)
+	{
+		const servicio = turno.practica ?? turno.especialidad;
+		const nivelCobertura = paciente.plan.obtenerCobertura(servicio);
+		turno.nivelCobertura = nivelCobertura;
+		turno.costo = this.calcularCosto(nivelCobertura, turno.costoBase);
 	}
 }

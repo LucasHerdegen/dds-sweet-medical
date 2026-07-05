@@ -21,7 +21,9 @@ export class FactoryNotificacion
 
 	crearSegunEstadoTurno(turno, destinatario, remitente)
 	{
-		const esParaPaciente = destinatario instanceof Paciente;
+		const idDestinatario = destinatario.usuario ? destinatario.usuario.id : destinatario.id;
+
+		const esParaPaciente = turno.paciente && (turno.paciente.usuario.id.toString() === idDestinatario.toString());
 		const generador = esParaPaciente
 			? this.mensajesPaciente
 			: this.mensajesMedico;
@@ -30,8 +32,8 @@ export class FactoryNotificacion
 
 		return new Notificacion({
 			id: turno.id,
-			destinatario: destinatario,
-			remitente: remitente,
+			destinatario: destinatario.usuario ? destinatario.usuario : destinatario,
+			remitente: remitente.usuario ? remitente.usuario : remitente,
 			mensaje: mensaje,
 			fechaHoraCreacion: new Date(),
 			fechaHoraLeida: null,
@@ -44,14 +46,14 @@ export class FactoryNotificacion
 			this.traductor.traducir('paciente.reservado', {
 				fechaHora: turno.fechaHora.toLocaleString(),
 				sede: turno.sede.nombre,
-				medico: turno.medico.nombreUsuario,
+				medico: turno.medico.usuario ? turno.medico.usuario.nombreUsuario : turno.medico.nombre,
 				id: turno.id
 			}),
 		confirmado: turno =>
 			this.traductor.traducir('paciente.confirmado', {
 				fechaHora: turno.fechaHora.toLocaleString(),
 				sede: turno.sede.nombre,
-				medico: turno.medico.nombreUsuario,
+				medico: turno.medico.usuario ? turno.medico.usuario.nombreUsuario : turno.medico.nombre,
 				id: turno.id
 			}),
 		cancelado: turno =>
@@ -76,14 +78,14 @@ export class FactoryNotificacion
 			this.traductor.traducir('medico.reservado', {
 				fechaHora: turno.fechaHora.toLocaleString(),
 				sede: turno.sede.nombre,
-				paciente: turno.paciente.nombreUsuario,
+				paciente: turno.paciente.usuario ? turno.paciente.usuario.nombreUsuario : turno.paciente.nombre,
 				id: turno.id
 			}),
 		confirmado: turno =>
 			this.traductor.traducir('medico.confirmado', {
 				fechaHora: turno.fechaHora.toLocaleString(),
 				sede: turno.sede.nombre,
-				paciente: turno.paciente.nombreUsuario,
+				paciente: turno.paciente.usuario ? turno.paciente.usuario.nombreUsuario : turno.paciente.nombre,
 				id: turno.id
 			}),
 		cancelado: turno =>

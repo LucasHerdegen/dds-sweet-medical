@@ -1,12 +1,16 @@
-import HistorialTurnoPage from '../HistorialTurnoPage';
+'use client';
 
-export default async function HistorialTurnos({ params }: { params: Promise<{ id: string; }>; })
+import HistorialTurno from '@/components/ui/HistorialTurno';
+import { getTurno } from '@/services/turnos.service';
+import { use } from 'react';
+
+// eslint-disable-next-line @next/next/no-async-client-component
+export default function HistorialTurnos({ params }: { params: Promise<{ id: string; }>; })
 {
-	const resolvedParam = await params;
-	const idDelTurno = resolvedParam.id;
+	const { id } = use(params);
 	return (
 		<div className='p-8 max-w-6xl mx-auto bg-white rounded-xl shadow-md mt-10'>
-			<HistorialTurnoPage idDelTurno={idDelTurno} />
+			<HistorialTurno id={id} getTurno={getTurno} />
 		</div>
 	);
 }

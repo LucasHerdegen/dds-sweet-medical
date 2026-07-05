@@ -1,5 +1,5 @@
 'use client';
-import { Turno } from '@/app/types/Turno';
+import { Turno } from '@/utils/types/Turno';
 import { createContext, ReactNode, useEffect, useState } from 'react';
 
 type CarritoContextType = {
@@ -12,6 +12,8 @@ type CarritoContextType = {
 	cantidadTurnos: () => number;
 	turnosDisponibles: () => Turno[];
 	turnoEstaAgregado: (turno: Turno) => boolean;
+	actualizarCarrito: (turnosDisponibles: Turno[]) => void;
+	isLoaded: boolean;
 };
 
 export const CarritoContext = createContext<CarritoContextType | undefined>(undefined);
@@ -24,13 +26,17 @@ interface Props
 export function CarritoProvider({ children }: Props)
 {
 	const [carrito, setCarrito] = useState<Turno[]>([]);
+	const [isLoaded, setIsLoaded] = useState(false);
 
 	useEffect(() =>
 	{
 		const carritoStorage = localStorage.getItem('carrito');
 
 		if (carritoStorage)
+			// eslint-disable-next-line react-hooks/set-state-in-effect
 			setCarrito(JSON.parse(carritoStorage));
+			
+		setIsLoaded(true);
 	}, []);
 
 	useEffect(() =>
@@ -54,6 +60,25 @@ export function CarritoProvider({ children }: Props)
 				if (turno.id == t.id) t = turno;
 				return t;
 			})
+		);
+	};
+
+	const actualizarCarrito = (turnosDisponibles: Turno[]) =>
+	{
+		const idsDisponibles = new Set(turnosDisponibles.map(t => t.id));
+
+		setCarrito(prevCarrito =>
+			prevCarrito.map(turno =>
+				idsDisponibles.has(turno.id)
+					? turno
+					: { ...turno, estado: 'reservado' }
+			)
+		);
+
+		setCarrito(prevCarrito =>
+			prevCarrito.filter(
+				turno => new Date(turno.fechaHora).getTime() >= Date.now()
+			)
 		);
 	};
 
@@ -98,7 +123,9 @@ export function CarritoProvider({ children }: Props)
 				totalCarrito,
 				cantidadTurnos,
 				turnosDisponibles,
-				turnoEstaAgregado
+				turnoEstaAgregado,
+				actualizarCarrito,
+				isLoaded
 			}}
 		>
 			{children}

@@ -1,19 +1,27 @@
 'use client';
 
-import { ReservaTurno, Turno } from '@/app/types/Turno';
+import CarritoCard from '@/components/carrito/CarritoItem';
+import ResumenReserva from '@/components/carrito/ResumenReserva';
 import Button from '@/components/ui/Button';
-import CarritoCard from '@/components/ui/CarritoItem';
-import { Toast } from '@/components/ui/CustomToast';
-import InformationSpan from '@/components/ui/InformationSpan';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
-import ResumenReserva from '@/components/ui/ResumenReserva';
+import Popup from '@/components/ui/Popup';
 import { useCarrito } from '@/custom-hooks/useCarrito';
-import { reservarTurno } from '@/lib/api/turnosApi';
-import { BlobOptions } from 'buffer';
-import { useEffect, useState } from 'react';
+import { useUser } from '@/custom-hooks/useUser';
+import { ReservaTurno, Turno } from '@/utils/types/Turno';
+import axios from 'axios';
+import { ReactNode, useEffect, useState } from 'react';
 import { FaTrashAlt } from 'react-icons/fa';
 import { FaCheckCircle } from 'react-icons/fa';
-import { TurnosDisponibles } from '../reservar-turno/TurnosDisponibles';
+import { buscarTurnosPorCriterio, reservarTurno } from '../../../services/turnos.service';
+
+interface PopupProps
+{
+	open: boolean;
+	title: string;
+	descripcion?: string;
+	onConfirm: () => void;
+	icono?: ReactNode;
+}
 
 export default function Carrito()
 {
@@ -22,6 +30,7 @@ export default function Carrito()
 		replaceTurnoCarrito,
 		cleanCarrito,
 		cantidadTurnos,
+		actualizarCarrito,
 		turnosDisponibles
 	} = useCarrito();
 
@@ -31,8 +40,46 @@ export default function Carrito()
 	const [selected, setSelected] = useState<boolean>(false);
 	const [loading, setLoading] = useState<boolean>(false);
 
-	const actualizarCarrito = () =>
+	const { user, isLoaded } = useUser();
+	const [popupProps, setPopupProps] = useState<PopupProps>({
+		open: false,
+		title: '',
+		onConfirm: () =>
+		{}
+	});
+
+	const hayTurnosMismoHorario = () =>
 	{
+		const set = new Set(turnosSeleccionados.map(t => t.fechaHora));
+		return set.size !== turnosSeleccionados.length;
+	};
+
+	const cerrarPopup = () =>
+	{
+		setPopupProps(prev => ({
+			...prev,
+			open: false
+		}));
+	};
+
+	const handleVaciarClick = () =>
+	{
+		setPopupProps({
+			open: true,
+			title: '¿Vaciar el carrito?',
+			descripcion: 'Si confirma, se eliminarán todos los turnos del carrito',
+			onConfirm: cleanCarrito
+		});
+	};
+
+	const handleReservarClick = () =>
+	{
+		setPopupProps({
+			open: true,
+			title: '¿Reservar los turnos seleccionados?',
+			descripcion: 'Si confirma, se reservarán todos los turnos seleccionados que se encuentren disponibles.',
+			onConfirm: handleReservarTodos
+		});
 	};
 
 	const handleCheckChange = (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -48,18 +95,38 @@ export default function Carrito()
 	{
 		document.body.style.overflow = 'hidden';
 		setLoading(true);
-		const responses = await Promise.all(
-			turnosSeleccionados.map(t => reservarTurno('una-id', t.id))
+		const responses = await Promise.allSettled(
+			turnosSeleccionados.map(t => reservarTurno(user.rolId || '', t.id))
 		);
 		setLoading(false);
 		document.body.style.overflow = 'visible';
 
 		responses.forEach((r, i) =>
 		{
-			setTurnosReservados(prev => [...prev, {
-				practica: turnosSeleccionados[i].practica.nombre,
-				reservado: r.success
-			}]);
+			if (r.status === 'fulfilled')
+			{
+				setTurnosReservados(prev => [
+					...prev,
+					{
+						servicio: turnosSeleccionados[i].especialidad?.nombre ?? turnosSeleccionados[i].practica?.nombre,
+						reservado: true
+					}
+				]);
+			} else
+			{
+				const mensaje = axios.isAxiosError(r.reason)
+					? r.reason.response?.data?.message
+					: 'Ocurrió un error inesperado';
+
+				setTurnosReservados(prev => [
+					...prev,
+					{
+						servicio: turnosSeleccionados[i].especialidad?.nombre ?? turnosSeleccionados[i].practica?.nombre,
+						reservado: false,
+						mensaje
+					}
+				]);
+			}
 		});
 
 		setVisible(true);
@@ -67,15 +134,28 @@ export default function Carrito()
 
 	const handleModalClose = () =>
 	{
-		
 		setTurnosReservados([]);
 		window.location.reload();
 	};
 
 	useEffect(() =>
 	{
-		actualizarCarrito();
-	}, []);
+		if (!isLoaded) return;
+		const fetch = async () =>
+		{
+			try
+			{
+				const criterios = { inicio: (new Date()).toISOString() };
+				const data = await buscarTurnosPorCriterio(user.rolId || '', criterios, 1, 200000, 'asc');
+				actualizarCarrito(data.turnos);
+				// eslint-disable-next-line @typescript-eslint/no-unused-vars
+			} catch (error)
+			{
+				actualizarCarrito([]);
+			}
+		};
+		fetch();
+	}, [actualizarCarrito, isLoaded, replaceTurnoCarrito, user.rolId]);
 
 	return (
 		<div className='grid grid-container grid-cols-5 gap-8 items-start'>
@@ -85,29 +165,31 @@ export default function Carrito()
 					<input
 						type='checkbox'
 						checked={selected
-							|| turnosDisponibles().length == turnosSeleccionados.length && turnosSeleccionados.length > 0}
+							|| turnosDisponibles().length == turnosSeleccionados.length
+								&& turnosSeleccionados.length > 0}
 						className='accent-swiss w-6.5'
 						onChange={handleCheckChange}
 					/>
 					<Button
 						text='Vaciar'
-						onClick={cleanCarrito}
+						onClick={handleVaciarClick}
 						icono={<FaTrashAlt />}
 						disabled={cantidadTurnos() == 0 || loading}
 					/>
 				</div>
 
-				<h1 className='text-muted'>Seleccione los turnos que quiera reservar: </h1>
+				<h1 className='text-muted'>Seleccione los turnos que quiera reservar:</h1>
 
 				<div className='grid gap-y-5 mt-2'>
 					{carrito.map(turno => (
-						<CarritoCard
-							key={turno.id}
-							turno={turno}
-							setTurnos={setTurnosSeleccionados}
-							selected={turnosSeleccionados.some(t => t.id == turno.id)}
-							disabled={turno.estado != 'disponible' || loading}
-						/>
+						<div key={turno.id}>
+							<CarritoCard
+								turno={turno}
+								setTurnos={setTurnosSeleccionados}
+								selected={turnosSeleccionados.some(t => t.id == turno.id)}
+								disabled={turno.estado != 'disponible' || loading}
+							/>
+						</div>
 					))}
 				</div>
 			</div>
@@ -124,13 +206,36 @@ export default function Carrito()
 					<div className='col-span-3 justify-end flex'>
 						<Button
 							text={`Reservar (${turnosSeleccionados.length})`}
-							onClick={() => handleReservarTodos()}
+							onClick={handleReservarClick}
 							icono={<FaCheckCircle />}
-							disabled={turnosSeleccionados.length == 0 || loading}
+							disabled={turnosSeleccionados.length == 0 || loading || hayTurnosMismoHorario()}
 						/>
 					</div>
 				</div>
+				{hayTurnosMismoHorario() && <span className='text-swiss'>Seleccionaste turnos en el mismo horario</span>}
 			</div>
+
+			<Popup
+				isOpen={popupProps.open}
+				title={popupProps.title}
+				description={popupProps.descripcion}
+				buttons={[
+					{
+						text: 'Volver',
+						onClick: cerrarPopup,
+						className: '!bg-gray-200 !text-gray-700'
+					},
+					{
+						text: 'Confirmar',
+						onClick: () =>
+						{
+							cerrarPopup();
+							popupProps.onConfirm();
+						}
+					}
+				]}
+			/>
+
 			<ResumenReserva
 				reservas={turnosReservados}
 				visible={visible}

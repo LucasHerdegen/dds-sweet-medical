@@ -27,21 +27,33 @@ export class UsersService
 		const user = await this.usersRepository.getByUsername(username);
 
 		if (!user)
-			return { success: false, reason: 'NOT_FOUND', message: `The user ${username} was not found` };
+			return { success: false, reason: 'UNAUTHORIZED', message: 'Usuario o contraseña incorrectos' };
 
 		const valid = await compare(password, user.password);
 
 		if (!valid)
-			return { success: false, reason: 'UNAUTHORIZED', message: 'The user does not have authorization' };
+			return { success: false, reason: 'UNAUTHORIZED', message: 'Usuario o contraseña incorrectos' };
 
 		let rol = undefined;
+		let rolId = undefined;
 
-		if (await this.medicoRepository.getByUser(user.id))
+		const medico = await this.medicoRepository.getByUser(user.id);
+		if (medico)
+		{
 			rol = 'MEDICO';
-		else if (await this.pacienteRepository.getByUser(user.id))
-			rol = 'PACIENTE';
+			rolId = medico.id;
+		}
+		else
+		{
+			const paciente = await this.pacienteRepository.getByUser(user.id);
+			if (paciente)
+			{
+				rol = 'PACIENTE';
+				rolId = paciente.id;
+			}
+		}
 
-		const token = jwt.sign({ id: user.id, rol }, process.env.JWT_SECRET);
+		const token = jwt.sign({ id: user.id, rol, rolId }, process.env.JWT_SECRET);
 
 		return { success: true, token };
 	};

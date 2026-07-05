@@ -7,23 +7,15 @@ import { disponibilidadPostSchema } from '../zod-schemas/disponibilidadSchemas/d
 
 const router = Router({ mergeParams: true });
 
-router.use(validateId('id'));
 
 /**
  * @swagger
- * /api/medicos/{id}/disponibilidades:
+ * /api/medicos/me/disponibilidades:
  *   get:
  *     summary: Obtener todas las disponibilidades
  *     description: Dado el id de un medico obtiene todas sus disponibilidades
  *     tags:
  *       - Disponibilidades
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del medico
  *     responses:
  *       200:
  *         description: Se obtuvieron todos los medicos
@@ -34,13 +26,6 @@ router.use(validateId('id'));
  *     description: Dado el id de un medico y sus nuevas disponibilidades define todas las disponibilidades
  *     tags:
  *       - Disponibilidades
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del medico
  *     requestBody:
  *       required: true
  *       content:
@@ -63,19 +48,13 @@ router.route('/')
 
 /**
  * @swagger
- * /api/medicos/{id}/disponibilidades/{idDisponibilidad}:
+ * /api/medicos/me/disponibilidades/{idDisponibilidad}:
  *   patch:
  *     summary: Modificar disponibilidad horaria
  *     description: Dado el id de un medico junto al id de una disponibilidad se modifica la disponibilidad
  *     tags:
  *       - Disponibilidades
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del medico
  *       - in: path
  *         name: idDisponibilidad
  *         required: true
@@ -101,12 +80,6 @@ router.route('/')
  *     tags:
  *       - Disponibilidades
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *         description: ID del medico
  *       - in: path
  *         name: idDisponibilidad
  *         required: true

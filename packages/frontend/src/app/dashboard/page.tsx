@@ -1,12 +1,20 @@
 'use client';
 
 import Button from '@/components/ui/Button';
+import Popup from '@/components/ui/Popup';
 import UserInfoCard from '@/components/ui/UserInfoCard';
 import { useDashboard } from '@/custom-hooks/useDashboard';
 
 export default function DashboardPage()
 {
-	const { user, isLoaded, handleLogout } = useDashboard();
+	const {
+		user,
+		isLoaded,
+		handleLogoutClick,
+		handleLogoutCancel,
+		confirmLogout,
+		isLogoutPopupOpen
+	} = useDashboard();
 
 	if (!isLoaded || !user.logged)
 	{
@@ -34,8 +42,28 @@ export default function DashboardPage()
 
 			<Button
 				text='Cerrar sesión'
-				onClick={handleLogout}
+				onClick={handleLogoutClick}
 				className='bg-red-500! hover:bg-red-600! px-8'
+			/>
+
+			<Popup
+				isOpen={isLogoutPopupOpen}
+				title='Cerrar sesión'
+				description='¿Estás seguro de que deseas cerrar sesión?'
+				buttons={[
+					{
+						text: 'Cancelar',
+						onClick: handleLogoutCancel,
+						bgColor: 'bg-gray-300 hover:bg-gray-400',
+						textColor: 'text-gray-800'
+					},
+					{
+						text: 'Cerrar sesión',
+						onClick: confirmLogout,
+						bgColor: 'bg-red-500 hover:bg-red-600',
+						textColor: 'text-white'
+					}
+				]}
 			/>
 		</div>
 	);

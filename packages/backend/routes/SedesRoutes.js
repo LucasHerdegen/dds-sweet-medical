@@ -5,7 +5,6 @@ import { validateId } from '../middlewares/validateId.js';
 
 const router = Router({ mergeParams: true });
 
-router.use(validateId('id'));
 /**
  * @swagger
  * /api/medicos/{id}/sedes:

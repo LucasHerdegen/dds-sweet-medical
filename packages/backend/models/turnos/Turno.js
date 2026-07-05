@@ -18,28 +18,39 @@ export class Turno
 	/** @type {CambioEstadoTurno[]} */ historialEstados;
 	/** @type {Especialidad} */ especialidad;
 	/** @type {number} */ costo;
+	/** @type {number} */ costoBase;
 	/** @type {PropuestaFechaTurno[]} */ propuestasFecha;
+	/** @type {NivelCobertura} */ nivelCobertura;
+	/** @type {string} */ disponibilidadHoraria;
 
-	constructor({ medico, fechaHora, sede, servicio })
+	constructor({ medico, fechaHora, sede, servicio, disponibilidadHoraria })
 	{
 		this.medico = medico;
+		this.disponibilidadHoraria = disponibilidadHoraria;
 		this.fechaHora = fechaHora;
 		this.sede = sede;
 
 		this.estado = EstadoTurno.DISPONIBLE;
 		this.historialEstados = [
-			new CambioEstadoTurno({ fechaHoraIngreso: new Date(), estado: EstadoTurno.DISPONIBLE, turno: this })
+			new CambioEstadoTurno({
+				fechaHoraIngreso: new Date(),
+				estado: EstadoTurno.DISPONIBLE,
+				usuario: medico.usuario,
+				turno: this
+			})
 		];
 
 		if (servicio instanceof Especialidad)
 		{
 			this.especialidad = servicio;
-			this.costo = servicio.costo;
+			this.costoBase = servicio.costoConsulta;
+			this.costo = servicio.costoConsulta;
 		}
 		if (servicio instanceof Practica)
 		{
 			this.practica = servicio;
-			this.costo = servicio.costo;
+			this.costoBase = servicio.costoConsulta;
+			this.costo = servicio.costoConsulta;
 		}
 
 		this.propuestasFecha = [];
@@ -75,7 +86,9 @@ export class Turno
 		{
 			return false;
 		}
-		this.actualizarEstado(EstadoTurno.PENDIENTE, propuestaFecha.propuestoPor, 'Solicitud de cambio de fecha');
+		if (this.estado !== EstadoTurno.PENDIENTE)
+			this.actualizarEstado(EstadoTurno.PENDIENTE, propuestaFecha.propuestoPor, 'Solicitud de cambio de fecha');
+
 		this.propuestasFecha.push(propuestaFecha);
 		return true;
 	}
@@ -128,14 +141,21 @@ export class Turno
 		return diferencia < unaHoraEnMs;
 	}
 
-	calcularCosto(cobertura)
+	obtenerDuracion()
 	{
-		if (cobertura == 'total')
-		{
-			this.costo = 0;
-		} else if (cobertura == 'parcial')
-		{
-			this.costo = this.practica.costo * 0.5;
-		}
+		if (this.especialidad) return this.especialidad.duracionEnMins;
+		if (this.practica) return this.practica.duracionEnMins;
+		return 0;
+	}
+
+	seSuperponeCon(otroTurno)
+	{
+		const desdeA = this.fechaHora.getTime();
+		const hastaA = desdeA + this.obtenerDuracion() * 60000;
+
+		const desdeB = otroTurno.fechaHora.getTime();
+		const hastaB = desdeB + otroTurno.obtenerDuracion() * 60000;
+
+		return desdeA < hastaB && hastaA > desdeB;
 	}
 }

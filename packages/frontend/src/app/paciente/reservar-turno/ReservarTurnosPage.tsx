@@ -1,21 +1,41 @@
 'use client';
-import { NivelCobertura } from '@/app/types/Turno';
-import { Turno } from '@/app/types/Turno';
 import Button from '@/components/ui/Button';
 import { Toast } from '@/components/ui/CustomToast';
 import EmptyState from '@/components/ui/EmptyState';
 import TurnoCard from '@/components/ui/TurnoCard';
 import { formatearCosto } from '@/components/ui/TurnoCard';
 import { useCarrito } from '@/custom-hooks/useCarrito';
+import { useUser } from '@/custom-hooks/useUser';
+import { getTurno } from '@/services/turnos.service';
+import { Turno } from '@/utils/types/Turno';
 import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { FaCartPlus } from 'react-icons/fa';
-import { TurnosDisponibles } from './TurnosDisponibles';
 
 export default function ReservarTurnoPage({ id }: { id: string; })
 {
 	const router = useRouter();
+	const { user } = useUser();
+	const [turno, setTurno] = useState<Turno | null>(null);
+
+	const PACIENTE_ID = user.rolId || '';
 	const idReservado = id;
-	const turnoDisponible = TurnosDisponibles.find(t => t.id == idReservado);
+
+	useEffect(() =>
+	{
+		const fetchTurno = async () =>
+		{
+			try
+			{
+				const turnoEncontrado = await getTurno(idReservado);
+				setTurno(turnoEncontrado.data);
+			} catch (error)
+			{
+				console.log(error);
+			}
+		};
+		fetchTurno();
+	}, []);
 
 	const { addToCarrito, turnoEstaAgregado } = useCarrito();
 
@@ -25,7 +45,7 @@ export default function ReservarTurnoPage({ id }: { id: string; })
 		Toast.fire({ title: 'Turno agregado al carrito.', icon: 'success' });
 	};
 
-	if (!turnoDisponible)
+	if (!turno)
 	{
 		return (
 			<div className='flex flex-col items-center gap-4'>
@@ -38,45 +58,35 @@ export default function ReservarTurnoPage({ id }: { id: string; })
 		);
 	}
 
-	const porcentajeCobertura: Record<NivelCobertura, number> = {
-		total: 1,
-		parcial: 0.5,
-		noCubierta: 0
-	};
-
-	const montoCubierto = turnoDisponible.costo * porcentajeCobertura[turnoDisponible.nivelCobertura];
-
-	const copago = turnoDisponible.costo - montoCubierto;
-
 	return (
 		<div className='max-w-md mx-auto p-6 space-y-4'>
 			<Button text='Volver' onClick={() => router.back()} className='mb-2' />
 
-			<TurnoCard turno={turnoDisponible} />
+			<TurnoCard turno={turno} />
 
 			<div className='bg-white rounded-2xl border border-border shadow-sm p-5 space-y-3'>
 				<h3 className='text-sm font-bold text-foreground'>Detalle de cobertura</h3>
 
 				<div className='flex justify-between text-sm'>
 					<span className='text-muted'>Costo del turno</span>
-					<span className='text-foreground'>{formatearCosto(turnoDisponible.costo)}</span>
+					<span className='text-foreground'>{formatearCosto(turno.costoBase)}</span>
 				</div>
 
 				<div className='flex justify-between text-sm'>
-					<span className='text-muted'>Cubre tu plan ({turnoDisponible.nivelCobertura})</span>
-					<span className='text-green-600'>-{formatearCosto(montoCubierto)}</span>
+					<span className='text-muted'>Cubre tu plan ({turno.nivelCobertura})</span>
+					<span className='text-green-600'>-{formatearCosto(turno.costoBase - turno.costo)}</span>
 				</div>
 
 				<div className='flex justify-between pt-3 border-t border-border'>
 					<span className='font-bold text-foreground'>Total a pagar</span>
-					<span className='text-lg font-bold text-swiss'>{formatearCosto(copago)}</span>
+					<span className='text-lg font-bold text-swiss'>{formatearCosto(turno.costo)}</span>
 				</div>
 
 				<Button
 					text='Agregar'
 					icono={<FaCartPlus />}
-					onClick={() => handleAddCarrito(turnoDisponible)}
-					disabled={turnoEstaAgregado(turnoDisponible)}
+					onClick={() => handleAddCarrito(turno)}
+					disabled={turnoEstaAgregado(turno)}
 				/>
 			</div>
 		</div>

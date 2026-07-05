@@ -46,7 +46,9 @@ describe('Proponer fecha modificacion - Service', () =>
 
 			const service = new TurnoService({ turnoRepository: mockTurnoRepository, pacienteRepository: null });
 
-			const result = await service.crearCambioFecha('507f1f77bcf86cd799439012', turno.id, null);
+			const user = { rol: 'PACIENTE' };
+
+			const result = await service.crearCambioFecha('507f1f77bcf86cd799439012', turno.id, null, user);
 
 			expect(result.reason).toBe('NOT_FOUND');
 			expect(result.message).toBe(`El turno con id ${turno.id} no fue encontrado.`);
@@ -93,10 +95,11 @@ describe('Proponer fecha modificacion - Service', () =>
 				usuarioRepository: mockUserRepository
 			});
 
+			const userReq = { rol: 'PACIENTE', id: user.id };
+
 			const result = await service.crearCambioFecha(paciente.id, turno.id, {
-				fechaPropuesta: '2026-05-25T14:30:00.000Z',
-				usuario: user.id
-			});
+				fechaPropuesta: '2026-05-25T14:30:00.000Z'
+			}, userReq);
 
 			expect(result.reason).toBe('NOT_FOUND');
 			expect(result.message).toBe(`El usuario con id ${user.id} no fue encontrado.`);
@@ -131,6 +134,8 @@ describe('Proponer fecha modificacion - Service', () =>
 				sede: 'mock'
 			});
 
+			const userReq = { rol: 'PACIENTE', id: user.id };
+
 			const mockTurnoRepository = {
 				getTurno: jest.fn(),
 				guardarTurno: jest.fn()
@@ -161,9 +166,8 @@ describe('Proponer fecha modificacion - Service', () =>
 			});
 
 			const result = await service.crearCambioFecha(paciente.id, turno.id, {
-				fechaPropuesta: '2026-05-25T14:30:00.000Z',
-				usuario: user.id
-			});
+				fechaPropuesta: '2026-05-25T14:30:00.000Z'
+			}, userReq);
 
 			expect(result.success).toBe(true);
 		});
@@ -181,10 +185,13 @@ describe('Proponer fecha modificacion - Service', () =>
 
 			const service = new TurnoService({ turnoRepository: mockTurnoRepository, pacienteRepository: null });
 
+			const user = { rol: 'PACIENTE' };
+
 			const result = await service.eliminarPropuestaFecha(
 				'507f1f77bcf86cd799439011',
 				'507f1f77bcf86cd799439012',
-				null
+				null,
+				user
 			);
 
 			expect(result.reason).toBe('NOT_FOUND');
@@ -207,7 +214,9 @@ describe('Proponer fecha modificacion - Service', () =>
 
 			const service = new TurnoService({ turnoRepository: mockTurnoRepository, pacienteRepository: null });
 
-			const result = await service.eliminarPropuestaFecha('507f1f77bcf86cd799439012', turno.id, null);
+			const user = { rol: 'PACIENTE' };
+
+			const result = await service.eliminarPropuestaFecha('507f1f77bcf86cd799439012', turno.id, null, user);
 
 			expect(result.reason).toBe('NOT_FOUND');
 			expect(result.message).toBe(`El turno con id ${turno.id} no fue encontrado.`);
@@ -268,12 +277,18 @@ describe('Proponer fecha modificacion - Service', () =>
 				notificacionRepository: mockNotificacionRepository
 			});
 
-			await service.crearCambioFecha(paciente.id, turno.id, {
-				fechaPropuesta: '2026-05-25T14:30:00.000Z',
-				usuario: user.id
-			});
+			const userReq = { rol: 'PACIENTE', id: paciente.id };
 
-			const result = await service.eliminarPropuestaFecha(paciente.id, turno.id, turno.propuestasFecha[0]._id);
+			await service.crearCambioFecha(paciente.id, turno.id, {
+				fechaPropuesta: '2026-05-25T14:30:00.000Z'
+			}, userReq);
+
+			const result = await service.eliminarPropuestaFecha(
+				paciente.id,
+				turno.id,
+				turno.propuestasFecha[0]._id,
+				userReq
+			);
 
 			expect(result.success).toBe(true);
 			expect(turno.propuestasFecha).toHaveLength(0);
@@ -295,7 +310,8 @@ describe('Proponer fecha modificacion - Service', () =>
 			const result = await service.modificarCambioFecha(
 				'507f1f77bcf86cd799439011',
 				'507f1f77bcf86cd799439012',
-				null
+				null,
+				{ rol: 'PACIENTE' }
 			);
 
 			expect(result.reason).toBe('NOT_FOUND');
@@ -318,7 +334,9 @@ describe('Proponer fecha modificacion - Service', () =>
 
 			const service = new TurnoService({ turnoRepository: mockTurnoRepository, pacienteRepository: null });
 
-			const result = await service.modificarCambioFecha('507f1f77bcf86cd799439012', turno.id, null, null);
+			const result = await service.modificarCambioFecha('507f1f77bcf86cd799439012', turno.id, null, null, {
+				rol: 'PACIENTE'
+			});
 
 			expect(result.reason).toBe('NOT_FOUND');
 			expect(result.message).toBe(`El turno con id ${turno.id} no fue encontrado.`);
@@ -382,11 +400,19 @@ describe('Proponer fecha modificacion - Service', () =>
 			await service.crearCambioFecha(paciente.id, turno.id, {
 				fechaPropuesta: '2026-05-25T14:30:00.000Z',
 				usuario: user.id
-			});
+			}, { rol: 'PACIENTE', id: user.id });
 
-			const result = await service.modificarCambioFecha(paciente.id, turno.id, turno.propuestasFecha[0]._id, {
-				aceptado: true
-			});
+			turno.medico.id = '6a0134bf23bedb5191bdd419';
+
+			const result = await service.modificarCambioFecha(
+				'6a0134bf23bedb5191bdd419',
+				turno.id,
+				turno.propuestasFecha[0]._id,
+				{
+					aceptado: true
+				},
+				{ rol: 'MEDICO', id: user2.id }
+			);
 
 			expect(result.success).toBe(true);
 			expect(turno.propuestasFecha[0].aceptado).toBe(true);
@@ -422,6 +448,8 @@ describe('Proponer fecha modificacion - Service', () =>
 				sede: 'mock'
 			});
 
+			turno.medico.id = '6a0134bf23bedb5191bdd419';
+
 			const mockTurnoRepository = {
 				getTurno: jest.fn(),
 				guardarTurno: jest.fn()
@@ -451,11 +479,17 @@ describe('Proponer fecha modificacion - Service', () =>
 			await service.crearCambioFecha(paciente.id, turno.id, {
 				fechaPropuesta: '2026-05-25T14:30:00.000Z',
 				usuario: user.id
-			});
+			}, { rol: 'PACIENTE', id: user.id });
 
-			const result = await service.modificarCambioFecha(paciente.id, turno.id, turno.propuestasFecha[0]._id, {
-				aceptado: false
-			});
+			const result = await service.modificarCambioFecha(
+				'6a0134bf23bedb5191bdd419',
+				turno.id,
+				turno.propuestasFecha[0]._id,
+				{
+					aceptado: false
+				},
+				{ rol: 'MEDICO', id: user2.id }
+			);
 
 			expect(result.success).toBe(true);
 			expect(turno.propuestasFecha[0].aceptado).toBe(false);

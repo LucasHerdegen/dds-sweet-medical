@@ -1,6 +1,8 @@
 import { mongoose } from 'mongoose';
+import { DisponibilidadHoraria } from '../models/turnos/DisponibilidadHoraria.js';
 import { EstadoTurno } from '../models/turnos/EstadoTurno.js';
 import { Turno } from '../models/turnos/Turno.js';
+import { Medico } from '../models/usuarios/Medico.js';
 import { ObraSocial } from '../mongoose-schemas/coberturas/obraSocialSchema.js';
 import { Plan } from '../mongoose-schemas/coberturas/planSchema.js';
 import { TurnoModel } from '../mongoose-schemas/turnos/turnoSchema.js';
@@ -61,49 +63,92 @@ export class TurnoRepository
 		);
 	};
 
-	obtenerPorCriterio = async (criterio, numeroDePagina = 1, cantidadPorPagina = 10, pacienteId) =>
+	getCriterios = async () =>
+	{
+		const [medicos, sedes, especialidades, practicas] = await Promise.all([
+			mongoose.model('Medico').find().select('nombre _id').lean(),
+			mongoose.model('Sede').find().select('nombre _id').lean(),
+			mongoose.model('Especialidad').find().select('nombre _id').lean(),
+			mongoose.model('Practica').find().select('nombre _id').lean()
+		]);
+
+		return {
+			medicos: medicos.map(m => ({ nombre: m.nombre, _id: m._id })),
+			sedes: sedes.map(s => ({ nombre: s.nombre, _id: s._id })),
+			especialidades: especialidades.map(e => ({ nombre: e.nombre, _id: e._id })),
+			practicas: practicas.map(p => ({ nombre: p.nombre, _id: p._id }))
+		};
+	};
+
+	obtenerPorCriterio = async (criterios, numeroDePagina = 1, cantidadPorPagina = 10, sortBy = '') =>
 	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 		const fechaActual = new Date();
 
-		const regex = new RegExp(criterio, 'i');
-		const [medicos, sedes, especialidades, practicas] = await Promise.all([
-			mongoose.model('Medico').find({ nombre: regex }).select('_id'),
-			mongoose.model('Sede').find({ nombre: regex }).select('_id'),
-			mongoose.model('Especialidad').find({ nombre: regex }).select('_id'),
-			mongoose.model('Practica').find({ nombre: regex }).select('_id')
-		]);
-		
-		const medicoIds = medicos.map(m => m._id);
-		const sedeIds = sedes.map(s => s._id);
-		const especialidadIds = especialidades.map(e => e._id);
-		const practicaIds = practicas.map(p => p._id);
-		
-		const condiciones = [
-			{ medico: { $in: medicoIds } },
-			{ sede: { $in: sedeIds } },
-			{ especialidad: { $in: especialidadIds } },
-			{ practica: { $in: practicaIds } }
-		];
-		
-		const esObjectId = mongoose.Types.ObjectId.isValid(criterio);
-		if (esObjectId)
-		{
-			condiciones.push(
-				{ medico: criterio },
-				{ sede: criterio },
-				{ especialidad: criterio },
-				{ practica: criterio }
-			);
-		}
-		
 		const criterioMongo = {
-			$or: condiciones,
-			fechaHora: { $gte: fechaActual },
 			estado: { $eq: EstadoTurno.DISPONIBLE }
 		};
 
+		if (criterios)
+		{
+			if (criterios.medico) {
+				criterioMongo.medico = Array.isArray(criterios.medico) ? { $in: criterios.medico } : criterios.medico;
+			}
+			if (criterios.sede) {
+				criterioMongo.sede = Array.isArray(criterios.sede) ? { $in: criterios.sede } : criterios.sede;
+			}
+			if (criterios.especialidad)
+			{
+				const especialidadQuery = Array.isArray(criterios.especialidad) ? { $in: criterios.especialidad } : criterios.especialidad;
+				criterioMongo.$or = [
+					{ especialidad: especialidadQuery },
+					{ practica: especialidadQuery }
+				];
+			}
+			if (criterios.practica && !criterios.especialidad)
+			{
+				criterioMongo.practica = Array.isArray(criterios.practica) ? { $in: criterios.practica } : criterios.practica;
+			}
+		}
+
+		if (criterios && criterios.inicio && criterios.fin)
+		{
+			criterioMongo.fechaHora = {
+				$gte: new Date(criterios.inicio),
+				$lte: new Date(criterios.fin)
+			};
+		} else if (criterios && criterios.inicio)
+		{
+			criterioMongo.fechaHora = { $gte: new Date(criterios.inicio) };
+		} else if (criterios && criterios.fin)
+		{
+			criterioMongo.fechaHora = { $gte: fechaActual, $lte: new Date(criterios.fin) };
+		} else
+		{
+			criterioMongo.fechaHora = { $gte: fechaActual };
+		}
+
+		let sortMongo = {};
+		switch (sortBy)
+		{
+			case 'fechaAsc':
+				sortMongo = { fechaHora: 1 };
+				break;
+			case 'fechaDesc':
+				sortMongo = { fechaHora: -1 };
+				break;
+			case 'precioAsc':
+				sortMongo = { costo: 1 };
+				break;
+			case 'precioDesc':
+				sortMongo = { costo: -1 };
+				break;
+			default:
+				break;
+		}
+
 		const turnosMongo = await this.turnoModel.find(criterioMongo)
+			.sort(sortMongo)
 			.populate([
 				{
 					path: 'medico',
@@ -124,20 +169,9 @@ export class TurnoRepository
 			.limit(cantidadPorPagina)
 			.lean();
 
-		const paciente = await this.pacienteRepository.getById(pacienteId);
-		if (!paciente)
-			throw new Error('Paciente no encontrado');
-
-		if (paciente.obraSocial.planes[0].coberturaEspecialidad == undefined)
-		{
-			var cobertura = paciente.obraSocial.planes[0].coberturaPractica;
-		} else
-			cobertura = paciente.obraSocial.planes[0].coberturaEspecialidad;
-
 		const totalTurnos = await this.turnoModel.countDocuments(criterioMongo);
 
 		const turnos = turnosMongo.map(doc => TurnoMapper.toDomain(doc));
-		turnos.map(t => t.calcularCosto(cobertura));
 
 		return {
 			turnos: turnos,
@@ -145,7 +179,7 @@ export class TurnoRepository
 		};
 	};
 
-	obtenerPorRangoDeFechas = async (inicio, fin, numeroDePagina = 1, cantidadPorPagina = 10, pacienteId) =>
+	obtenerPorRangoDeFechas = async (inicio, fin, numeroDePagina = 1, cantidadPorPagina = 10) =>
 	{
 		const skip = (numeroDePagina - 1) * cantidadPorPagina;
 
@@ -173,19 +207,7 @@ export class TurnoRepository
 			.limit(cantidadPorPagina)
 			.lean();
 
-		const paciente = await this.pacienteRepository.getById(pacienteId);
-
-		if (!paciente)
-			throw new Error('Paciente no encontrado');
-
-		if (paciente.obraSocial.planes[0].coberturaEspecialidad == undefined)
-		{
-			var cobertura = paciente.obraSocial.planes[0].coberturaPractica;
-		} else
-			cobertura = paciente.obraSocial.planes[0].coberturaEspecialidad;
-
 		const turnos = turnosMongo.map(doc => TurnoMapper.toDomain(doc));
-		turnos.map(t => t.calcularCosto(cobertura));
 
 		const totalTurnos = await this.turnoModel.countDocuments({
 			fechaHora: { $gte: inicio, $lte: fin },
@@ -196,6 +218,48 @@ export class TurnoRepository
 			turnos: turnos,
 			totalTurnos
 		};
+	};
+
+	obtenerPorMedicoYFechas = async (medicoId, inicio, fin) =>
+	{
+		const turnosMongo = await this.turnoModel.find({
+			medico: medicoId,
+			fechaHora: { $gte: inicio, $lte: fin }
+		}).populate([
+			{
+				path: 'medico',
+				populate: [
+					{ path: 'usuario' },
+					{ path: 'sedes' },
+					{ path: 'especialidades' },
+					{ path: 'practicas' },
+					{ path: 'disponibilidades.sede' },
+					{ path: 'disponibilidades.practica' },
+					{ path: 'disponibilidades.especialidad' },
+					{ path: 'agenda' }
+				]
+			},
+			{
+				path: 'paciente',
+				populate: [
+					{ path: 'usuario' },
+					{ path: 'obraSocial' },
+					{ path: 'plan' }
+				]
+			},
+			'paciente.usuario',
+			'paciente.obraSocial',
+			'paciente.plan',
+			'sede',
+			'practica',
+			'especialidad',
+			'historialEstados',
+			'historialEstados.usuario',
+			'propuestasFecha.propuestoPor',
+			'propuestasFecha.confirmador'
+		]).lean();
+
+		return turnosMongo.map(doc => TurnoMapper.toDomain(doc));
 	};
 
 	guardarTurnos = async turnosDom =>
@@ -282,6 +346,25 @@ export class TurnoRepository
 		return turnos.map(t => TurnoMapper.toDomain(t));
 	};
 
+	/**
+	 * @param {Medico} medico
+	 * @param {DisponibilidadHoraria} disponibilidad
+	 */
+	existenTurnosConDisponibilidad = async (medico, disponibilidad) =>
+	{
+		const diaActual = new Date();
+		const turno = await this.turnoModel.findOne(
+			{
+				medico: medico.id,
+				disponibilidadHoraria: disponibilidad.id ? disponibilidad.id.toString() : null,
+				estado: EstadoTurno.DISPONIBLE,
+				fechaHora: { $gt: diaActual }
+			}
+		);
+
+		return turno !== null;
+	};
+
 	existenTurnosDeMedicoDisponibles = async medico =>
 	{
 		const turno = await this.turnoModel.findOne(
@@ -294,6 +377,34 @@ export class TurnoRepository
 		return turno !== null;
 	};
 
+	/**
+	 * @param {Medico} medico
+	 * @param {DisponibilidadHoraria[]} disponibilidades
+	 */
+	eliminarTurnosHuerfanos = async (medico, disponibilidades) =>
+	{
+		const idsValidos = disponibilidades.map(d => d.id).filter(id => id != null);
+		const respuesta = await this.turnoModel.deleteMany({
+			medico: medico.id,
+			disponibilidadHoraria: { $nin: idsValidos },
+			estado: EstadoTurno.DISPONIBLE
+		});
+	};
+
+	eliminarTurnosConDisponibilidad = async (medico, disponibilidad) =>
+	{
+		const diaActual = new Date();
+
+		const respuesta = await this.turnoModel.deleteMany({
+			medico: medico.id,
+			disponibilidadHoraria: disponibilidad.id ? disponibilidad.id.toString() : null,
+			estado: EstadoTurno.DISPONIBLE,
+			fechaHora: { $gt: diaActual }
+		});
+
+		return respuesta;
+	};
+
 	eliminarTurnosConEstadoDisponible = async medico =>
 	{
 		const respuesta = await this.turnoModel.deleteMany({
@@ -301,5 +412,83 @@ export class TurnoRepository
 			estado: EstadoTurno.DISPONIBLE
 		});
 		return respuesta;
+	};
+
+	obtenerPorPaciente = async paciente =>
+	{
+		const turnos = await this.turnoModel.find({ paciente: paciente.id })
+			.populate([
+				{
+					path: 'medico',
+					populate: [
+						{ path: 'usuario' },
+						{ path: 'sedes' },
+						{ path: 'especialidades' },
+						{ path: 'practicas' },
+						{ path: 'disponibilidades.sede' },
+						{ path: 'disponibilidades.practica' },
+						{ path: 'disponibilidades.especialidad' },
+						{ path: 'agenda' }
+					]
+				},
+				{
+					path: 'paciente',
+					populate: [
+						{ path: 'usuario' },
+						{ path: 'obraSocial' },
+						{ path: 'plan' }
+					]
+				},
+				'paciente.usuario',
+				'paciente.obraSocial',
+				'paciente.plan',
+				'sede',
+				'practica',
+				'especialidad',
+				'historialEstados',
+				'historialEstados.usuario',
+				'propuestasFecha.propuestoPor',
+				'propuestasFecha.confirmador'
+			]).lean();
+		return turnos.map(t => TurnoMapper.toDomain(t));
+	};
+
+	obtenerPorMedico = async medico =>
+	{
+		const turnos = await this.turnoModel.find({ medico: medico.id })
+			.populate([
+				{
+					path: 'medico',
+					populate: [
+						{ path: 'usuario' },
+						{ path: 'sedes' },
+						{ path: 'especialidades' },
+						{ path: 'practicas' },
+						{ path: 'disponibilidades.sede' },
+						{ path: 'disponibilidades.practica' },
+						{ path: 'disponibilidades.especialidad' },
+						{ path: 'agenda' }
+					]
+				},
+				{
+					path: 'paciente',
+					populate: [
+						{ path: 'usuario' },
+						{ path: 'obraSocial' },
+						{ path: 'plan' }
+					]
+				},
+				'paciente.usuario',
+				'paciente.obraSocial',
+				'paciente.plan',
+				'sede',
+				'practica',
+				'especialidad',
+				'historialEstados',
+				'historialEstados.usuario',
+				'propuestasFecha.propuestoPor',
+				'propuestasFecha.confirmador'
+			]).lean();
+		return turnos.map(t => TurnoMapper.toDomain(t));
 	};
 }

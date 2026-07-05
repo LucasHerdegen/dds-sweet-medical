@@ -21,26 +21,23 @@ export class DisponibilidadService
 		this.practicaRepository = practicaRepository;
 	}
 
-	definirDisponibilidadHoraria = async (id, disponibilidades) =>
+	definirDisponibilidadHoraria = async (id, disponibilidad) =>
 	{
 		const medico = await this.medicoRepository.getById(id);
 
 		if (!medico)
 			return { success: false, reason: 'NOT_FOUND', message: 'No se encontró el medico con ID ' + id };
 
-		for (const disponibilidad of disponibilidades)
-		{
-			const disponibilidadHoraria = await this.construirDisponibilidad(disponibilidad, medico);
+		const disponibilidadHoraria = await this.construirDisponibilidad(disponibilidad, medico);
 
-			if (disponibilidadHoraria.success === false)
-				return disponibilidadHoraria;
+		if (disponibilidadHoraria.success === false)
+			return disponibilidadHoraria;
 
-			medico.agregarDisponibilidad(disponibilidadHoraria);
-		}
+		medico.agregarDisponibilidad(disponibilidadHoraria);
 
 		const nuevoMedico = await this.medicoRepository.save(medico);
 
-		return { success: true, disponibilidades: nuevoMedico.disponibilidades };
+		return { success: true, disponibilidades: nuevoMedico.disponibilidades.map(this.toDisponibilidadHorariaDto) };
 	};
 
 	obtenerDisponibilidadHoraria = async (id, filtros = {}) =>
@@ -50,7 +47,7 @@ export class DisponibilidadService
 		if (!medico)
 			return { success: false, reason: 'NOT_FOUND', message: 'No se encontró el medico con ID ' + id };
 
-		return { success: true, disponibilidades: medico.disponibilidades };
+		return { success: true, disponibilidades: medico.disponibilidades.map(this.toDisponibilidadHorariaDto) };
 	};
 
 	modificarDisponibilidadHoraria = async (medicoId, disponibilidadId, nuevaDisponibilidad) =>
@@ -67,18 +64,16 @@ export class DisponibilidadService
 				message: 'No se encotró la disponibilidad horaria con ID' + disponibilidadId
 			};
 
-		const disponibilidadHoraria = await this.construirDisponibilidad(nuevaDisponibilidad, medico);
+		const disponibilidadHoraria = await this.construirDisponibilidad(nuevaDisponibilidad, medico, disponibilidadId);
 
 		if (disponibilidadHoraria.success === false)
 			return disponibilidadHoraria;
-
-		disponibilidadHoraria.id = disponibilidadId;
 
 		medico.modificarDisponibilidad(disponibilidadHoraria);
 
 		const nuevoMedico = await this.medicoRepository.save(medico);
 
-		return { success: true, disponibilidades: nuevoMedico.disponibilidades };
+		return { success: true, disponibilidades: nuevoMedico.disponibilidades.map(this.toDisponibilidadHorariaDto) };
 	};
 
 	eliminarDisponibilidadHoraria = async (medicoId, disponibilidadId) =>
@@ -99,15 +94,10 @@ export class DisponibilidadService
 
 		const nuevoMedico = await this.medicoRepository.save(medico);
 
-		return { success: true, disponibilidades: nuevoMedico.disponibilidades };
+		return { success: true, disponibilidades: nuevoMedico.disponibilidades.map(this.toDisponibilidadHorariaDto) };
 	};
 
-	/**
-	 * @param { any } disponibilidad
-	 * @param { Medico } medico
-	 * @returns DisponibilidadHoraria
-	 */
-	construirDisponibilidad = async (disponibilidad, medico) =>
+	construirDisponibilidad = async (disponibilidad, medico, disponibilidadId = undefined) =>
 	{
 		const sede = await this.sedeRepository.getById(disponibilidad.sede);
 
@@ -141,6 +131,10 @@ export class DisponibilidadService
 				servicio
 			}
 		);
+		
+		if (disponibilidadId) {
+			disponibilidadHoraria.id = disponibilidadId;
+		}
 
 		const disponibilidadAntigua = medico.seSuperponeAlgunaDisponiblidad(disponibilidadHoraria);
 		if (disponibilidadAntigua !== undefined)
@@ -157,5 +151,29 @@ export class DisponibilidadService
 		}
 
 		return disponibilidadHoraria;
+	};
+	/**
+	 * @param {DisponibilidadHoraria} disponibilidad
+	 */
+	toDisponibilidadHorariaDto = disponibilidad =>
+	{
+		return {
+			id: disponibilidad.id,
+			dia: disponibilidad.diaSemana,
+			horaDesde: disponibilidad.horaDesde,
+			horaHasta: disponibilidad.horaHasta,
+			sede: disponibilidad.sede,
+			servicio: disponibilidad.especialidad
+				? {
+					id: disponibilidad.especialidad.id,
+					nombre: disponibilidad.especialidad.nombre,
+					tipo: 'especialidad'
+				}
+				: {
+					id: disponibilidad.practica.id,
+					nombre: disponibilidad.practica.nombre,
+					tipo: 'practica'
+				}
+		};
 	};
 }

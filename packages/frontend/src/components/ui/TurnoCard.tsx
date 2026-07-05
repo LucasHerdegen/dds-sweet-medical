@@ -1,13 +1,9 @@
 'use client';
 
-import { colorPorEstado } from '@/app/paciente/utils/ColorPorEstado';
-import { Turno } from '@/app/types/Turno';
-
-import { useCarrito } from '@/custom-hooks/useCarrito';
+import { colorPorEstado } from '@/utils/ColorPorEstado';
+import { NivelCobertura, Turno } from '@/utils/types/Turno';
 
 import { ReactNode } from 'react';
-import { FaCartPlus } from 'react-icons/fa';
-import Button from './Button';
 
 interface Props
 {
@@ -47,6 +43,12 @@ export function formatearCosto(costo: number): string
 		minimumFractionDigits: 0
 	});
 }
+
+const etiquetaCobertura: Record<NivelCobertura, string> = {
+	total: 'Total',
+	parcial: 'Parcial',
+	no_cubierta: 'No cubierto'
+};
 
 export default function TurnoCard({ turno, ButtonCarrito, children }: Props)
 {
@@ -165,11 +167,24 @@ export default function TurnoCard({ turno, ButtonCarrito, children }: Props)
 			</div>
 
 			{/* Footer con costo */}
-			<div className='px-5 py-3 bg-surface border-t border-border flex items-center justify-between '>
-				<span className='text-xs text-muted mr-2'>Costo estimado</span>
-				<span className='text-lg font-bold text-swiss'>
-					{formatearCosto(turno.costo)}
-				</span>
+			<div className='px-5 py-3 bg-surface border-t border-border flex items-center justify-between'>
+				<div className='flex flex-col'>
+					<span className='text-xs text-muted'>Costo estimado</span>
+					<span className='text-xs font-semibold text-swiss'>
+						{etiquetaCobertura[turno.nivelCobertura]}
+					</span>
+				</div>
+
+				<div className='flex items-center gap-2'>
+					{turno.costoBase > turno.costo && (
+						<span className='line-through text-muted text-sm'>
+							{formatearCosto(turno.costoBase)}
+						</span>
+					)}
+					<span className='text-lg font-bold text-swiss'>
+						{formatearCosto(turno.costo)}
+					</span>
+				</div>
 			</div>
 
 			{children && (

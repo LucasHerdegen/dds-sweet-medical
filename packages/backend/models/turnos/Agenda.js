@@ -24,10 +24,11 @@ export class Agenda
 
 	/**
 	 * @param { Medico } medico
+	 * @param { DisponibilidadHoraria[] } disponibilidades
 	 * @param { Date } desde
 	 * @param { Date } hasta
 	 */
-	generarTurnosHasta = (medico, desde, hasta) =>
+	generarTurnosHasta = (medico, disponibilidades, desde, hasta) =>
 	{
 		const turnos = [];
 
@@ -37,7 +38,7 @@ export class Agenda
 		baseDate.setDate(baseDate.getDate() - baseDate.getDay());
 		baseDate.setHours(0, 0, 0, 0);
 
-		medico.disponibilidades.forEach(disponibilidad =>
+		disponibilidades.forEach(disponibilidad =>
 		{
 			const date = new Date(baseDate);
 			const numeroDiaSemana = convertirANumeroDeDiaSemana(disponibilidad.diaSemana);
@@ -80,7 +81,8 @@ export class Agenda
 				medico: { ...medico },
 				fechaHora: fechaHora,
 				sede: { ...disponibilidad.sede },
-				servicio: disponibilidad.practica || disponibilidad.especialidad
+				servicio: disponibilidad.practica || disponibilidad.especialidad,
+				disponibilidadHoraria: disponibilidad.id
 			});
 			turnos.push(turno);
 		}

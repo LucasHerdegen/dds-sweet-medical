@@ -1,80 +1,131 @@
 'use client';
-import { CambioEstadoTurno } from '@/app/types/Turno';
 import Button from '@/components/ui/Button';
 import { Toast } from '@/components/ui/CustomToast';
 import EmptyState from '@/components/ui/EmptyState';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import Modal from '@/components/ui/Modal';
 import TurnoCard from '@/components/ui/TurnoCard';
+import { useUser } from '@/custom-hooks/useUser';
+import { cancelarTurno, getTurnosDelPaciente } from '@/services/turnos.service';
+import { CambioEstadoTurno, Turno } from '@/utils/types/Turno';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { turnosEj } from './mockdata/TurnosEj';
+import { useEffect, useState } from 'react';
 export default function MisTurnosPage()
 {
 	const router = useRouter();
 	const [motivo, setMotivo] = useState('');
 	const [idTurnoACancelar, setIdTurnoACancelar] = useState('');
-	const [turnos, setTurnos] = useState(turnosEj);
+	const [turnos, setTurnos] = useState<Turno[] | null>();
+	const [solapa, setSolapa] = useState<'activos' | 'terminados'>('activos');
+	const estadosVisibles = solapa === 'activos' ? ['reservado', 'confirmado'] : ['cancelado', 'realizado'];
+	const textoVacio = solapa === 'activos'
+		? { title: 'No tienes turnos activos', description: 'Reservá tu primer turno para verlo acá' }
+		: { title: 'No tienes turnos finalizados', description: 'Acá vas a ver tus turnos completados o cancelados' };
+	const { user } = useUser();
 
-	if (turnos.length === 0)
+	const PACIENTE_ID = user.rolId || '';
+	useEffect(() =>
 	{
-		return (
-			<div className='flex flex-col items-center gap-4'>
-				<EmptyState title='No tienes turnos reservados' description='Reserve tus primeros turnos para verlo aca' />
-				<Button
-					text='Reservar turnos'
-					onClick={() => router.push('/paciente/buscar-turnos')}
-				/>
-			</div>
-		);
-	}
-
-	const cancelarTurno = (idACancelar: string, motivo: string) =>
-	{
-		const turnoEncontrado = turnosEj.find(t => t.id === idACancelar);
-		if (!turnoEncontrado)
+		const fetchTurnos = async () =>
 		{
-			return null;
-		}
-
-		const nuevoCambio: CambioEstadoTurno = {
-			fechaHoraIngreso: new Date().toISOString(),
-			estado: 'cancelado',
-			turno: null as any,
-			usuario: null as any,
-			motivo: motivo
+			try
+			{
+				const turnosEncontrados = await getTurnosDelPaciente(PACIENTE_ID);
+				setTurnos(turnosEncontrados.data);
+			} catch (error)
+			{
+				console.log(error);
+			}
 		};
 
-		turnoEncontrado.estado = 'cancelado';
-		turnoEncontrado.historialEstado.push(nuevoCambio);
+		fetchTurnos();
+	}, []);
 
-		sessionStorage.setItem(`${idACancelar}`, JSON.stringify(turnoEncontrado));
+	if (!turnos)
+	{
+		return <LoadingSpinner message='Cargando tus turnos' />;
+	}
 
-		setTurnos([...turnosEj]);
+	const turnosVisibles = turnos
+		.filter(t => estadosVisibles.includes(t.estado))
+		.sort((a, b) => new Date(a.fechaHora).getTime() - new Date(b.fechaHora).getTime());
+
+	const handleCancelarTurno = async (idACancelar: string, motivo: string) =>
+	{
+		try
+		{
+			await cancelarTurno(PACIENTE_ID, idACancelar, motivo);
+			const turnosActualizado = await getTurnosDelPaciente(PACIENTE_ID);
+			setTurnos(turnosActualizado.data);
+			Toast.fire({ title: 'Turno Cancelado', icon: 'success' });
+		} catch (error: any)
+		{
+			const mensaje = error?.response?.data?.message ?? 'No se pudo cancelar el turno';
+			Toast.fire({ title: mensaje, icon: 'error' });
+		}
 	};
 
 	return (
 		<div className='p-8 max-w-6xl mx-auto'>
 			<h1 className='text-3xl font-bold mb-6 text-gray-800'>Mis Turnos</h1>
 
+			<div className='flex justify-center gap-4 mb-12'>
+				<button
+					onClick={() => setSolapa('activos')}
+					className={`px-8 py-3 rounded-lg font-semibold text-lg transition-all ${
+						solapa === 'activos'
+							? 'bg-swiss text-white shadow-lg'
+							: 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+					}`}
+				>
+					Turnos Activos
+				</button>
+				<button
+					onClick={() => setSolapa('terminados')}
+					className={`px-8 py-3 rounded-lg font-semibold text-lg transition-all ${
+						solapa === 'terminados'
+							? 'bg-swiss text-white shadow-lg'
+							: 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+					}`}
+				>
+					Turnos Terminados
+				</button>
+			</div>
+
 			<div className='grid gap-6 grid-cols-1 md:grid-cols-3'>
-				{turnos.map(turno => (
-					<TurnoCard key={turno.id} turno={turno}>
-						<Button
-							text='Ver'
-							onClick={() => router.push(`/paciente/historial-turnos/${turno.id}`)}
-						/>
-						{turno.estado !== 'cancelado' && turno.estado !== 'realizado' && (
+				{turnosVisibles.length !== 0
+					? turnosVisibles.map(turno => (
+						<TurnoCard key={turno.id} turno={turno}>
 							<Button
-								text='Cancelar Turno'
-								onClick={() =>
-								{
-									setIdTurnoACancelar(turno.id);
-								}}
+								text='Ver'
+								onClick={() => router.push(`/paciente/historial-turnos/${turno.id}`)}
 							/>
-						)}
-					</TurnoCard>
-				))}
-				
+							{turno.estado !== 'cancelado' && turno.estado !== 'realizado' && (
+								<Button
+									text='Cancelar Turno'
+									onClick={() =>
+									{
+										setIdTurnoACancelar(turno.id);
+									}}
+								/>
+							)}
+						</TurnoCard>
+					))
+					: (
+						<div className='flex flex-col items-center gap-4 col-span-full'>
+							<EmptyState
+								title={textoVacio.title}
+								description={textoVacio.description}
+							/>
+							{solapa === 'activos' && (
+								<Button
+									text='Reservar turnos'
+									onClick={() => router.push('/paciente/buscar-turnos')}
+								/>
+							)}
+						</div>
+					)}
+
 				<Modal
 					titulo='Cancelar Turno'
 					estaAbierto={idTurnoACancelar !== ''}
@@ -85,10 +136,9 @@ export default function MisTurnosPage()
 					}}
 					onConfirmar={() =>
 					{
-						cancelarTurno(idTurnoACancelar, motivo);
+						handleCancelarTurno(idTurnoACancelar, motivo);
 						setIdTurnoACancelar('');
 						setMotivo('');
-						Toast.fire({ title: 'Turno cancelado.', icon: 'success' });
 					}}
 					disabledConfirmar={motivo.trim() === ''}
 				>
