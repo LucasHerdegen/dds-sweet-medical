@@ -79,7 +79,7 @@ const router = Router({ mergeParams: true });
  */
 router.route('/')
 	.post(validateSchema(turnoPostSchema), turnoController.crearTurno)
-	.get(validateId('id'), turnoController.getTurnosPaciente);
+	.get(turnoController.getTurnosPaciente);
 
 /**
  * @swagger
@@ -274,7 +274,6 @@ router.route('/disponibles')
 router.route('/disponibles/periodo')
 	.get((req, res, next) => turnoController.buscarTurnosPorPeriodo(req, res, next));
 
-router.use(validateId('id'));
 /**
  * @swagger
  * /api/pacientes/{id}/turnos/{turnoId}/propuestas:

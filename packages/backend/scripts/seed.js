@@ -65,6 +65,12 @@ async function seed()
 			{ upsert: true, new: true }
 		);
 
+		const planSinCobertura = await Plan.findOneAndUpdate(
+			{ nombre: 'Plan Sin Cobertura' },
+			{ coberturasEspecialidad: [], coberturasPractica: [] },
+			{ upsert: true, new: true }
+		);
+
 		console.log('Seeding Obras Sociales...');
 		await ObraSocial.findOneAndUpdate(
 			{ nombre: 'OSDE' },
@@ -74,6 +80,12 @@ async function seed()
 		await ObraSocial.findOneAndUpdate(
 			{ nombre: 'Swiss Medical' },
 			{ planes: [planPremium._id] },
+			{ upsert: true, new: true }
+		);
+
+		await ObraSocial.findOneAndUpdate(
+			{ nombre: 'Sin Cobertura' },
+			{ planes: [planSinCobertura._id] },
 			{ upsert: true, new: true }
 		);
 

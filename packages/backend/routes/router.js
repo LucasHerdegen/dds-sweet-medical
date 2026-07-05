@@ -28,7 +28,7 @@ router.use('/api/medicos/me/disponibilidades', authorizationValidator, disponibi
 
 router.use('/api/sedes', sedeRouter);
 
-router.use('/api/pacientes/:id/turnos', turnoRouter);
+router.use('/api/pacientes/me/turnos', authorizationValidator, turnoRouter);
 
 router.use('/api/medicos/:id/turnos', medicoTurnoRouter);
 
