@@ -10,7 +10,7 @@ export async function buscarTurnosPorCriterio(
 ): Promise<BusquedaTurnosResponse>
 {
 	const { data } = await apiClient.get(
-		`/pacientes/${pacienteId}/turnos/disponibles`,
+		`/pacientes/me/turnos/disponibles`,
 		{ params: { ...criterios, page, limit, sortBy } }
 	);
 
@@ -26,7 +26,7 @@ export async function buscarTurnosPorPeriodo(
 ): Promise<BusquedaTurnosResponse>
 {
 	const { data } = await apiClient.get(
-		`/pacientes/${pacienteId}/turnos/disponibles/periodo`,
+		`/pacientes/me/turnos/disponibles/periodo`,
 		{ params: { inicio, fin, page, limit } }
 	);
 	return data;
@@ -37,7 +37,7 @@ export async function reservarTurno(
 	turnoId: string
 ): Promise<ReservarTurnoResponse>
 {
-	const { data } = await apiClient.post(`/pacientes/${pacienteId}/turnos/${turnoId}`);
+	const { data } = await apiClient.post(`/pacientes/me/turnos/${turnoId}`);
 
 	return data;
 }
@@ -47,7 +47,7 @@ export async function getTurno(
 	turnoId: string
 ): Promise<getTurnoResponse>
 {
-	const { data } = await apiClient.get(`/pacientes/${pacienteId}/turnos/${turnoId}`);
+	const { data } = await apiClient.get(`/pacientes/me/turnos/${turnoId}`);
 	return data;
 }
 
@@ -66,14 +66,14 @@ export async function cancelarTurno(
 	motivo: string
 ): Promise<void>
 {
-	await apiClient.delete(`/pacientes/${pacienteId}/turnos/${turnoId}`, { data: { motivo: motivo } });
+	await apiClient.delete(`/pacientes/me/turnos/${turnoId}`, { data: { motivo: motivo } });
 }
 
 export async function getTurnosDelPaciente(
 	pacienteId: string
 ): Promise<getTurnosResponse>
 {
-	const { data } = await apiClient.get(`/pacientes/${pacienteId}/turnos`);
+	const { data } = await apiClient.get(`/pacientes/me/turnos`);
 	return data;
 }
 
@@ -101,7 +101,7 @@ export interface CriterioOption
 }
 export async function getCriterios(tipo: string, pacienteId: string): Promise<CriterioOption[]>
 {
-	const { data } = await apiClient.get(`/pacientes/${pacienteId}/turnos/criterios`, {
+	const { data } = await apiClient.get(`/pacientes/me/turnos/criterios`, {
 		params: { tipo }
 	});
 

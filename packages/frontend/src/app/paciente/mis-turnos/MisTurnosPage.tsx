@@ -26,8 +26,6 @@ export default function MisTurnosPage()
 	const PACIENTE_ID = user.rolId || '';
 	useEffect(() =>
 	{
-		if (!PACIENTE_ID) return;
-
 		const fetchTurnos = async () =>
 		{
 			try
@@ -41,7 +39,7 @@ export default function MisTurnosPage()
 		};
 
 		fetchTurnos();
-	}, [PACIENTE_ID]);
+	}, []);
 
 	if (!turnos)
 	{

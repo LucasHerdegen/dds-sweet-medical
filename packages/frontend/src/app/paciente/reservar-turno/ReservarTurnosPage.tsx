@@ -23,7 +23,6 @@ export default function ReservarTurnoPage({ id }: { id: string; })
 
 	useEffect(() =>
 	{
-		if (!PACIENTE_ID) return;
 		const fetchTurno = async () =>
 		{
 			try
@@ -36,7 +35,7 @@ export default function ReservarTurnoPage({ id }: { id: string; })
 			}
 		};
 		fetchTurno();
-	}, [PACIENTE_ID]);
+	}, []);
 
 	const { addToCarrito, turnoEstaAgregado } = useCarrito();
 
