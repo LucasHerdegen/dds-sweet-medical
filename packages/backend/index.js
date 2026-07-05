@@ -36,7 +36,7 @@ const swaggerDocs = swaggerJSDoc(swaggerOptions);
 
 app.use('/swagger', swaggerUi.serve, swaggerUi.setup(swaggerDocs));
 
-const PORT = process.env.SERVER_PORT;
+const PORT = process.env.PORT || process.env.SERVER_PORT || 3000;
 
 app.get('/health', (req, res) =>
 {
