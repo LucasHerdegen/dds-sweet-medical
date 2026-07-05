@@ -38,7 +38,6 @@ export const useUserLogic = () =>
 		const updatedUser = { ...user, logged: false };
 		setUser(updatedUser);
 		localStorage.setItem('user', JSON.stringify(updatedUser));
-		localStorage.removeItem('carrito');
 	};
 
 	return { user, setUser, login, logout, isLoaded };
