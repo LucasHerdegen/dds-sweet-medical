@@ -1,9 +1,9 @@
-import { ReactNode } from 'react';
+import { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 
 interface EntradaColumnaProps
 {
 	className?: string;
-	onClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
+	onClick?: (event: MouseEvent<HTMLDivElement> | MouseEvent<HTMLButtonElement> | KeyboardEvent<HTMLDivElement>) => void;
 	width?: number;
 	height?: number;
 	children?: ReactNode;
@@ -27,20 +27,25 @@ function EntradaColumna({ className, onClick, height, width, children, aria_labe
 		);
 	}
 
+	const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) =>
+	{
+		if (!onClick)
+			return;
+
+		if (e.key === 'Enter' || e.key === ' ')
+		{
+			e.preventDefault();
+			(onClick as (event: KeyboardEvent<HTMLDivElement>) => void)(e);
+		}
+	};
+
 	return (
 		<div
 			className={`w-full flex justify-center border-b border-gray-400 last:border-b-0 bg-white items-center focus-visible:outline-none focus-visible:bg-gray-100 ${
 				onClick ? 'cursor-pointer' : ''
 			} ${className}`}
 			onClick={onClick}
-			onKeyDown={e =>
-			{
-				if (onClick && (e.key === 'Enter' || e.key === ' '))
-				{
-					e.preventDefault();
-					onClick(e as any);
-				}
-			}}
+			onKeyDown={handleKeyDown}
 			style={{ height, width }}
 			aria-label={aria_label}
 			tabIndex={onClick ? 0 : undefined}

@@ -30,7 +30,7 @@ export default function MisTurnosPage()
 		{
 			try
 			{
-				const turnosEncontrados = await getTurnosDelPaciente(PACIENTE_ID);
+				const turnosEncontrados = await getTurnosDelPaciente();
 				setTurnos(turnosEncontrados.data);
 			} catch (error)
 			{
@@ -54,8 +54,8 @@ export default function MisTurnosPage()
 	{
 		try
 		{
-			await cancelarTurno(PACIENTE_ID, idACancelar, motivo);
-			const turnosActualizado = await getTurnosDelPaciente(PACIENTE_ID);
+			await cancelarTurno(idACancelar, motivo);
+			const turnosActualizado = await getTurnosDelPaciente();
 			setTurnos(turnosActualizado.data);
 			Toast.fire({ title: 'Turno Cancelado', icon: 'success' });
 		} catch (error: any)

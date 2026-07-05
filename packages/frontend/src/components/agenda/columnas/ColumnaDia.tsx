@@ -8,7 +8,7 @@ interface ColumnaDiaProp
 	dia: ReactNode;
 	nombreDia: string;
 	children?: ReactNode;
-	onClick: (horario: string) => (event: React.MouseEvent<HTMLDivElement>) => void;
+	onClick: (horario: string) => (event: React.MouseEvent<HTMLDivElement> | React.MouseEvent<HTMLButtonElement> | React.KeyboardEvent<HTMLDivElement>) => void;
 }
 
 function ColumnaDia(
