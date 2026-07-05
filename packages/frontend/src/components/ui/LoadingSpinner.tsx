@@ -5,7 +5,7 @@ interface Props
 	message?: string;
 }
 
-export default function LoadingSpinner({ message = 'Buscando turnos disponibles...' }: Props)
+export default function LoadingSpinner({ message = 'Cargando...' }: Props)
 {
 	return (
 		<div className='flex flex-col items-center justify-center py-20 gap-4'>

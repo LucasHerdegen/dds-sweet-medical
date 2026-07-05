@@ -188,7 +188,7 @@ export default function BuscarTurnosPage()
 			</div>
 
 			<section aria-label='Resultados de búsqueda'>
-				{loading && <LoadingSpinner />}
+				{loading && <LoadingSpinner message='Buscando turnos disponibles...' />}
 
 				{!loading && error && <ErrorMessage message={error} onRetry={handleRetry} />}
 
