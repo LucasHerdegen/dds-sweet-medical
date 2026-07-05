@@ -50,7 +50,7 @@ export class NotificacionController
 			const search = req.query.search || '';
 
 			const notificationResponse = await this.service.getNotifications(
-				req.params.id,
+				req.user.id,
 				leida,
 				numeroPagina,
 				limitePorPagina,
@@ -88,7 +88,7 @@ export class NotificacionController
 	{
 		try
 		{
-			const notificationResponse = await this.service.markAllNotificationsAsRead(req.params.id);
+			const notificationResponse = await this.service.markAllNotificationsAsRead(req.user.id);
 			return res.status(200).json(notificationResponse);
 		} catch (error)
 		{

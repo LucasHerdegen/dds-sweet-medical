@@ -43,7 +43,6 @@ export default function NotificacionesPage()
 			const sortParam = ordenActual === 'recientes' ? 'desc' : 'asc';
 
 			const resultado = await getNotifications(
-				USER_ID,
 				leidaParam,
 				paginaActual,
 				limitePorPagina,
@@ -116,7 +115,7 @@ export default function NotificacionesPage()
 
 		try
 		{
-			const resultado = await markAllNotificationsAsRead(USER_ID);
+			const resultado = await markAllNotificationsAsRead();
 			if (resultado.success)
 			{
 				setNotificaciones(prev => prev.map(noti => ({ ...noti, leida: true })));

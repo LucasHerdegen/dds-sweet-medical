@@ -20,7 +20,7 @@ router.use('/api/pacientes', pacientesRouter);
 
 router.use('/api/medicos/me/services', authorizationValidator, serviceRouter);
 
-router.use('/api/usuarios/:id/notificaciones', usuarioNotificacionRouter);
+router.use('/api/usuarios/me/notificaciones', authorizationValidator, usuarioNotificacionRouter);
 
 router.use('/api/notificaciones', notificacionRouter);
 

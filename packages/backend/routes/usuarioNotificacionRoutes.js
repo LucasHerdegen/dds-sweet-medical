@@ -6,18 +6,11 @@ const router = Router({ mergeParams: true });
 
 /**
  * @swagger
- * /api/usuarios/{id}/notificaciones:
+ * /api/usuarios/me/notificaciones:
  *   get:
- *     summary: Obtener notificaciones del usuario (filtradas o todas)
+ *     summary: Obtener notificaciones del usuario autenticado (filtradas o todas)
  *     tags: [Notificaciones]
  *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         description: ID del usuario
- *         schema:
- *           type: string
- *
  *       - in: query
  *         name: leida
  *         required: false
@@ -61,35 +54,27 @@ const router = Router({ mergeParams: true });
  *     responses:
  *       200:
  *         description: Lista de notificaciones obtenida correctamente
- *
  *       400:
  *         description: Parámetros inválidos
- *
+ *       401:
+ *         description: No autorizado - Token JWT inválido o ausente
  *       404:
  *         description: No se encontraron notificaciones
  */
-router.route('/').get(validateId('id'), notificacionController.getNotifications);
+router.route('/').get(notificacionController.getNotifications);
 
 /**
  * @swagger
- * /api/usuarios/{id}/notificaciones:
+ * /api/usuarios/me/notificaciones:
  *   patch:
- *     summary: Marcar todas las notificaciones de un usuario como leídas
+ *     summary: Marcar todas las notificaciones del usuario autenticado como leídas
  *     tags: [Notificaciones]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         description: ID del usuario para masificar la lectura
- *         schema:
- *           type: string
- *
  *     responses:
  *       200:
  *         description: Todas las notificaciones del usuario fueron marcadas como leídas con éxito
- *       400:
- *         description: ID de usuario inválido
+ *       401:
+ *         description: No autorizado - Token JWT inválido o ausente
  */
-router.route('/').patch(validateId('id'), notificacionController.markAllNotificationsAsRead);
+router.route('/').patch(notificacionController.markAllNotificationsAsRead);
 
 export default router;
