@@ -3,7 +3,7 @@ import { BusquedaTurnosResponse, getTurnoResponse, getTurnosResponse, ReservarTu
 
 export async function buscarTurnosPorCriterio(
 	pacienteId: string,
-	criterios: Record<string, string>,
+	criterios: Record<string, string | string[]>,
 	page: number,
 	limit: number,
 	sortBy?: string

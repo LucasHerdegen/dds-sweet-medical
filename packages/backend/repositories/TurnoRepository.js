@@ -91,18 +91,23 @@ export class TurnoRepository
 
 		if (criterios)
 		{
-			if (criterios.medico) criterioMongo.medico = criterios.medico;
-			if (criterios.sede) criterioMongo.sede = criterios.sede;
+			if (criterios.medico) {
+				criterioMongo.medico = Array.isArray(criterios.medico) ? { $in: criterios.medico } : criterios.medico;
+			}
+			if (criterios.sede) {
+				criterioMongo.sede = Array.isArray(criterios.sede) ? { $in: criterios.sede } : criterios.sede;
+			}
 			if (criterios.especialidad)
 			{
+				const especialidadQuery = Array.isArray(criterios.especialidad) ? { $in: criterios.especialidad } : criterios.especialidad;
 				criterioMongo.$or = [
-					{ especialidad: criterios.especialidad },
-					{ practica: criterios.especialidad }
+					{ especialidad: especialidadQuery },
+					{ practica: especialidadQuery }
 				];
 			}
 			if (criterios.practica && !criterios.especialidad)
 			{
-				criterioMongo.practica = criterios.practica;
+				criterioMongo.practica = Array.isArray(criterios.practica) ? { $in: criterios.practica } : criterios.practica;
 			}
 		}
 

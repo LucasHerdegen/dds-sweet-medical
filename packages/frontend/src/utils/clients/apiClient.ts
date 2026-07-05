@@ -1,7 +1,10 @@
 import axios from 'axios';
 
 export const apiClient = axios.create({
-	baseURL: process.env.NEXT_PUBLIC_API_URL
+	baseURL: process.env.NEXT_PUBLIC_API_URL,
+	paramsSerializer: {
+		indexes: null
+	}
 });
 
 apiClient.interceptors.request.use(config =>

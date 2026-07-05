@@ -57,9 +57,17 @@ export default function BuscarTurnosPage()
 
 		try
 		{
-			const queryCriterios: Record<string, string> = {};
+			const queryCriterios: Record<string, string | string[]> = {};
 			selectedCriterios.forEach(sc => {
-				queryCriterios[sc.tipo] = sc.opcion._id;
+				if (queryCriterios[sc.tipo]) {
+					if (Array.isArray(queryCriterios[sc.tipo])) {
+						(queryCriterios[sc.tipo] as string[]).push(sc.opcion._id);
+					} else {
+						queryCriterios[sc.tipo] = [queryCriterios[sc.tipo] as string, sc.opcion._id];
+					}
+				} else {
+					queryCriterios[sc.tipo] = sc.opcion._id;
+				}
 			});
 			if (fechaInicio) queryCriterios.inicio = fechaInicio;
 			if (fechaFin) queryCriterios.fin = fechaFin;
