@@ -90,7 +90,11 @@ export const useServiciosMedico = () =>
 		} catch (err)
 		{
 			console.error(err);
-			const reason = (err as { response?: { data?: { reason?: string; }; }; })?.response?.data?.reason;
+			let reason = (err as { response?: { data?: { reason?: string; }; }; })?.response?.data?.reason;
+			if (reason === 'CONFLICT')
+			{
+				reason = 'Ya tienes un servicio registrado con este nombre o código.';
+			}
 			return { success: false, reason: reason || 'Error al crear servicio' };
 		}
 	};
@@ -117,7 +121,11 @@ export const useServiciosMedico = () =>
 		} catch (err: unknown)
 		{
 			console.error(err);
-			const reason = (err as { response?: { data?: { reason?: string; }; }; })?.response?.data?.reason;
+			let reason = (err as { response?: { data?: { reason?: string; }; }; })?.response?.data?.reason;
+			if (reason === 'CONFLICT')
+			{
+				reason = 'No se puede eliminar el servicio porque ya está en uso (ej. turnos asociados).';
+			}
 			return { success: false, reason: reason || 'Error al eliminar servicio' };
 		}
 	};
