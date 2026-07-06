@@ -23,7 +23,7 @@ export class FactoryNotificacion
 	{
 		const idDestinatario = destinatario.usuario ? destinatario.usuario.id : destinatario.id;
 
-		const esParaPaciente = turno.paciente && (turno.paciente.usuario.id.toString() === idDestinatario.toString());
+		const esParaPaciente = turno.paciente && (turno.paciente.usuario?.id?.toString() === idDestinatario?.toString() || turno.paciente.usuario?._id?.toString() === idDestinatario?.toString());
 		const generador = esParaPaciente
 			? this.mensajesPaciente
 			: this.mensajesMedico;
