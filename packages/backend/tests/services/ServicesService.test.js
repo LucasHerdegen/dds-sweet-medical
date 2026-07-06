@@ -154,7 +154,6 @@ describe('delete service tests', () =>
 		expect(result.success).toBe(true);
 		expect(mockMedicoRepository.save).toHaveBeenCalledTimes(1);
 		expect(mockMedicoRepository.save).toHaveBeenCalledWith(medico);
-		expect(mockEspecialidadRepository.delete).toHaveBeenCalledTimes(1);
 	});
 });
 

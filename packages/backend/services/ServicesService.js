@@ -75,11 +75,6 @@ export class ServicesService
 				message: `El servicio con id ${serviceId} no existe en medico con id ${medicoId}`
 			};
 
-		if (tipo == 'especialidad')
-			await this.especialidadRepository.delete(serviceId);
-		else
-			await this.practicaRepository.delete(serviceId);
-
 		const data = await this.medicoRepository.save(medico);
 
 		return { success: true, data };

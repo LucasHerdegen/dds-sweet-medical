@@ -14,9 +14,11 @@ export class EspecialidadRepository
 	{
 		if (!especialidad.id)
 		{
-			const [nuevoDoc] = await this.especialidadModel.create(
-				[EspecialidadMapper.toPersistence(especialidad)],
-				{ session }
+			const persistido = EspecialidadMapper.toPersistence(especialidad);
+			const nuevoDoc = await this.especialidadModel.findOneAndUpdate(
+				{ nombre: persistido.nombre },
+				{ $setOnInsert: persistido },
+				{ upsert: true, new: true, session }
 			);
 			return EspecialidadMapper.toDomain(nuevoDoc.toObject());
 		}

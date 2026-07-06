@@ -14,9 +14,16 @@ export class PracticaRepository
 	{
 		if (!practica.id)
 		{
-			const [nuevoDoc] = await this.practicaModel.create(
-				[PracticaMapper.toPersistence(practica)],
-				{ session }
+			const persistido = PracticaMapper.toPersistence(practica);
+			const nuevoDoc = await this.practicaModel.findOneAndUpdate(
+				{ 
+					$or: [
+						{ nombre: persistido.nombre },
+						{ codigo: persistido.codigo }
+					]
+				},
+				{ $setOnInsert: persistido },
+				{ upsert: true, new: true, session }
 			);
 			return PracticaMapper.toDomain(nuevoDoc.toObject());
 		}
