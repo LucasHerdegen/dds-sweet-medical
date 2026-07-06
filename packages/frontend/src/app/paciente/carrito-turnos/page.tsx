@@ -157,6 +157,11 @@ export default function Carrito()
 		fetch();
 	}, [actualizarCarrito, isLoaded, replaceTurnoCarrito, user.rolId]);
 
+	useEffect(() =>
+	{
+		setTurnosSeleccionados(prev => prev.filter(t => carrito.some(c => c.id === t.id)));
+	}, [carrito]);
+
 	return (
 		<div className='grid grid-container grid-cols-5 gap-8 items-start'>
 			<div className='col-span-3 bg-slate-50 rounded-xl p-4'>
