@@ -36,7 +36,20 @@ export const useServiceForm = (onAdd: (data: ServiceData) => Promise<{ success: 
 		setError(null);
 		setSuccessMsg(null);
 
-		const result = await onAdd(data);
+		const normalizedNombre = data.nombre
+			.trim()
+			.replace(/\s+/g, ' ')
+			.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+			.split(' ')
+			.map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+			.join(' ');
+
+		const normalizedData = { ...data, nombre: normalizedNombre };
+		if (normalizedData.codigo) {
+			normalizedData.codigo = normalizedData.codigo.trim().toUpperCase();
+		}
+
+		const result = await onAdd(normalizedData);
 		if (result.success)
 		{
 			setSuccessMsg('Servicio agregado exitosamente');
